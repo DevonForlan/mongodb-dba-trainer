@@ -7,6 +7,8 @@ __pycache__/
 .env
 .pytest_cache/
 .vscode/
+scripts/.dev-server.pid
+scripts/dev-server.log
 
 # 付費/公司課程教材原始檔——版權與機密考量，不進版控（分析結果見 docs/course-material-dba-*.md）
 mongoDB上課/
