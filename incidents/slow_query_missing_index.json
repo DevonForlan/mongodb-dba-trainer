@@ -1,0 +1,83 @@
+{
+  "incident_id": "slow-query-missing-index",
+  "title": "Slow Query / Missing Index",
+  "domain": "Performance",
+  "difficulty": "medium",
+  "requires_docker": true,
+  "docker_backend": "replica-set",
+  "scenario": "Customers are complaining that the \"My Orders\" page takes several seconds to load. The engineering team suspects the database, but nobody has actually looked at what the query is doing yet. You need to diagnose the real cause before touching anything — not just assume \"slow means add an index\" and guess which one.",
+  "symptoms": [
+    "The \"My Orders\" page (filters orders by customerId) is reported as slow",
+    "No other pages are reported as slow",
+    "No recent data growth or traffic spike was flagged"
+  ],
+  "initial_state": {
+    "description": "A deterministic 500-document dataset is seeded into an isolated collection with no indexes beyond the default _id index, reproducing the slow customerId lookup.",
+    "setup": [
+      {
+        "kind": "mongosh",
+        "js": "const db2 = db.getSiblingDB('incident_perfdemo'); db2.orders.drop(); const docs = []; for (let i = 0; i < 500; i++) { docs.push({ customerId: i % 50, category: i % 2 === 0 ? 'A' : 'B', amount: i }); } db2.orders.insertMany(docs); print(db2.orders.countDocuments({}));"
+      }
+    ]
+  },
+  "objectives": [
+    "Inspect the existing indexes on the collection",
+    "Run explain() on the actual slow query and identify the scan type",
+    "Create the index that actually matches the query pattern",
+    "Re-run explain() and confirm the query now uses that index"
+  ],
+  "observations": [
+    {
+      "observation_id": "inspect-indexes",
+      "label": "List existing indexes",
+      "action": { "kind": "mongosh", "js": "printjson(db.getSiblingDB('incident_perfdemo').orders.getIndexes());" }
+    },
+    {
+      "observation_id": "run-explain",
+      "label": "Run explain() on the reported slow query",
+      "action": { "kind": "mongosh", "js": "printjson(db.getSiblingDB('incident_perfdemo').orders.find({ customerId: 25 }).explain('executionStats').queryPlanner.winningPlan);" }
+    }
+  ],
+  "available_actions": [
+    {
+      "action_id": "create-index-on-customerid",
+      "label": "Create an index on customerId",
+      "action": { "kind": "mongosh", "js": "printjson(db.getSiblingDB('incident_perfdemo').orders.createIndex({ customerId: 1 }));" },
+      "risk": "safe",
+      "requires_target": false
+    },
+    {
+      "action_id": "create-index-on-wrong-field",
+      "label": "Create an index on category instead",
+      "action": { "kind": "mongosh", "js": "printjson(db.getSiblingDB('incident_perfdemo').orders.createIndex({ category: 1 }));" },
+      "risk": "risky",
+      "requires_target": false
+    }
+  ],
+  "success_conditions": {
+    "type": "command_check",
+    "action": { "kind": "mongosh", "js": "printjson(db.getSiblingDB('incident_perfdemo').orders.find({ customerId: 25 }).explain('executionStats').queryPlanner.winningPlan);" },
+    "check": "success_contains",
+    "expect": "customerId_1"
+  },
+  "correct_action_ids": ["create-index-on-customerid"],
+  "risky_action_ids": ["create-index-on-wrong-field"],
+  "min_observations_before_action": 2,
+  "hints": [
+    "getIndexes() shows you what already exists — with only the default _id index, any query on another field has to scan every document.",
+    "explain() on the reported slow query tells you exactly which field the query filters on (customerId), and whether it's using COLLSCAN or IXSCAN.",
+    "An index only helps if it matches the field(s) the slow query actually filters on — an index on an unrelated field adds write overhead without fixing the reported problem."
+  ],
+  "debrief": {
+    "root_cause": "The orders collection had no index beyond the default _id index, so the customerId lookup the \"My Orders\" page runs had to scan all 500 documents (COLLSCAN) every time.",
+    "correct_approach": [
+      "1. Check existing indexes first — don't assume none exist.",
+      "2. Run explain() on the actual reported-slow query to see the real scan type (COLLSCAN) and confirm which field it filters on.",
+      "3. Create an index on that exact field (customerId).",
+      "4. Re-run explain() on the same query to confirm the plan switched to IXSCAN using the new index."
+    ],
+    "notes": {
+      "create-index-on-wrong-field": "Creating an index on category doesn't help the customerId query at all — the reported page is still slow, and you've added ongoing write overhead and storage cost for an index nothing is using. Always match the index to the query pattern you actually diagnosed, not just \"add an index\" in general."
+    }
+  }
+}

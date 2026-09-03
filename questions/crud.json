@@ -1,0 +1,646 @@
+[
+  {
+    "question_id": "CRUD-001",
+    "topic_code": "crud-operations",
+    "objective_id": "DBA-CRUD-001",
+    "question_type": "single",
+    "question": "A `students` collection contains documents such as `{ _id: 1, name: \"Sam\", scores: [ { subject: \"math\", score: 95 }, { subject: \"art\", score: 60 } ] }`. You want to find students who have at least one score subdocument where `subject` is `\"math\"` AND that same subdocument's `score` is greater than `90`. Which query correctly expresses this?",
+    "options": [
+      "db.students.find({ scores: { $elemMatch: { subject: \"math\", score: { $gt: 90 } } } })",
+      "db.students.find({ \"scores.subject\": \"math\", \"scores.score\": { $gt: 90 } })",
+      "db.students.find({ scores: { $all: [ { subject: \"math\" }, { score: { $gt: 90 } } ] } })",
+      "db.students.find({ \"scores.subject\": { $in: [\"math\"] }, \"scores.score\": { $gt: 90 } })"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "$elemMatch 可以確保「同一個陣列元素」同時滿足多個條件；而用點記法分別對 scores.subject 與 scores.score 下條件時，MongoDB 只要求陣列中「存在某個元素滿足 subject 條件」以及「存在某個(可能不同的)元素滿足 score 條件」，兩者可以來自不同的子文件，造成誤判。",
+    "wrong_answer_explanations": {
+      "1": "點記法（scores.subject 與 scores.score）分別比對陣列的不同欄位，並不要求兩個條件出自同一個陣列元素，可能誤配到 math 科目分數低、但另一科分數大於 90 的學生。",
+      "2": "$all 用於比對陣列是否包含指定的一組值，而不是用來對子文件的多個欄位做聯合條件比對，這裡的用法不符合 $all 的語意也無法達成需求。",
+      "3": "$in 用於比對欄位值是否存在於給定清單中，與 $elemMatch 需要的「同一元素多欄位聯合條件」語意不同，仍會有跨元素誤配的問題。"
+    },
+    "keywords": [
+      "$elemMatch",
+      "query operators",
+      "array query",
+      "CRUD"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/operator/query/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "CRUD-002",
+    "topic_code": "crud-operations",
+    "objective_id": "DBA-CRUD-001",
+    "question_type": "single",
+    "question": "In MongoDB, which query operator should be used to find documents where a given field is completely absent (does not exist), as opposed to a field that exists but holds a null value?",
+    "options": [
+      "$exists",
+      "$type",
+      "$ne",
+      "$not"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "$exists 專門用來檢查欄位是否存在於文件中（true/false），例如 { field: { $exists: false } } 找出沒有該欄位的文件；這與欄位存在但值為 null 是不同的情況。",
+    "wrong_answer_explanations": {
+      "1": "$type 是用來檢查欄位的 BSON 資料型別（例如是否為字串、陣列等），而不是檢查欄位是否存在。",
+      "2": "$ne 是比較欄位的值是否不等於某個值，其設計目的並非檢查欄位存在與否，語意上不精確，也不是官方文件建議的作法。",
+      "3": "$not 是邏輯反轉運算子，需要搭配其他運算子使用，本身不能直接表示「欄位不存在」。"
+    },
+    "keywords": [
+      "$exists",
+      "query operators",
+      "field presence",
+      "CRUD"
+    ],
+    "difficulty": "easy",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/operator/query/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "CRUD-003",
+    "topic_code": "crud-operations",
+    "objective_id": "DBA-CRUD-001",
+    "question_type": "single",
+    "question": "A DBA runs `db.subscriptions.updateOne({ userId: \"u123\" }, { $set: { plan: \"premium\" } }, { upsert: true })` and no document matches the filter `{ userId: \"u123\" }`. What happens?",
+    "options": [
+      "MongoDB creates a new document combining the filter fields and the update fields (in this case containing userId: \"u123\" and plan: \"premium\") and reports its _id via upsertedId",
+      "The operation returns an error because no document matched the filter and upsert cannot create a document from a query with equality conditions",
+      "MongoDB silently does nothing and reports matchedCount and modifiedCount as 0 with no error and no new document",
+      "MongoDB updates the most recently inserted document in the collection instead, treating it as the closest match"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "當 upsert 設為 true 且沒有文件符合 filter 時，MongoDB 會依據 filter 與 update 的內容建立一份新文件（例如將 userId 與 $set 的欄位合併），並在回傳結果的 upsertedId 中提供新文件的 _id；若操作對象是 sharded collection，filter 還必須包含完整的 shard key。",
+    "wrong_answer_explanations": {
+      "1": "upsert 的設計目的就是在沒有符合文件時建立新文件，並不會因為 filter 使用等值條件而報錯。",
+      "2": "當 upsert:true 且找不到符合文件時，並不會「什麼都不做」，而是會建立新文件；只有在 upsert 為預設的 false 時才會單純回報 matchedCount 為 0 且不做任何事。",
+      "3": "MongoDB 不會任意更新其他不符合 filter 的文件；upsert 的行為是建立新文件，而不是修改既有的、不相關的文件。"
+    },
+    "keywords": [
+      "upsert",
+      "updateOne",
+      "CRUD",
+      "write result"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/method/db.collection.updateMany/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "CRUD-004",
+    "topic_code": "crud-operations",
+    "objective_id": "DBA-CRUD-001",
+    "question_type": "single",
+    "question": "What is the key operational difference between `updateOne()` and `updateMany()` when both are given the same filter that matches 50 documents in a collection?",
+    "options": [
+      "updateOne() applies the update to only the first matching document found, while updateMany() applies the update to all 50 matching documents",
+      "updateOne() and updateMany() both update all 50 matching documents, but updateMany() does so faster by running in parallel",
+      "updateOne() requires the filter to match exactly one document or it throws an error, while updateMany() has no such restriction",
+      "updateOne() can only be used with $set, while updateMany() supports all update operators"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "updateOne() 只會更新符合 filter 的第一筆文件（依照文件在集合中的儲存/掃描順序），即使有 50 筆文件符合條件也只更新其中一筆；updateMany() 則會更新所有符合 filter 的文件，逐筆套用更新並個別視為原子操作，但整個 updateMany 呼叫本身並不是原子的。",
+    "wrong_answer_explanations": {
+      "1": "updateOne() 不會更新全部符合條件的文件，只會更新第一筆；因此兩者行為並不相同，也不是靠平行處理達成速度差異。",
+      "2": "updateOne() 並不要求 filter 只能命中一筆文件，即使命中多筆，它也只會更新其中第一筆，不會因為命中多筆而報錯。",
+      "3": "updateOne() 與 updateMany() 支援的更新運算子相同（如 $set、$inc、$push 等），差別在於作用的文件數量，而非可用的運算子種類。"
+    },
+    "keywords": [
+      "updateOne",
+      "updateMany",
+      "CRUD",
+      "write operations"
+    ],
+    "difficulty": "easy",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/method/db.collection.updateMany/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "CRUD-005",
+    "topic_code": "crud-operations",
+    "objective_id": "DBA-CRUD-001",
+    "question_type": "single",
+    "question": "A DBA intends to archive orders older than one year by running an update, but accidentally executes `db.orders.updateMany({}, { $set: { status: \"archived\" } })` on a large, actively-written production collection (the empty filter `{}` was left in by mistake instead of a date condition). What is the most significant operational risk of this mistake?",
+    "options": [
+      "The empty filter `{}` matches every document in the collection, so the update is applied to the entire dataset (including recent, active orders), and the large number of individual document writes generates a correspondingly large volume of oplog entries that secondaries must replicate, risking replication lag or lock/IO pressure",
+      "MongoDB automatically detects that the filter is empty and refuses to execute the command, so no harm is done",
+      "Because updateMany() executes as a single atomic transaction, either all documents are updated correctly or none are, so there is no risk of partial completion",
+      "Since $set only modifies one field, the operation has no meaningful performance impact regardless of collection size"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "updateMany() 的 filter 若為空文件 {}，代表符合條件的是集合中「所有」文件，因此這個誤按的指令會把不該被更動的近期訂單也一併標記為 archived；更新的文件數量龐大時，每一筆文件的更新都會各自寫入 oplog，造成 oplog 量暴增，次要節點（secondary）需要花更多時間複製套用，可能導致複寫延遲（replication lag），同時大量寫入也會增加鎖定與 I/O 負擔。",
+    "wrong_answer_explanations": {
+      "1": "MongoDB 並不會因為 filter 是空文件就拒絕執行；空 filter 是合法語法，代表「比對所有文件」，因此指令會照常執行並造成前述風險。",
+      "2": "updateMany() 整體操作並不是原子的：它會逐一比對並更新每份符合條件的文件，若中途發生錯誤，已更新的文件會保留變更，其餘未處理到的文件則不會被更新，並非「全有或全無」。",
+      "3": "$set 雖然只修改一個欄位，但若符合條件的文件數量龐大（此例中等同全集合），仍會產生大量的個別寫入與 oplog 條目，對效能與複寫都有實質影響，並非可忽略。"
+    },
+    "keywords": [
+      "updateMany",
+      "scenario",
+      "oplog",
+      "replication lag",
+      "CRUD",
+      "operational risk"
+    ],
+    "difficulty": "hard",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/method/db.collection.updateMany/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "CRUD-006",
+    "topic_code": "crud-operations",
+    "objective_id": "DBA-CRUD-001",
+    "question_type": "multiple",
+    "question": "Which of the following statements about `bulkWrite()` executed with the default `ordered: true` option are correct? (Select all that apply.)",
+    "options": [
+      "Operations are executed serially in the order given, and if one operation errors, MongoDB stops and does not execute the remaining operations in the list",
+      "Operations that were successfully completed before the error occurred remain applied; they are not rolled back",
+      "On a sharded collection, an ordered list of operations is generally faster than an unordered list because operations can run in parallel across shards",
+      "Setting ordered: false guarantees that all operations will always succeed regardless of errors"
+    ],
+    "correct_answer": [
+      0,
+      1
+    ],
+    "explanation": "在 ordered:true（預設）模式下，bulkWrite() 會依序執行清單中的操作，一旦某個操作發生錯誤，就會停止，後面尚未執行的操作不會被執行；但在錯誤發生「之前」已經成功套用的操作不會被回復（沒有 rollback），這些變更會保留下來。",
+    "wrong_answer_explanations": {
+      "2": "官方文件指出，在 sharded collection 上，ordered 操作通常比 unordered 慢，因為每個操作都必須等前一個操作完成才能繼續，無法平行執行；unordered 才更適合、更快地用於 sharded collection。",
+      "3": "ordered:false 只是允許在發生錯誤時「繼續執行其餘操作」，並不保證所有操作都會成功；仍可能有個別操作因例如重複鍵而失敗，只是不會中斷整批處理。"
+    },
+    "keywords": [
+      "bulkWrite",
+      "ordered",
+      "unordered",
+      "CRUD",
+      "write operations"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/method/db.collection.bulkWrite/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "CRUD-007",
+    "topic_code": "crud-data-modeling",
+    "objective_id": "DBA-CRUD-002",
+    "question_type": "single",
+    "question": "According to MongoDB's data modeling guidance, what is the primary principle that should drive the choice between embedding and referencing related data?",
+    "options": [
+      "Data that is frequently accessed together by the application's queries should generally be stored together in the same document",
+      "All one-to-many relationships must always be embedded, regardless of access patterns",
+      "All relationships must always use references, since MongoDB is fundamentally a relational database",
+      "The choice should be based solely on which collection was created first"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "MongoDB 官方資料建模指引的核心原則是「一起被存取的資料，應該一起被儲存」（data that is accessed together should be stored together），也就是依照應用程式實際的存取模式（access pattern）來決定要嵌入（embed）還是參照（reference），而不是套用單一僵化規則。",
+    "wrong_answer_explanations": {
+      "1": "並非所有一對多關聯都必須嵌入；當「多」的一方是無界成長或很少被一起存取時，參照通常更合適。",
+      "2": "MongoDB 是文件導向資料庫，其彈性 schema 正是為了支援嵌入相關資料、減少 join，並非「一律使用參照」的關聯式資料庫。",
+      "3": "資料建模的決策依據是應用程式的存取模式與資料關聯的性質，與集合建立的先後順序無關。"
+    },
+    "keywords": [
+      "data modeling",
+      "embedding",
+      "referencing",
+      "access patterns"
+    ],
+    "difficulty": "easy",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/data-modeling-introduction/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "CRUD-008",
+    "topic_code": "crud-data-modeling",
+    "objective_id": "DBA-CRUD-002",
+    "question_type": "single",
+    "question": "A team is designing a `products` collection and considering embedding an array of ALL customer reviews (potentially tens of thousands per popular product) directly inside each product document. What is the primary operational constraint that makes this design risky?",
+    "options": [
+      "Every MongoDB document, including all its embedded arrays, is subject to a 16MB BSON document size limit, so a product with enough reviews embedded could eventually fail to be written or updated once that limit is reached",
+      "MongoDB does not allow arrays inside documents, so this design is simply invalid syntax",
+      "Embedded arrays can only ever contain a maximum of 10 elements, regardless of document size",
+      "Reviews stored in an embedded array cannot be queried with any query operators"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "MongoDB 對單一文件（含其中所有嵌入陣列）有 16MB 的 BSON 大小上限；若一個熱門商品累積數萬筆評論並全部嵌入同一份文件，文件可能持續成長，最終有機會逼近或超過這個限制，導致寫入/更新失敗，也會讓文件在一般讀寫時越來越笨重、佔用更多記憶體。",
+    "wrong_answer_explanations": {
+      "1": "MongoDB 完全支援在文件中儲存陣列（包含巢狀子文件陣列），這是文件模型的核心特性之一，語法上沒有問題。",
+      "2": "MongoDB 對陣列元素數量本身沒有設下「最多 10 個」這種限制，實際限制來自整份文件的 16MB 大小上限，而不是陣列的元素個數。",
+      "3": "嵌入陣列中的欄位仍可用點記法與 $elemMatch 等查詢運算子查詢，可查詢性不是這個設計的主要風險。"
+    },
+    "keywords": [
+      "data modeling",
+      "16MB document limit",
+      "embedding",
+      "schema design"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/data-modeling-introduction/",
+      "https://www.mongodb.com/docs/manual/tutorial/model-embedded-one-to-many-relationships-between-documents/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "CRUD-009",
+    "topic_code": "crud-data-modeling",
+    "objective_id": "DBA-CRUD-002",
+    "question_type": "single",
+    "question": "A blogging platform models each blog post as a single document with an embedded `comments` array, where every new comment is $push-ed onto that array. Popular posts can accumulate tens of thousands of comments over time. What modeling risk does this design create, and what does official MongoDB guidance suggest as the alternative?",
+    "options": [
+      "The comments array grows unbounded, making the post document progressively larger (increasing memory/I/O cost on every read or update of the post and risking the 16MB document limit); the documented alternative is to model comments as a referenced one-to-many relationship (e.g., separate comment documents referencing the post's _id) instead of embedding an unbounded array",
+      "There is no risk at all; MongoDB documents can grow indefinitely in size with no practical limit, so embedding is always safe for this use case",
+      "The risk is that embedded arrays cannot be sorted or paginated, so comments would need to be moved to a relational database entirely",
+      "The only fix is to shard the blog posts collection, since sharding removes the 16MB document size limit"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "當陣列（如 comments）會無界成長時，父文件會越來越大：每次讀取貼文都要連同全部留言一起讀出、每次更新都牽動整份文件，且長期下有逼近 16MB 文件大小上限的風險。官方針對一對多關聯的建模指引建議，當「多」的一方數量無上限或會獨立成長時，應改用參照模式（例如留言各自成為文件，並用 post_id 之類的欄位參照回貼文），而不是把它們嵌入同一份文件。",
+    "wrong_answer_explanations": {
+      "1": "MongoDB 文件確實有 16MB 的硬性大小上限，並非可以無限成長；無界陣列嵌入正是可能導致觸及此限制的常見反模式（anti-pattern）。",
+      "2": "嵌入陣列本身仍可以透過聚合管線或應用程式邏輯排序、分頁，這不是此設計的核心問題；核心問題在於文件會隨留言數量持續膨脹，也沒有必要因此完全捨棄 MongoDB 改用關聯式資料庫。",
+      "3": "sharding 是把資料分散到多個 shard 上以利水平擴展，並不會改變單一文件 16MB 的大小限制；16MB 限制是每份文件本身的限制，與是否分片無關。"
+    },
+    "keywords": [
+      "scenario",
+      "embedding",
+      "unbounded array growth",
+      "data modeling",
+      "16MB document limit",
+      "referencing"
+    ],
+    "difficulty": "hard",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/tutorial/model-embedded-one-to-many-relationships-between-documents/",
+      "https://www.mongodb.com/docs/manual/tutorial/model-referenced-one-to-many-relationships-between-documents/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "CRUD-010",
+    "topic_code": "crud-data-modeling",
+    "objective_id": "DBA-CRUD-002",
+    "question_type": "single",
+    "question": "When modeling a one-to-many relationship using references (e.g., publishers and books) where a publisher can have an unbounded and ever-growing number of books, which reference direction does MongoDB's documentation recommend, and why?",
+    "options": [
+      "Child references — store a reference to the publisher's _id on each book document — because storing the array of book IDs on the publisher (parent references) would create a mutable, ever-growing array on the publisher document, which is problematic when the number of related documents is unbounded",
+      "Parent references — store the full array of book _ids on the publisher document — because this always performs better regardless of how many books each publisher has",
+      "It makes no difference which direction is used, since MongoDB automatically converts one form into the other at query time",
+      "Neither direction should be used; unbounded one-to-many relationships can only be modeled by embedding all books inside the publisher document"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "官方文件在說明一對多的參照建模時指出，若把「多」的一方（books）的 _id 陣列存放在「一」的一方（publisher）文件上（parent references），當書籍數量無上限成長時，這個陣列會不斷變大且不斷被修改，並不理想；建議改用 child references，也就是在每本 book 文件上存放 publisher 的 _id 作為外鍵，這樣 publisher 文件維持精簡、穩定，不會因為書籍數量成長而持續膨脹。",
+    "wrong_answer_explanations": {
+      "1": "文件明確指出，當關聯數量無上限時，把陣列放在父文件（parent references）反而會造成陣列不斷成長、頻繁修改的問題，並非「一律表現更好」。",
+      "2": "MongoDB 不會自動在 parent references 與 child references 之間轉換；採用哪一種參照方向是資料建模階段的明確設計決策，需要開發者依存取模式選擇並實作查詢邏輯。",
+      "3": "官方文件明確提供「參照」作為無界一對多關聯的建模方式（child references），並不是只能靠嵌入解決；事實上無界成長正是應避免嵌入、改採參照的典型情境。"
+    },
+    "keywords": [
+      "referencing",
+      "child references",
+      "parent references",
+      "data modeling",
+      "one-to-many"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/tutorial/model-referenced-one-to-many-relationships-between-documents/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "CRUD-011",
+    "topic_code": "crud-data-modeling",
+    "objective_id": "DBA-CRUD-002",
+    "question_type": "single",
+    "question": "An e-commerce application embeds only the 5 most recent reviews inside each `product` document for fast single-query display on the product page, while all historical reviews (potentially thousands per product) are kept in a separate `reviews` collection referencing the product's `_id`. What is the primary DBA-relevant justification for this hybrid design, according to MongoDB's data modeling guidance?",
+    "options": [
+      "The frequently-accessed recent reviews are embedded to allow the product page to be served with a single query (better read performance, less workload), while the much larger set of infrequently-accessed historical reviews is kept referenced in a separate collection to avoid bloating the product document and hitting document size/performance costs",
+      "It is done purely for aesthetic/organizational reasons in the code, with no measurable effect on read performance or document size",
+      "MongoDB requires that any array field contain at most 5 elements, so 5 recent reviews is the technical maximum allowed",
+      "Referencing the historical reviews collection is required because $lookup cannot join more than 5 documents at a time"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "官方文件以電商評論為例說明：把「最常被一起查詢」的少量近期評論嵌入商品文件中，能讓商品頁只用一次查詢就取得所需資料，減少往返與伺服器工作量；而數量龐大、不常被一起查詢的歷史評論則保留在獨立集合中以參照方式關聯，避免商品文件因評論持續累積而過度膨脹，兼顧讀取效能與文件大小控制，這正是依「存取模式」決定嵌入或參照的實例。",
+    "wrong_answer_explanations": {
+      "1": "這個設計直接影響讀取效能（單次查詢 vs 多次查詢/ $lookup）與文件大小控制，並非只是程式碼組織上的美觀考量，而是有實質的效能與儲存意義。",
+      "2": "MongoDB 對陣列元素數量沒有「最多 5 個」這樣的技術限制；只嵌入 5 筆近期評論是設計上依存取模式做的取捨，不是資料庫的硬性限制。",
+      "3": "$lookup 並沒有「最多只能關聯 5 筆文件」的限制，它可以回傳所有符合條件的關聯文件；歷史評論獨立成集合的原因是為了避免商品文件膨脹與符合存取模式，而不是 $lookup 的技術限制。"
+    },
+    "keywords": [
+      "scenario",
+      "embedding",
+      "referencing",
+      "hybrid data model",
+      "access patterns"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/data-modeling-introduction/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "CRUD-012",
+    "topic_code": "crud-data-modeling",
+    "objective_id": "DBA-CRUD-002",
+    "question_type": "multiple",
+    "question": "Which of the following are genuine operational trade-offs of choosing referencing over embedding for a one-to-many relationship? (Select all that apply.)",
+    "options": [
+      "Reading the parent together with its related data typically requires an additional query or a $lookup aggregation stage, adding application latency compared to a single-document read",
+      "Referencing avoids duplicating the related data's fields across many parent documents, and keeps each individual document smaller and independent of how many related child documents exist",
+      "Referencing eliminates the MongoDB 16MB document size limit entirely, since referenced data is never subject to any document size limit",
+      "Referencing guarantees strictly faster reads than embedding in every possible scenario"
+    ],
+    "correct_answer": [
+      0,
+      1
+    ],
+    "explanation": "參照的兩個真實取捨：(1) 讀取父文件與其關聯資料時，通常需要額外的查詢或 $lookup 聚合階段，會增加應用程式端的延遲，相較於嵌入模式的單一查詢讀取；(2) 參照可以避免把重複的關聯資料內容複製到大量父文件中，也讓每份文件的大小不會隨關聯的子文件數量而持續膨脹，文件之間彼此獨立。",
+    "wrong_answer_explanations": {
+      "2": "16MB 的文件大小限制適用於「每一份」BSON 文件本身（包含被參照出去、獨立存放的子文件也一樣受此限制），參照設計只是避免把大量資料塞進同一份父文件，並沒有讓這個限制消失。",
+      "3": "參照是否比嵌入「更快」取決於實際的存取模式；當資料經常需要一起被讀取時，嵌入通常一次查詢就能取得，反而比參照需要多次查詢或 $lookup 更快，因此不能說參照在所有情境下都必然更快。"
+    },
+    "keywords": [
+      "referencing",
+      "embedding",
+      "data modeling",
+      "trade-offs",
+      "$lookup"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/data-modeling-introduction/",
+      "https://www.mongodb.com/docs/manual/tutorial/model-referenced-one-to-many-relationships-between-documents/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "CRUD-013",
+    "topic_code": "crud-aggregation",
+    "objective_id": "DBA-CRUD-003",
+    "question_type": "single",
+    "question": "In the MongoDB aggregation framework, what is the basic role of the `$match` stage within a pipeline?",
+    "options": [
+      "It filters documents so that only those matching specified conditions continue on to the next stage of the pipeline, similar to a query filter passed to find()",
+      "It permanently deletes documents from the underlying collection that do not match the given conditions",
+      "It renames fields in every document without filtering any documents out",
+      "It always runs as the very last stage of every aggregation pipeline"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "$match 階段的作用是依照指定條件篩選文件，只有符合條件的文件會繼續往下一個管線階段傳遞，其篩選語法與 find() 的查詢條件類似；聚合管線的其他階段（如 $group、$project）則接續處理這些通過篩選的文件。",
+    "wrong_answer_explanations": {
+      "1": "聚合管線（除非包含 $out 或 $merge 階段）不會修改或刪除原始集合中的資料，$match 只是篩選「經過管線的文件」，不會刪除任何實際儲存的文件。",
+      "2": "重新命名或轉換欄位是 $project（或 $addFields/$set）等階段的工作，$match 的作用是篩選文件，不涉及欄位改名。",
+      "3": "$match 可以出現在管線的任何位置，甚至可以出現多次；把 $match 放在管線較前面通常更有效率，並非規定只能放在最後。"
+    },
+    "keywords": [
+      "$match",
+      "aggregation pipeline",
+      "aggregation"
+    ],
+    "difficulty": "easy",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/aggregation-pipeline/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "CRUD-014",
+    "topic_code": "crud-aggregation",
+    "objective_id": "DBA-CRUD-003",
+    "question_type": "single",
+    "question": "What is the key functional difference between the `$project` stage and the `$group` stage in an aggregation pipeline?",
+    "options": [
+      "$project reshapes each individual input document (including/excluding/computing fields) without changing the number of documents, while $group combines multiple documents sharing a group key into a single output document per key, typically reducing the total number of documents",
+      "$project and $group are simply two different names for the exact same operation and can always be used interchangeably",
+      "$project can only remove fields, while $group can only add fields, and neither can perform any computation",
+      "$group must always be the first stage in a pipeline, while $project must always be the last"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "$project 針對「每一份」輸入文件個別做欄位的包含、排除或計算，文件的數量不會改變；$group 則是依指定的分組鍵（_id）把多份文件合併、彙總成一份輸出文件，搭配累加器（如 $sum、$avg、$push 等）計算群組層級的統計值，通常會讓輸出文件數量比輸入少（每個群組一份）。",
+    "wrong_answer_explanations": {
+      "1": "兩者語意完全不同：$project 是逐筆重塑欄位、不改變文件數量；$group 是依鍵值彙總、合併多筆文件成一筆，並非同一種操作。",
+      "2": "$project 除了排除欄位，也能加入計算欄位（例如用運算式產生新欄位）；$group 除了用累加器產生新欄位外，本身的目的是彙總分組，兩者都能進行運算，這個敘述並不正確。",
+      "3": "聚合管線中，$group 與 $project 都可以出現在管線的任何位置（也都能出現多次），沒有規定 $group 必須在最前面、$project 必須在最後面。"
+    },
+    "keywords": [
+      "$project",
+      "$group",
+      "aggregation pipeline",
+      "aggregation"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/aggregation-pipeline/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "CRUD-015",
+    "topic_code": "crud-aggregation",
+    "objective_id": "DBA-CRUD-003",
+    "question_type": "multiple",
+    "question": "An aggregation pipeline against a large collection fails with a memory limit error on its `$group` stage (the stage requires more than the default 100MB of RAM and disk use is not allowed). Which of the following are valid, documented options for the DBA/developer to address this? (Select all that apply.)",
+    "options": [
+      "Add { allowDiskUse: true } to the aggregate() call, so that pipeline stages needing more than 100MB of RAM are permitted to write temporary files to disk instead of erroring",
+      "Add an earlier $match (and/or $limit) stage before $group to reduce the number of documents that reach the memory-intensive stage in the first place",
+      "Manually raise MongoDB's internal 16MB BSON document size limit via a server configuration flag to give the $group stage more working memory",
+      "Increase the WiredTiger internal cache size configuration, since that is what directly governs the per-stage in-memory limit that $group operations are bound by"
+    ],
+    "correct_answer": [
+      0,
+      1
+    ],
+    "explanation": "官方文件提供的兩個明確做法：(1) 在 aggregate() 呼叫加上 allowDiskUse:true，讓需要超過 100MB 記憶體的階段（如 $group）改為把暫存資料寫到磁碟，而不是直接報錯；(2) 在 $group 之前加入 $match（或 $limit）等階段，先縮小進入該記憶體密集階段的文件數量，降低所需記憶體。這兩者都是文件中針對此類記憶體限制錯誤建議的做法。",
+    "wrong_answer_explanations": {
+      "2": "16MB 是 BSON 單一文件大小的限制，屬於文件本身格式層級的限制，並沒有所謂「伺服器設定旗標可以調高」的做法，這與 $group 階段的 100MB 記憶體限制是兩件不同的事，也無法藉由更動它來解決記憶體不足的問題。",
+      "3": "WiredTiger 的內部快取（cache）大小是控制資料庫整體資料快取的參數，並不是聚合管線各階段 100MB 記憶體限制的直接控制項；官方文件提到的解法是 allowDiskUse 與縮小資料集，而非調整 WiredTiger cache。"
+    },
+    "keywords": [
+      "scenario",
+      "$group",
+      "allowDiskUse",
+      "aggregation pipeline limits",
+      "memory limit"
+    ],
+    "difficulty": "hard",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/aggregation-pipeline-limits/",
+      "https://www.mongodb.com/docs/manual/reference/operator/aggregation/group/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "CRUD-016",
+    "topic_code": "crud-aggregation",
+    "objective_id": "DBA-CRUD-003",
+    "question_type": "single",
+    "question": "Why does MongoDB's aggregation pipeline optimizer move a $match stage to occur before a $sort stage whenever the pipeline logic allows it (e.g., turning [{$sort:...},{$match:...}] into [{$match:...},{$sort:...}])?",
+    "options": [
+      "Filtering documents with $match first reduces the number of documents that need to be sorted afterward, and if the $match fields are indexed, it can also allow the pipeline to use that index to narrow down documents efficiently before sorting",
+      "It is purely a cosmetic reordering that has no effect on performance or resource usage",
+      "$sort stages are not permitted to appear anywhere except as the very first stage of a pipeline, so the optimizer is forced to move $match ahead of it",
+      "Moving $match earlier changes the final result set returned by the pipeline, so it is done to produce different output"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "把符合條件的 $match 放到 $sort 之前，可以先過濾掉不需要的文件，讓需要排序的文件數量變少，降低排序所需的運算與記憶體成本；如果 $match 篩選的欄位剛好有索引，這樣的順序調整還能讓管線利用索引先縮小掃描範圍，而不必先把全部文件讀出來排序，這正是官方文件說明的管線優化行為之一。",
+    "wrong_answer_explanations": {
+      "1": "這項重排序具有實質效能意義：能減少需要排序的文件數、降低記憶體與運算負擔，並非單純的外觀調整。",
+      "2": "$sort 並沒有被限制只能是管線的第一個階段，它可以出現在管線中的多個位置；優化器移動 $match 是為了效能，而不是因為 $sort 位置受限。",
+      "3": "官方文件強調，管線優化（包括重排階段順序）不會改變最終輸出結果的正確性，只會改變執行方式以提升效能，$match 與 $sort 的邏輯條件本身沒有變動。"
+    },
+    "keywords": [
+      "aggregation pipeline optimization",
+      "$match",
+      "$sort",
+      "index usage"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/aggregation-pipeline-optimization/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "CRUD-017",
+    "topic_code": "crud-aggregation",
+    "objective_id": "DBA-CRUD-003",
+    "question_type": "single",
+    "question": "From a DBA performance perspective, what is the primary operational cost concern with a $lookup stage that joins a large `orders` collection to a `customers` collection using localField/foreignField?",
+    "options": [
+      "For every input document from the local collection, $lookup effectively needs to find matching documents in the foreign collection by the foreignField; without an appropriate index on the foreign collection's foreignField, this can require an expensive scan-like lookup per input document, making the stage significantly more costly at scale",
+      "$lookup always performs a full copy of the entire foreign collection into the local collection's storage files before the pipeline can proceed, permanently doubling disk usage",
+      "$lookup can only be used with collections that live on the same physical shard, so its performance cost is identical regardless of collection size",
+      "$lookup has no performance cost at all because it is always executed using the slot-based execution engine regardless of MongoDB version or pipeline shape"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "$lookup 概念上等同於針對本地集合的每一份輸入文件，去外部集合尋找 foreignField 符合 localField 值的文件；如果外部集合的 foreignField 沒有適當索引，這個查找可能對每一筆輸入文件都要做一次昂貴的查找，在資料量大時整體成本會迅速攀升，因此官方文件建議在 foreignField 上建立索引，並盡量搭配管線中的 $match/$unwind 優化（如與 $unwind、$match 合併避免產生大型中間結果）來降低 $lookup 的效能負擔。",
+    "wrong_answer_explanations": {
+      "1": "$lookup 不會把整個外部集合複製到本地集合的儲存檔案中；它是在查詢執行期間對外部集合做關聯查找，並不會造成永久性的磁碟複製或儲存空間倍增。",
+      "2": "$lookup 是否能套用 slot-based 執行引擎等因素與集合是否為 sharded 集合等條件有關，並不是「只能用在同一實體 shard」這樣的限制；集合大小仍會直接影響其效能成本，並非「不論大小成本相同」。",
+      "3": "slot-based 執行引擎是否套用在 $lookup 上，需要符合特定條件（例如前面所有階段都支援、from 不是 view 或 sharded 集合等），並非任何版本、任何管線形狀都保證使用，因此不能說 $lookup 完全沒有效能成本。"
+    },
+    "keywords": [
+      "$lookup",
+      "aggregation pipeline",
+      "index",
+      "performance",
+      "aggregation"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/aggregation-pipeline-optimization/",
+      "https://www.mongodb.com/docs/manual/core/aggregation-pipeline/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "CRUD-018",
+    "topic_code": "crud-aggregation",
+    "objective_id": "DBA-CRUD-003",
+    "question_type": "single",
+    "question": "A pipeline is written as `[{ $sort: { age: -1 } }, { $project: { age: 1, status: 1, name: 1 } }, { $limit: 5 }]`. According to MongoDB's documented aggregation pipeline optimizations, what happens to this pipeline internally before execution?",
+    "options": [
+      "MongoDB coalesces the $limit into the preceding $sort stage, so the sort only needs to maintain the top 5 results in memory instead of sorting the entire result set",
+      "MongoDB rejects the pipeline as invalid because $limit cannot appear after a $project stage",
+      "MongoDB executes $limit first, then $project, then $sort, silently reordering the stages to their original written order in reverse",
+      "Each stage runs in complete isolation with no internal optimization; $sort always sorts the full collection regardless of any $limit that follows"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "官方文件說明的其中一種管線優化是「合併（coalescence）」：當 $sort 之後接著 $limit（即使中間夾了不會影響排序鍵的 $project），優化器會把 $limit 的限制合併進 $sort 階段本身，讓排序作業只需要在記憶體中維護前 n 名的結果，而不必對整個結果集排序，藉此降低記憶體與運算成本。",
+    "wrong_answer_explanations": {
+      "1": "這是合法的管線寫法，$limit 可以出現在 $project 之後；MongoDB 不會因為這個順序而拒絕執行管線。",
+      "2": "優化器不會把階段的邏輯順序顛倒過來執行，$sort、$project、$limit 的邏輯效果仍照原本寫的順序產生正確結果；改變的是內部執行方式（合併/重排），而不是把 $limit 提到最前面執行。",
+      "3": "官方文件明確指出 $sort 與 $limit 之間存在合併優化，並非每個階段完全獨立、毫無互相優化；若沒有這個優化，才會是「必須排序整個結果集」的情況。"
+    },
+    "keywords": [
+      "aggregation pipeline optimization",
+      "$sort",
+      "$limit",
+      "coalescence"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/aggregation-pipeline-optimization/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  }
+]

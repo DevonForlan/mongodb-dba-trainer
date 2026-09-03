@@ -1,0 +1,541 @@
+[
+  {
+    "question_id": "ARCH-001",
+    "topic_code": "ARCH-1",
+    "question_type": "single",
+    "question": "Which storage engine has been the default in MongoDB since version 3.2?",
+    "options": [
+      "MMAPv1",
+      "WiredTiger",
+      "RocksDB",
+      "In-Memory"
+    ],
+    "correct_answer": [
+      1
+    ],
+    "explanation": "WiredTiger 自 MongoDB 3.2 起為預設儲存引擎，支援文件級並行控制（document-level concurrency）與資料壓縮。",
+    "wrong_answer_explanations": {
+      "0": "MMAPv1 是舊版本的預設引擎，已在 MongoDB 4.2 之後移除。",
+      "2": "RocksDB 不是 MongoDB 內建的儲存引擎。",
+      "3": "In-Memory 引擎存在但並非預設，僅用於需要極低延遲、可容忍資料不落地的特殊場景。"
+    },
+    "keywords": [
+      "storage engine",
+      "WiredTiger"
+    ],
+    "difficulty": "easy",
+    "source": "self-authored",
+    "objective_id": "DBA-ARCH-002",
+    "source_type": "self-authored",
+    "source_refs": [],
+    "verification_status": "PROTOTYPE_ONLY"
+  },
+  {
+    "question_id": "ARCH-002",
+    "topic_code": "ARCH-1",
+    "question_type": "single",
+    "question": "In MongoDB's data model, what is a \"document\"?",
+    "options": [
+      "A BSON-formatted record analogous to a row in a relational table, with flexible schema",
+      "A table schema definition",
+      "A shard key definition",
+      "A replica set configuration file"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "MongoDB 以 BSON 格式的 document 作為基本儲存單位，功能上類似關聯式資料庫中的一列（row），但結構更彈性、可巢狀。",
+    "wrong_answer_explanations": {
+      "1": "schema definition 描述的是結構定義本身，不是 document 這個資料實體。",
+      "2": "shard key 是集合層級的分片設定，不是單一文件的定義。",
+      "3": "replica set 設定檔是叢集層級的組態，與 document 無關。"
+    },
+    "keywords": [
+      "document",
+      "BSON",
+      "data model"
+    ],
+    "difficulty": "easy",
+    "source": "self-authored",
+    "objective_id": "DBA-ARCH-001",
+    "source_type": "self-authored",
+    "source_refs": [],
+    "verification_status": "PROTOTYPE_ONLY"
+  },
+  {
+    "question_id": "ARCH-003",
+    "topic_code": "ARCH-1",
+    "question_type": "multiple",
+    "question": "Which of the following are valid BSON data types?",
+    "options": [
+      "ObjectId",
+      "Decimal128",
+      "VARCHAR",
+      "Date"
+    ],
+    "correct_answer": [
+      0,
+      1,
+      3
+    ],
+    "explanation": "ObjectId、Decimal128、Date 皆為 BSON 原生型別；BSON 沒有 VARCHAR 這個型別，字串型別是 String。",
+    "wrong_answer_explanations": {
+      "2": "VARCHAR 是關聯式資料庫（SQL）的資料型別，BSON／MongoDB 並沒有此型別。"
+    },
+    "keywords": [
+      "BSON",
+      "data types"
+    ],
+    "difficulty": "medium",
+    "source": "self-authored",
+    "objective_id": "DBA-ARCH-003",
+    "source_type": "self-authored",
+    "source_refs": [],
+    "verification_status": "PROTOTYPE_ONLY"
+  },
+  {
+    "question_id": "ARCH-004",
+    "topic_code": "ARCH-1",
+    "objective_id": "DBA-ARCH-001",
+    "question_type": "single",
+    "question": "In a MongoDB document, which field is automatically populated with a generated ObjectId if the application does not supply it during insert?",
+    "options": [
+      "The _id field",
+      "The first field defined in the document",
+      "A field named 'key'",
+      "No field is auto-populated; the insert fails"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "_id 欄位是每個文件的主鍵，若插入時未指定，MongoDB 會自動產生一個 ObjectId 作為其值，並在該欄位上建立唯一索引。",
+    "wrong_answer_explanations": {
+      "1": "文件中第一個欄位不會被特別處理；_id 之所以通常顯示在最前面，是因為 MongoDB 會將 _id 放在文件最前面，而不是因為它是「第一個欄位」這件事本身觸發自動產生。",
+      "2": "MongoDB 沒有名為 key 的保留欄位，主鍵保留欄位固定是 _id。",
+      "3": "插入不會因缺少 _id 而失敗，MongoDB 會自動補上 ObjectId。"
+    },
+    "keywords": [
+      "_id",
+      "ObjectId",
+      "document"
+    ],
+    "difficulty": "easy",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/document/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "ARCH-005",
+    "topic_code": "ARCH-1",
+    "objective_id": "DBA-ARCH-001",
+    "question_type": "single",
+    "question": "A collection contains a document with an embedded sub-document stored as { first: \"Alice\", last: \"Smith\" }. A query using exact embedded-document match, find({ name: { last: \"Smith\", first: \"Alice\" } }), returns no results even though the values match. Why?",
+    "options": [
+      "Exact embedded-document equality matches require the same fields in the same order; the query's field order does not match the stored document's field order",
+      "MongoDB cannot query embedded documents at all",
+      "The query is missing an index and therefore returns nothing",
+      "Embedded sub-documents must always include an _id field to be queried"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "BSON 文件的欄位是有順序的，{first, last} 與 {last, first} 被視為不同的文件。用整個子文件做相等比對（exact match）時，欄位順序必須完全一致，否則不會相符；若要不受順序影響，應改用點記法分別比對子欄位，例如 {\"name.first\": \"Alice\", \"name.last\": \"Smith\"}。",
+    "wrong_answer_explanations": {
+      "1": "MongoDB 可以查詢內嵌文件，包括整份比對或用點記法查詢子欄位。",
+      "2": "索引只影響查詢效能，不影響是否能查到相符文件；沒有索引一樣能查到正確結果（只是較慢）。",
+      "3": "子文件不需要有 _id 欄位，_id 是集合中每份文件的保留欄位，不是每個子文件都需要。"
+    },
+    "keywords": [
+      "BSON",
+      "document",
+      "field order",
+      "embedded document"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/document/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "ARCH-006",
+    "topic_code": "ARCH-1",
+    "objective_id": "DBA-ARCH-001",
+    "question_type": "single",
+    "question": "An application needs to store individual files that are routinely larger than 16 megabytes as MongoDB data. What should the DBA recommend, given MongoDB's document size limit?",
+    "options": [
+      "Use the GridFS API, which splits large files into smaller chunks stored across multiple documents",
+      "Ask developers to disable the BSON document size limit in mongod configuration",
+      "Store the file as one large embedded array field inside a single document",
+      "Use a capped collection, which has no document size limit"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "單一 BSON 文件的大小上限是 16 MB，這個限制無法關閉或調整。對於需要儲存超過 16 MB 的檔案，官方建議使用 GridFS，它會把檔案切割成多個 chunk 文件存放，並用中繼資料文件描述檔案內容。",
+    "wrong_answer_explanations": {
+      "1": "16 MB 是 BSON 規格層級的硬性限制，並非可調整的組態選項，無法透過設定關閉。",
+      "2": "把大檔案塞進單一文件的欄位（即使是陣列）仍然受同一份文件 16 MB 的總大小限制，無法迴避此限制。",
+      "3": "capped collection 限制的是集合總大小或文件數量的上限，單一文件仍然受 16 MB 大小限制，並未取消此限制。"
+    },
+    "keywords": [
+      "document size limit",
+      "GridFS",
+      "BSON",
+      "16MB"
+    ],
+    "difficulty": "easy",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/document/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "ARCH-007",
+    "topic_code": "ARCH-1",
+    "objective_id": "DBA-ARCH-001",
+    "question_type": "single",
+    "question": "A DBA inserts a document into an existing collection where the field 'quantity' is a string (\"12\") in this new document, while existing documents in the same collection store 'quantity' as an integer. No schema validation rules have been configured on the collection. What happens?",
+    "options": [
+      "The insert succeeds, because by default MongoDB collections do not enforce that documents share the same fields or data types",
+      "The insert fails, because all documents in a collection must use the same data type for the same field name",
+      "The insert succeeds only because there happens to be no index on 'quantity'",
+      "The insert fails unless the field is explicitly declared as a multikey field"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "MongoDB 的集合預設不強制文件共用同一份 schema，同一個欄位在不同文件中可以是不同的資料型別，這是「彈性 schema」的設計。若要限制欄位型別一致，需要另外設定 schema validation 規則，而此情境並未設定。",
+    "wrong_answer_explanations": {
+      "1": "沒有設定 schema validation 的情況下，MongoDB 不會檢查同一欄位在不同文件間的資料型別是否一致，因此插入不會因型別不同而失敗。",
+      "2": "索引的有無不影響文件能否插入或欄位型別是否一致，索引只影響查詢效能。",
+      "3": "multikey 是描述陣列欄位索引的術語，與純量欄位（如字串或整數）的型別一致性無關。"
+    },
+    "keywords": [
+      "flexible schema",
+      "collection",
+      "schema validation"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/databases-and-collections/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "ARCH-008",
+    "topic_code": "ARCH-1",
+    "objective_id": "DBA-ARCH-002",
+    "question_type": "single",
+    "question": "What is the default storage engine for a self-managed MongoDB deployment when no storage engine is explicitly configured?",
+    "options": [
+      "WiredTiger",
+      "MMAPv1",
+      "In-Memory",
+      "RocksDB"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "WiredTiger 是 MongoDB 自管部署（self-managed）預設且官方建議使用的儲存引擎。",
+    "wrong_answer_explanations": {
+      "1": "MMAPv1 是舊版 MongoDB 曾使用的儲存引擎，已被淘汰，現行版本預設不再使用。",
+      "2": "In-Memory 是需要另外指定才會啟用的特殊儲存引擎，主要用於快取或暫存資料，並非預設值。",
+      "3": "RocksDB 不是 MongoDB 官方發行版隨附的預設儲存引擎選項。"
+    },
+    "keywords": [
+      "storage engine",
+      "WiredTiger",
+      "default"
+    ],
+    "difficulty": "easy",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/faq/storage/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "ARCH-009",
+    "topic_code": "ARCH-1",
+    "objective_id": "DBA-ARCH-002",
+    "question_type": "single",
+    "question": "How does the WiredTiger storage engine handle concurrent write operations targeting different documents within the same collection?",
+    "options": [
+      "It uses document-level concurrency control, so multiple clients can modify different documents in the collection at the same time",
+      "It locks the entire collection for the duration of every write operation",
+      "It locks the entire database for the duration of every write operation",
+      "It processes every write serially, regardless of which document is being modified"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "WiredTiger 對寫入操作採用文件層級（document-level）並行控制，因此多個 client 可以同時修改同一個集合中的不同文件，大幅提升並行寫入的吞吐量。",
+    "wrong_answer_explanations": {
+      "1": "整個集合鎖定是較舊儲存引擎（如 MMAPv1）的行為，WiredTiger 的鎖定粒度細到文件層級，不會鎖住整個集合。",
+      "2": "WiredTiger 只在全域、資料庫、集合層級使用意圖鎖（intent lock），實際寫入衝突發生在文件層級，不會鎖住整個資料庫。",
+      "3": "不同文件的寫入可以同時進行，並非序列化處理；只有針對同一份文件的衝突寫入才會透過重試機制處理。"
+    },
+    "keywords": [
+      "WiredTiger",
+      "document-level concurrency",
+      "storage engine"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/wiredtiger/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "ARCH-010",
+    "topic_code": "ARCH-1",
+    "objective_id": "DBA-ARCH-002",
+    "question_type": "single",
+    "question": "A standalone mongod runs on a server with 16 GB of RAM. The WiredTiger internal cache size has not been manually configured. Approximately how large will the default WiredTiger cache be?",
+    "options": [
+      "About 7.5 GB, i.e. 50% of (16 GB - 1 GB)",
+      "16 GB, using all available RAM",
+      "A fixed 0.256 GB regardless of total RAM",
+      "8 GB, i.e. 50% of total RAM without subtracting anything"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "WiredTiger 內部快取的預設大小，是取「(RAM - 1GB) 的 50%」與「0.256 GB」兩者中較大的值。以 16 GB RAM 計算：0.5 × (16GB - 1GB) = 7.5 GB，且此值大於 0.256 GB 下限，因此預設快取約為 7.5 GB。",
+    "wrong_answer_explanations": {
+      "1": "預設快取公式會先扣除 1GB 再取 50%，並非使用全部 RAM，且將快取設為全部 RAM 會讓作業系統與其他行程沒有可用記憶體。",
+      "2": "0.256 GB 只是計算結果過小時的下限保底值，用於低記憶體機器，並非固定套用在所有機器上的預設值。",
+      "3": "公式是 50% × (RAM - 1GB)，計算前需要先扣除 1GB，而不是直接對總 RAM 取 50%。"
+    },
+    "keywords": [
+      "WiredTiger",
+      "cache size",
+      "storage engine"
+    ],
+    "difficulty": "hard",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/wiredtiger/",
+      "https://www.mongodb.com/docs/manual/faq/storage/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "ARCH-011",
+    "topic_code": "ARCH-1",
+    "objective_id": "DBA-ARCH-002",
+    "question_type": "multiple",
+    "question": "Which of the following statements about WiredTiger's default compression behavior are correct? (Select all that apply.)",
+    "options": [
+      "By default, WiredTiger compresses collection data using Snappy block compression",
+      "By default, WiredTiger compresses index data using prefix compression",
+      "By default, WiredTiger compresses time series collection data using zstd block compression",
+      "Compression can only be disabled by reinstalling MongoDB with a different build"
+    ],
+    "correct_answer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "WiredTiger 預設對一般集合資料使用 Snappy 區塊壓縮，對索引使用前綴（prefix）壓縮，對時間序列（time series）集合則預設使用 zstd 區塊壓縮。這些都是可以透過設定調整的預設值，而非寫死不可變更。",
+    "wrong_answer_explanations": {
+      "3": "壓縮演算法（如 snappy、zlib、zstd 或不壓縮）可以透過 storage.wiredTiger 相關設定在建立集合或索引時調整，不需要重新安裝 MongoDB 或更換組建版本。"
+    },
+    "keywords": [
+      "WiredTiger",
+      "compression",
+      "storage engine"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/wiredtiger/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "ARCH-012",
+    "topic_code": "ARCH-1",
+    "objective_id": "DBA-ARCH-003",
+    "question_type": "single",
+    "question": "What information is embedded within a default, auto-generated MongoDB ObjectId?",
+    "options": [
+      "A 4-byte timestamp, a 5-byte random value unique to the machine and process, and a 3-byte incrementing counter",
+      "A cryptographic hash of the entire document's contents",
+      "A reference to the shard key range the document belongs to",
+      "A client-generated UUID following RFC 4122"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "ObjectId 共 12 bytes，組成為：4 bytes 的建立時間戳記（自 Unix epoch 起的秒數）、5 bytes 對該機器與行程唯一的亂數值，以及 3 bytes 每個 client 行程自身遞增的計數器。",
+    "wrong_answer_explanations": {
+      "1": "ObjectId 的產生與文件內容無關，不是文件內容的雜湊值，即使文件內容不同也可能在同一秒內產生外觀類似的 ObjectId。",
+      "2": "ObjectId 本身不包含 shard key 或分片範圍資訊，它是獨立於分片架構產生的識別碼。",
+      "3": "ObjectId 是 MongoDB 自訂的 12-byte 格式，並非遵循 RFC 4122 的標準 UUID 格式。"
+    },
+    "keywords": [
+      "ObjectId",
+      "BSON",
+      "data types"
+    ],
+    "difficulty": "easy",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/bson-types/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "ARCH-013",
+    "topic_code": "ARCH-1",
+    "objective_id": "DBA-ARCH-003",
+    "question_type": "single",
+    "question": "A developer assumes application-generated ObjectId values are always strictly increasing over time, and relies on this to sort recently inserted documents by _id. Under which circumstance could this assumption fail?",
+    "options": [
+      "When multiple ObjectIds are generated within the same one-second window, or by client machines with differing system clocks, since ObjectId only has one second of temporal resolution and is generated client-side",
+      "It cannot fail; ObjectIds are always perfectly monotonically increasing across any time span",
+      "Only when the collection has more than 2^32 documents, which resets the counter to zero",
+      "Only when the collection uses a hashed index on _id"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "ObjectId 的時間戳只有到秒的解析度，同一秒內產生的多個 ObjectId 沒有保證的先後順序；此外 ObjectId 是由 client 端產生，若不同 client 機器的系統時鐘不同步，也會影響其時間先後的準確性。因此不應假設 ObjectId 絕對嚴格遞增。",
+    "wrong_answer_explanations": {
+      "1": "官方文件明確指出 ObjectId 「approximately ordered」但「not necessarily monotonic」，並非保證完全嚴格遞增。",
+      "2": "文件中並未描述計數器在達到 2^32 筆文件後會重置為零的行為；此選項並非造成排序失準的實際原因。",
+      "3": "_id 上是否建立 hashed 索引，只影響查詢時能否用該索引做排序或範圍查詢，不會改變 ObjectId 產生時的時間精度或是否嚴格遞增。"
+    },
+    "keywords": [
+      "ObjectId",
+      "BSON",
+      "scenario"
+    ],
+    "difficulty": "hard",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/bson-types/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "ARCH-014",
+    "topic_code": "ARCH-1",
+    "objective_id": "DBA-ARCH-003",
+    "question_type": "single",
+    "question": "Why would a DBA recommend the Decimal128 BSON type instead of Double for storing monetary values such as account balances?",
+    "options": [
+      "Decimal128 provides exact base-10 decimal precision (up to 34 decimal digits), avoiding the binary floating-point rounding errors that Double can introduce",
+      "Decimal128 always uses less storage space than Double",
+      "MongoDB requires all currency-related fields to use Decimal128",
+      "Decimal128 automatically performs currency unit conversion during queries"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "Decimal128 是依 IEEE 754-2008 制定的 128-bit 十進位浮點格式，可提供 34 位十進位有效數字的精確度，適合金融、會計等需要精確十進位計算、避免二進位浮點數捨入誤差的場景；Double 屬於二進位浮點數，儲存某些十進位小數時會產生誤差。",
+    "wrong_answer_explanations": {
+      "1": "Decimal128 使用固定 128 bits（16 bytes）儲存，一般會比 Double 的 64 bits 佔用更多儲存空間，並非比較節省空間。",
+      "2": "MongoDB 並未強制規定金額欄位必須使用 Decimal128，這只是官方建議的最佳實務，實際型別由應用程式設計者決定。",
+      "3": "Decimal128 只是一種數值儲存格式，不具備幣別轉換的邏輯，貨幣換算需要由應用程式自行處理。"
+    },
+    "keywords": [
+      "Decimal128",
+      "BSON",
+      "data types"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/bson-types/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "ARCH-015",
+    "topic_code": "ARCH-1",
+    "objective_id": "DBA-ARCH-003",
+    "question_type": "single",
+    "question": "MongoDB stores documents internally in BSON rather than plain JSON. What is a key reason for this design choice?",
+    "options": [
+      "BSON supports additional data types not available in plain JSON — such as native Date, Binary data, and Decimal128 — and is designed for efficient encoding/decoding and traversal by machines, whereas JSON is purely text-based",
+      "BSON is simply JSON with different key ordering rules and no other differences",
+      "BSON was created because JSON cannot represent nested objects or arrays",
+      "BSON is only used for network transport; documents are stored on disk as plain JSON text"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "BSON（Binary JSON）在 JSON 的資料模型基礎上，額外支援了 JSON 原生沒有的型別，例如 Date、Binary、Decimal128、ObjectId 等，並且是設計給程式快速編碼/解碼與走訪的二進位格式，不像純文字的 JSON 需要額外解析；這是 MongoDB 內部採用 BSON 而不是直接用純 JSON 儲存文件的關鍵原因。",
+    "wrong_answer_explanations": {
+      "1": "BSON 跟 JSON 的差異不只是 key 排序規則，還包含支援的資料型別、以及二進位 vs 文字的編碼方式本身。",
+      "2": "JSON 本身就支援巢狀物件與陣列，這不是 BSON 存在的原因。",
+      "3": "MongoDB 在磁碟上實際儲存的格式就是 BSON，不是轉成純文字 JSON 儲存。"
+    },
+    "keywords": [
+      "BSON",
+      "JSON",
+      "data types"
+    ],
+    "difficulty": "easy",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/bson-types/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "ARCH-016",
+    "topic_code": "ARCH-1",
+    "objective_id": "DBA-ARCH-003",
+    "question_type": "single",
+    "question": "Besides the 16MB maximum BSON document size limit, what other structural limit does MongoDB impose on documents?",
+    "options": [
+      "A maximum nesting depth of 100 levels for embedded documents/arrays",
+      "A maximum of 16 fields per document",
+      "A maximum of 3 embedded sub-documents per document",
+      "There is no other structural limit besides the 16MB size limit"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "除了整份文件不能超過 16MB 之外，MongoDB 對 BSON 文件還有一個巢狀深度的限制——內嵌文件/陣列最多只能巢狀到 100 層，超過這個深度的文件結構不被允許，這是設計資料模型時容易被忽略的另一個限制。",
+    "wrong_answer_explanations": {
+      "1": "MongoDB 沒有限制單一文件最多只能有 16 個欄位，一份文件可以有遠超過 16 個欄位（只要總大小不超過 16MB）。",
+      "2": "沒有「最多 3 層內嵌子文件」這種限制，實際限制是巢狀深度上限 100 層。",
+      "3": "16MB 是文件大小的限制，巢狀深度 100 層是另一個獨立的結構性限制，兩者同時存在。"
+    },
+    "keywords": [
+      "BSON document limits",
+      "nesting depth",
+      "16MB limit"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/limits/#mongodb-limit-Nested-Depth-for-BSON-Documents"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  }
+]

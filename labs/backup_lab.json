@@ -1,0 +1,157 @@
+{
+  "lab_id": "backup-restore-lab",
+  "title": "Backup & Restore Lab",
+  "domain": "Backup",
+  "difficulty": "medium",
+  "objectives": [
+    "Back up a full database and a single collection with mongodump",
+    "Restore a backup into a different, alternate database with mongorestore",
+    "Verify document counts after a restore",
+    "Understand why restoring without --drop into an already-populated destination fails, and how --drop fixes it",
+    "Know what changes when authentication is enabled (covered hands-on in the Security Lab)"
+  ],
+  "prerequisites": [
+    "Docker Desktop (or the Docker daemon) running on this machine",
+    "The lab replica set started and initiated (see the Replica Set Operations Lab, or just click Start Lab below)"
+  ],
+  "requires_docker": true,
+  "docker_backend": "replica-set",
+  "steps": [
+    {
+      "step_id": "seed-sample-data",
+      "title": "1. Seed an Isolated Sample Database",
+      "instructions": [
+        "This creates a small, deterministic dataset in a database called lab_backup_demo — completely separate from your trainer.db study data.",
+        "Click \"Run This Step\" to insert 20 sample documents into lab_backup_demo.inventory."
+      ],
+      "hints": [
+        "This is the dataset the rest of this lab backs up and restores — it's disposable and lives only in the lab's Docker volume."
+      ],
+      "expected_outcome": "lab_backup_demo.inventory has exactly 20 documents.",
+      "validation": { "type": "command_check", "check": "success_contains", "expect": "20" },
+      "action": {
+        "kind": "mongosh",
+        "js": "const db2 = db.getSiblingDB('lab_backup_demo'); db2.inventory.deleteMany({}); const docs = []; for (let i = 0; i < 20; i++) { docs.push({ sku: 'SKU-' + i, qty: i * 3, category: i % 2 === 0 ? 'A' : 'B' }); } db2.inventory.insertMany(docs); print(db2.inventory.countDocuments({}));"
+      }
+    },
+    {
+      "step_id": "backup-full-database",
+      "title": "2. Back Up the Full Database (mongodump)",
+      "instructions": [
+        "Click \"Run This Step\" to run mongodump against the whole lab_backup_demo database, writing the backup to /tmp/dba-lab-backup/full inside the container."
+      ],
+      "hints": [
+        "mongodump writes progress like \"done dumping lab_backup_demo.inventory (20 documents)\" — usually to stderr, not stdout, which is why this trainer checks both."
+      ],
+      "expected_outcome": "mongodump completes successfully and mentions lab_backup_demo.inventory in its output.",
+      "validation": { "type": "command_check", "check": "success_contains", "expect": "lab_backup_demo.inventory" },
+      "action": {
+        "kind": "tool",
+        "tool": "mongodump",
+        "args": ["--db=lab_backup_demo", "--out=/tmp/dba-lab-backup/full"]
+      }
+    },
+    {
+      "step_id": "backup-single-collection",
+      "title": "3. Back Up a Single Collection",
+      "instructions": [
+        "Click \"Run This Step\" to run mongodump with --collection so only lab_backup_demo.inventory is backed up, not the whole database."
+      ],
+      "hints": [
+        "Adding --collection alongside --db narrows the backup to exactly one collection — useful when you only need to restore or migrate part of a database."
+      ],
+      "expected_outcome": "mongodump completes successfully and mentions lab_backup_demo.inventory in its output.",
+      "validation": { "type": "command_check", "check": "success_contains", "expect": "lab_backup_demo.inventory" },
+      "action": {
+        "kind": "tool",
+        "tool": "mongodump",
+        "args": ["--db=lab_backup_demo", "--collection=inventory", "--out=/tmp/dba-lab-backup/collection-only"]
+      }
+    },
+    {
+      "step_id": "restore-into-alternate-database",
+      "title": "4. Restore Into an Alternate Database",
+      "instructions": [
+        "Click \"Run This Step\" to restore the full-database backup from step 2 into a NEW database, lab_backup_demo_restore, using --nsFrom/--nsTo.",
+        "The original lab_backup_demo database is left completely untouched."
+      ],
+      "hints": [
+        "--nsFrom='lab_backup_demo.*' --nsTo='lab_backup_demo_restore.*' remaps every collection from the source database name to the destination name during restore."
+      ],
+      "expected_outcome": "mongorestore completes successfully and mentions lab_backup_demo_restore.inventory in its output.",
+      "validation": { "type": "command_check", "check": "success_contains", "expect": "lab_backup_demo_restore.inventory" },
+      "action": {
+        "kind": "tool",
+        "tool": "mongorestore",
+        "args": ["--nsFrom=lab_backup_demo.*", "--nsTo=lab_backup_demo_restore.*", "/tmp/dba-lab-backup/full"]
+      }
+    },
+    {
+      "step_id": "verify-restored-document-count",
+      "title": "5. Verify the Restored Document Count",
+      "instructions": [
+        "Click \"Run This Step\" to count the documents in lab_backup_demo_restore.inventory and confirm it matches the original 20 documents from step 1."
+      ],
+      "hints": [
+        "Always verify a restore by comparing document counts (or a checksum/spot-check for larger datasets) — a restore that \"completes successfully\" but silently drops documents is still a failed restore."
+      ],
+      "expected_outcome": "lab_backup_demo_restore.inventory has exactly 20 documents, matching the original.",
+      "validation": { "type": "command_check", "check": "success_contains", "expect": "20" },
+      "action": {
+        "kind": "mongosh",
+        "js": "print(db.getSiblingDB('lab_backup_demo_restore').inventory.countDocuments({}));"
+      }
+    },
+    {
+      "step_id": "restore-without-drop-conflict",
+      "title": "6. Restore Again Without --drop (Observe the Conflict)",
+      "instructions": [
+        "The destination lab_backup_demo_restore already has the 20 documents from step 4.",
+        "Click \"Run This Step\" to restore the SAME backup into the SAME destination again, without --drop, and see what happens."
+      ],
+      "hints": [
+        "mongorestore doesn't overwrite matching documents by default — it tries to insert them again, and _id is a unique index, so duplicates collide.",
+        "mongorestore continues through per-document errors by default (it logs each E11000 and keeps going) and still exits successfully overall — it reports a failed-document count instead of aborting the whole command. Pass --stopOnError if you want it to abort on the first error instead."
+      ],
+      "expected_outcome": "mongorestore completes (the command itself doesn't abort), but logs an E11000 duplicate key error for every one of the 20 documents and reports \"0 document(s) restored successfully, 20 document(s) failed to restore.\"",
+      "validation": { "type": "command_check", "check": "success_contains", "expect": "20 document(s) failed to restore" },
+      "action": {
+        "kind": "tool",
+        "tool": "mongorestore",
+        "args": ["--nsFrom=lab_backup_demo.*", "--nsTo=lab_backup_demo_restore.*", "/tmp/dba-lab-backup/full"]
+      }
+    },
+    {
+      "step_id": "restore-with-drop",
+      "title": "7. Restore With --drop (Fix the Conflict)",
+      "instructions": [
+        "Click \"Run This Step\" to restore the same backup again, this time with --drop, which drops each destination collection before restoring into it."
+      ],
+      "hints": [
+        "--drop is destructive to whatever is currently in the destination collection — always double-check the destination name before using it, especially outside a lab environment."
+      ],
+      "expected_outcome": "mongorestore completes successfully this time, because --drop cleared the destination first.",
+      "validation": { "type": "command_check", "check": "success_contains", "expect": "lab_backup_demo_restore.inventory" },
+      "action": {
+        "kind": "tool",
+        "tool": "mongorestore",
+        "args": ["--drop", "--nsFrom=lab_backup_demo.*", "--nsTo=lab_backup_demo_restore.*", "/tmp/dba-lab-backup/full"]
+      }
+    },
+    {
+      "step_id": "authentication-considerations",
+      "title": "8. Authentication Considerations",
+      "instructions": [
+        "This lab replica set has no authentication enabled, to keep mongodump/mongorestore commands simple.",
+        "In a real MongoDB deployment (or the separate Security Lab in this trainer), mongodump/mongorestore need --username, --password, and --authenticationDatabase, and the account needs the backup/restore roles (e.g. backup / restore, or readWrite on the target databases).",
+        "Click \"Run This Step\" to acknowledge this and move on — the Security Lab covers creating users, roles, and real authentication/authorization failures hands-on."
+      ],
+      "hints": [
+        "Never hardcode backup credentials into a script in plain text long-term — use a credentials file with restricted permissions or a secrets manager instead."
+      ],
+      "expected_outcome": "You understand that authenticated mongodump/mongorestore need explicit credentials and a role with backup/restore privileges.",
+      "validation": { "type": "manual_confirm", "message": "Acknowledged — see the Security Lab for hands-on authentication and authorization practice." },
+      "action": null
+    }
+  ]
+}

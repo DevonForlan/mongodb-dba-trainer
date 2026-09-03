@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practical DBA Report — MongoDB DBA Trainer</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body data-page="practical-readiness">
+<div class="app-shell">
+  <aside class="sidebar" id="shell-sidebar"></aside>
+  <div class="app-main">
+    <header class="top-header" id="shell-header"></header>
+    <main class="content">
+
+      <p class="notice notice-info" id="practical-disclaimer"></p>
+
+      <div id="insufficient-state" class="card hidden">
+        <div class="empty-state">
+          <div class="empty-state-title">Build your Practical DBA Readiness profile</div>
+          <p class="text-body text-muted">Practice questions, Command Trainer scenarios, Practical Labs, and Incident Simulator attempts all count as evidence. Do a bit of each to unlock a full report.</p>
+          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px;">
+            <a href="/index.html"><button class="btn btn-secondary btn-sm" type="button">Practice</button></a>
+            <a href="/command-trainer.html"><button class="btn btn-secondary btn-sm" type="button">Command Trainer</button></a>
+            <a href="/labs.html"><button class="btn btn-secondary btn-sm" type="button">Labs</button></a>
+            <a href="/incident-simulator.html"><button class="btn btn-secondary btn-sm" type="button">Incidents</button></a>
+          </div>
+        </div>
+      </div>
+
+      <div id="report-body" class="hidden">
+        <section class="card">
+          <div class="card-body" style="display:flex; align-items:center; gap: var(--space-6); flex-wrap:wrap;">
+            <div>
+              <div class="text-meta">Overall Level</div>
+              <div class="section-heading" id="report-level" style="font-size:1.6rem; margin-top:2px;">—</div>
+            </div>
+            <div>
+              <div class="text-meta">Score</div>
+              <div class="metric-value" id="report-score">—</div>
+            </div>
+            <div>
+              <div class="text-meta">Confidence</div>
+              <div class="metric-value" id="report-confidence">—</div>
+            </div>
+          </div>
+          <div class="card-footer" id="report-gate-notes"></div>
+        </section>
+
+        <div class="dashboard-grid">
+          <div>
+            <section class="card">
+              <div class="card-header"><h2 class="card-title">Dimensions</h2></div>
+              <div class="card-body">
+                <div id="dimension-list"></div>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-header"><h2 class="card-title">Weak Certification Domains</h2></div>
+              <div class="card-body table-scroll">
+                <table id="weak-domains-table">
+                  <thead><tr><th>Domain</th><th class="num">Accuracy</th><th>Level</th></tr></thead>
+                  <tbody id="weak-domains-body"></tbody>
+                </table>
+                <p class="text-small" id="weak-domains-empty" style="display:none; padding: var(--space-3) 0;">No weak certification domains right now.</p>
+              </div>
+            </section>
+          </div>
+
+          <div>
+            <section class="card">
+              <div class="card-header"><h2 class="card-title">Strengths</h2></div>
+              <div class="card-body" id="strengths-list"></div>
+            </section>
+
+            <section class="card">
+              <div class="card-header"><h2 class="card-title">Risks</h2></div>
+              <div class="card-body" id="risks-list"></div>
+            </section>
+
+            <section class="card">
+              <div class="card-header"><h2 class="card-title">Evidence Gaps</h2></div>
+              <div class="card-body" id="evidence-gaps-list"></div>
+            </section>
+
+            <section class="card">
+              <div class="card-header"><h2 class="card-title">Recommended Training Plan</h2></div>
+              <div class="card-body">
+                <p class="text-small text-muted" style="margin-bottom:8px;">A simple 7-day suggestion built from your current recommendations — not an official study guarantee.</p>
+                <ol id="training-plan-list" style="margin:0; padding-left: 20px; display:flex; flex-direction:column; gap:8px;"></ol>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="/js/shell.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/practical-readiness.js"></script>
+</body>
+</html>

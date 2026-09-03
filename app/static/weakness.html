@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weakness Analysis — MongoDB DBA Trainer</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body data-page="weakness">
+<div class="app-shell">
+  <aside class="sidebar" id="shell-sidebar"></aside>
+  <div class="app-main">
+    <header class="top-header" id="shell-header">
+    </header>
+    <main class="content">
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Topic Weakness</h2>
+          <button class="btn btn-primary" id="review-btn" type="button">Review Weak Areas</button>
+        </div>
+        <div class="card-body">
+          <div id="weakness-chart"></div>
+          <div class="empty-state" id="chart-empty" style="display:none;">
+            <span class="text-body text-muted">Complete a few practice quizzes to see weakness data here.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">All Topics</h2></div>
+        <div class="card-body table-scroll">
+          <table id="weakness-table">
+            <thead>
+              <tr>
+                <th>Domain</th>
+                <th>Topic</th>
+                <th class="num">Attempted</th>
+                <th class="num">Correct</th>
+                <th class="num">Accuracy</th>
+                <th class="num">Weakness Score</th>
+                <th>Level</th>
+              </tr>
+            </thead>
+            <tbody id="weakness-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script src="/js/shell.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/weakness.js"></script>
+</body>
+</html>

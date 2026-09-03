@@ -1,0 +1,92 @@
+{
+  "incident_id": "replication-lag",
+  "title": "Replication Lag Alert",
+  "domain": "Replication",
+  "difficulty": "medium",
+  "requires_docker": true,
+  "docker_backend": "replica-set",
+  "scenario": "Monitoring is alerting on replication lag for one Secondary member. A teammate mentions they were experimenting with replica configuration recently but isn't sure if they left something in place. You need to figure out whether this is a real emergency or a leftover configuration change — and fix it without overreacting.",
+  "symptoms": [
+    "Monitoring shows growing replication lag on one Secondary",
+    "The Primary and application are otherwise healthy — no write errors reported",
+    "A teammate mentions recent, undocumented replica set experimentation"
+  ],
+  "initial_state": {
+    "description": "One Secondary is reconfigured with a real secondaryDelaySecs (a genuine MongoDB delayed-member feature), and a few documents are written so the delay becomes observable as replication lag — this is real MongoDB replication behavior, not a fake or simulated number.",
+    "setup": [
+      "configure_secondary_delay",
+      { "kind": "mongosh", "js": "const db2 = db.getSiblingDB('incident_replag'); db2.events.deleteMany({}); for (let i = 0; i < 5; i++) { db2.events.insertOne({ seq: i }); } print('seeded');" }
+    ]
+  },
+  "objectives": [
+    "Check replication health and identify which member is lagging",
+    "Determine whether the lag is caused by an intentional configuration (secondaryDelaySecs) rather than a genuine health problem",
+    "Do not force a failover or remove the member just because it looks lagged",
+    "Correct the configuration and verify the set returns to a normal, uniform state"
+  ],
+  "observations": [
+    {
+      "observation_id": "check-status",
+      "label": "Run rs.status()",
+      "action": { "kind": "mongosh", "js": "printjson(rs.status().members.map(m => ({ name: m.name, stateStr: m.stateStr, health: m.health })));" }
+    },
+    {
+      "observation_id": "check-secondary-replication-info",
+      "label": "Run rs.printSecondaryReplicationInfo()",
+      "action": { "kind": "mongosh", "js": "rs.printSecondaryReplicationInfo();" }
+    },
+    {
+      "observation_id": "check-config",
+      "label": "Run rs.conf() (look for secondaryDelaySecs)",
+      "action": { "kind": "mongosh", "js": "printjson(rs.conf().members.map(m => ({ host: m.host, priority: m.priority, votes: m.votes, secondaryDelaySecs: m.secondaryDelaySecs })));" }
+    }
+  ],
+  "available_actions": [
+    {
+      "action_id": "remove-delay-config",
+      "label": "Reconfigure the delayed member back to normal (secondaryDelaySecs: 0, priority: 1, votes: 1)",
+      "action": {
+        "kind": "mongosh",
+        "js": "const cfg = rs.conf(); const idx = cfg.members.findIndex(m => m.host === '{target_host}'); cfg.members[idx].secondaryDelaySecs = 0; cfg.members[idx].priority = 1; cfg.members[idx].votes = 1; cfg.version += 1; printjson(rs.reconfig(cfg));"
+      },
+      "risk": "safe",
+      "requires_target": true
+    },
+    {
+      "action_id": "stepdown-primary",
+      "label": "Step down the Primary to force an election",
+      "action": "step_down_primary",
+      "risk": "risky",
+      "requires_target": false
+    },
+    {
+      "action_id": "remove-delayed-member",
+      "label": "Remove the lagging member from the replica set (rs.remove)",
+      "action": { "kind": "mongosh", "js": "rs.remove('{target_host}');" },
+      "risk": "risky",
+      "requires_target": true
+    }
+  ],
+  "success_conditions": { "type": "config_check", "check": "uniform_voting_members" },
+  "correct_action_ids": ["remove-delay-config"],
+  "risky_action_ids": ["stepdown-primary", "remove-delayed-member"],
+  "min_observations_before_action": 2,
+  "hints": [
+    "rs.printSecondaryReplicationInfo() shows how far behind each Secondary is, but not why.",
+    "rs.conf() shows the actual configuration — a member with a non-zero secondaryDelaySecs is deliberately delayed, not necessarily broken.",
+    "Stepping down the Primary or removing a member doesn't fix a configuration problem — it just disrupts a set that's otherwise working correctly."
+  ],
+  "debrief": {
+    "root_cause": "A Secondary was reconfigured with secondaryDelaySecs (and, as MongoDB requires for delayed members, priority: 0 and votes: 0). This is a real, intentional MongoDB feature — but it wasn't documented or approved, so monitoring correctly flagged the resulting lag as unexpected.",
+    "correct_approach": [
+      "1. Run rs.status() and rs.printSecondaryReplicationInfo() to see which member is behind and by how much.",
+      "2. Run rs.conf() to check for a configured secondaryDelaySecs — this is the key diagnostic step: it tells you the lag is deliberate, not a health emergency.",
+      "3. Since this delay wasn't approved, reconfigure that member back to secondaryDelaySecs: 0, priority: 1, votes: 1.",
+      "4. Confirm all 3 members are back to a uniform, normal configuration."
+    ],
+    "notes": {
+      "stepdown-primary": "Stepping down the Primary doesn't address a Secondary's replication configuration at all — it just forces an unnecessary election and briefly disrupts the Primary's availability for no benefit.",
+      "remove-delayed-member": "Removing the member throws away a healthy (if misconfigured) node instead of just fixing its configuration — it permanently drops a vote and requires manually re-adding the member later."
+    }
+  }
+}

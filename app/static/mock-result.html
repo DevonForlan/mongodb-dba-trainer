@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock Exam Result — MongoDB DBA Trainer</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body data-page="mock-result">
+<div class="app-shell">
+  <aside class="sidebar" id="shell-sidebar"></aside>
+  <div class="app-main">
+    <header class="top-header" id="shell-header"></header>
+    <main class="content">
+
+      <section class="metric-grid" style="margin-bottom: var(--space-5);">
+        <div class="metric-card"><div class="metric-value" id="result-score">—</div><div class="metric-label">Score</div></div>
+        <div class="metric-card"><div class="metric-value" id="result-correct">—</div><div class="metric-label">Correct</div></div>
+        <div class="metric-card"><div class="metric-value" id="result-answered">—</div><div class="metric-label">Answered / Unanswered</div></div>
+        <div class="metric-card"><div class="metric-value" id="result-time">—</div><div class="metric-label">Time</div></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">Domain Breakdown</h2></div>
+        <div class="card-body table-scroll">
+          <table id="breakdown-table">
+            <thead><tr><th>Domain</th><th class="num">Correct</th><th class="num">Percentage</th></tr></thead>
+            <tbody id="breakdown-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">Question Review</h2></div>
+        <div class="card-body" id="review-list" style="padding: var(--space-3);"></div>
+      </section>
+
+      <button class="btn btn-secondary" id="back-to-exam-btn" type="button">Back to Mock Exam</button>
+    </main>
+  </div>
+</div>
+
+<script src="/js/shell.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/tutor.js"></script>
+<script src="/mock-result.js"></script>
+</body>
+</html>

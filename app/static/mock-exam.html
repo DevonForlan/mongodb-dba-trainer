@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock Exam — MongoDB DBA Trainer</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body data-page="mock-exam">
+<div class="app-shell">
+  <aside class="sidebar" id="shell-sidebar"></aside>
+  <div class="app-main">
+    <header class="top-header" id="shell-header"></header>
+    <main class="content">
+
+      <div class="content-narrow" style="margin: 0 auto;">
+        <section id="landing-view" class="card">
+          <div class="card-header"><h2 class="card-title">MongoDB Associate DBA Mock Exam</h2></div>
+          <div class="card-body">
+            <div class="metric-grid">
+              <div class="metric-card"><div class="metric-value" id="config-questions">—</div><div class="metric-label">Questions</div></div>
+              <div class="metric-card"><div class="metric-value" id="config-time">—</div><div class="metric-label">Time Limit</div></div>
+              <div class="metric-card"><div class="metric-value" id="config-language">—</div><div class="metric-label">Language</div></div>
+            </div>
+            <p id="config-note" class="notice notice-warning hidden" style="margin-top: var(--space-4);"></p>
+            <div class="notice notice-info" style="margin-top: var(--space-4); flex-direction:column; align-items:flex-start; gap:4px;">
+              <span>⏸ AI Tutor is disabled while the exam is in progress.</span>
+              <span>✎ Answers can be changed at any time before you submit.</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <button class="btn btn-primary btn-block" id="start-exam-btn" type="button">Start Mock Exam</button>
+          </div>
+        </section>
+
+        <section id="history-view" class="card hidden">
+          <div class="card-header"><h2 class="card-title">Past Attempts</h2></div>
+          <div class="card-body table-scroll">
+            <table id="history-table">
+              <thead><tr><th>Date</th><th class="num">Score</th><th class="num">Questions</th><th class="num">Duration</th></tr></thead>
+              <tbody id="history-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <section id="exam-view" class="card hidden">
+        <div class="card-body">
+          <div class="exam-header">
+            <div class="progress text-small" id="exam-progress"></div>
+            <div class="timer" id="exam-timer">--:--:--</div>
+          </div>
+
+          <div id="exam-nav" class="exam-nav"></div>
+
+          <div class="question-text" id="exam-question-text"></div>
+          <div id="exam-options-container"></div>
+
+          <div class="exam-controls">
+            <button class="btn btn-secondary" id="prev-btn" type="button">Previous</button>
+            <button class="btn btn-secondary" id="next-btn" type="button">Next</button>
+            <button class="btn btn-danger" id="submit-exam-btn" type="button" style="margin-left:auto;">Submit Exam</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script src="/js/shell.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/mock-exam.js"></script>
+</body>
+</html>

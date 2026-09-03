@@ -1,0 +1,32 @@
+name: dba-trainer-security-lab
+
+# M17B Security Lab 專用、獨立的 Docker 環境——刻意跟 M16C/M17A/M17C 共用的
+# 3-node replica set（docker/replica-set/）完全分開，不共用 container/volume/
+# port/compose project。這樣才能讓這個節點從一開始就用 --auth 啟動，示範真的
+# 認證/授權失敗，而不會牽動另一個 replica set 上已經寫好、測試過的所有
+# mongosh/mongodump/mongorestore 呼叫（那些呼叫目前都沒有帶帳密）。
+#
+# 帳密只是本機 lab 固定示範用（labadmin/labadminpass123），不是真的公司帳密，
+# 不應該用在任何真實系統上。Port 27217（預設 27017 + 200），跟本機既有
+# MongoDB、以及 M16C 的 27117-27119 都錯開。
+
+services:
+  security:
+    image: mongo:7.0
+    container_name: dba-trainer-security
+    command: ["mongod", "--auth", "--bind_ip_all"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: labadmin
+      MONGO_INITDB_ROOT_PASSWORD: labadminpass123
+    ports:
+      - "27217:27017"
+    volumes:
+      - security_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "-u", "labadmin", "-p", "labadminpass123", "--authenticationDatabase", "admin", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  security_data:

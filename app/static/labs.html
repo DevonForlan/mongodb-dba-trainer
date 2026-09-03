@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Labs — MongoDB DBA Trainer</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body data-page="labs">
+<div class="app-shell">
+  <aside class="sidebar" id="shell-sidebar"></aside>
+  <div class="app-main">
+    <header class="top-header" id="shell-header"></header>
+    <main class="content">
+
+      <p class="notice notice-info">
+        These are practical, hands-on exercises — not certification exam questions. Labs that need Docker run entirely against
+        a local, isolated MongoDB instance and never touch your study progress data.
+      </p>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Command Trainer</h2>
+          <span class="badge badge-blue">30+ scenarios</span>
+        </div>
+        <div class="card-body">
+          <p class="text-body">
+            Practice reading real MongoDB command output and choosing the right command for a scenario — Replica Set,
+            Server, Diagnostics, Users &amp; Roles, Index &amp; Query, and Backup.
+          </p>
+          <div id="command-trainer-stats" class="metric-grid" style="margin-top: var(--space-4);"></div>
+        </div>
+        <div class="card-footer">
+          <a href="/command-trainer.html"><button class="btn btn-primary" type="button">Open Command Trainer</button></a>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">Practical Labs</h2></div>
+        <div class="card-body">
+          <div id="labs-empty" class="empty-state hidden">
+            <div class="empty-state-title">No labs available yet</div>
+          </div>
+          <div id="labs-grid" class="domain-grid"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script src="/js/shell.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/labs.js"></script>
+</body>
+</html>

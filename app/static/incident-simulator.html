@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incident Simulator — MongoDB DBA Trainer</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body data-page="incident-simulator">
+<div class="app-shell">
+  <aside class="sidebar" id="shell-sidebar"></aside>
+  <div class="app-main">
+    <header class="top-header" id="shell-header"></header>
+    <main class="content">
+
+      <p class="notice notice-info">
+        These are open-ended incident scenarios, not multiple-choice questions — you choose what to observe and what
+        to do, in any order, against a real local Docker MongoDB. Everything you do is recorded and reviewed in a
+        Post-Incident Review at the end.
+      </p>
+
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">Incidents</h2></div>
+        <div class="card-body">
+          <div id="incidents-grid" class="domain-grid"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script src="/js/shell.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/incident-simulator.js"></script>
+</body>
+</html>

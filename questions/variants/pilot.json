@@ -1,0 +1,629 @@
+{
+  "ARCH-004": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "If an application inserts a document into a MongoDB collection without specifying an identifier, which field does MongoDB automatically generate an ObjectId for?",
+      "During an insert operation where the application supplies no explicit identifier field, MongoDB fills in an auto-generated ObjectId in which field?"
+    ],
+    "answer_variants": [
+      "The _id field of the document"
+    ],
+    "distractor_pool": [
+      {
+        "text": "A field named 'uuid', generated using RFC 4122",
+        "wrong_answer_explanation": "MongoDB 自動產生的預設識別碼是 12-byte 的 ObjectId，並不是遵循 RFC 4122 的 UUID 格式，也沒有名為 uuid 的欄位會被自動填入。"
+      },
+      {
+        "text": "The _rev field, similar to CouchDB's revision tracking",
+        "wrong_answer_explanation": "MongoDB 沒有 _rev 這個保留欄位；文件修訂版本追蹤是 CouchDB 的機制，不是 MongoDB 的行為。"
+      }
+    ]
+  },
+  "ARCH-008": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "When a mongod instance starts without an explicit storage engine setting, which engine does it use by default?",
+      "Which storage engine will a self-managed MongoDB server use out of the box if the DBA does not configure the storage.engine option?"
+    ],
+    "answer_variants": [
+      "The WiredTiger storage engine"
+    ],
+    "distractor_pool": [
+      {
+        "text": "LevelDB",
+        "wrong_answer_explanation": "LevelDB 不是 MongoDB 支援的儲存引擎選項之一（MongoDB 支援的是 WiredTiger、In-Memory，以及已淘汰的 MMAPv1）。"
+      },
+      {
+        "text": "A storage engine simply called \"BSON Engine\"",
+        "wrong_answer_explanation": "MongoDB 並沒有名為「BSON Engine」的儲存引擎，實際預設且官方建議使用的是 WiredTiger。"
+      }
+    ]
+  },
+  "ARCH-012": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "An auto-generated MongoDB ObjectId is composed of which components?",
+      "What does the 12-byte structure of a default MongoDB ObjectId consist of?"
+    ],
+    "answer_variants": [
+      "A 4-byte creation timestamp, followed by a 5-byte machine/process-unique random value, and a 3-byte incrementing counter"
+    ],
+    "distractor_pool": [
+      {
+        "text": "A 12-byte value entirely derived from hashing the document's full contents, functioning like a checksum",
+        "wrong_answer_explanation": "ObjectId 的產生與文件內容無關，它不是文件內容的雜湊值或檢查碼，即使文件內容不同，ObjectId 仍是依時間戳、亂數與計數器獨立產生。"
+      },
+      {
+        "text": "An 8-byte timestamp and a 4-byte random value, with no counter component",
+        "wrong_answer_explanation": "ObjectId 的實際組成是 4 bytes 時間戳、5 bytes 機器/行程亂數值、3 bytes 遞增計數器，並非 8+4 bytes 且沒有計數器的組合。"
+      }
+    ]
+  },
+  "CRUD-001": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "Given the same students collection and requirement (find students where a single scores subdocument has subject \"math\" AND score greater than 90), which query correctly ensures both conditions apply to the same array element?",
+      "A collection's array field contains subdocuments with multiple properties. Which query construct guarantees that multiple conditions are evaluated against the SAME array element, rather than potentially matching across different elements?"
+    ],
+    "distractor_pool": [
+      {
+        "text": "db.students.find({ \"scores.0.subject\": \"math\", \"scores.0.score\": { $gt: 90 } })",
+        "wrong_answer_explanation": "固定索引 0 的點記法只檢查陣列中第一個元素，並不是「陣列中是否存在某個元素同時符合兩個條件」，如果符合條件的科目不是排在第一個位置就會漏掉。"
+      },
+      {
+        "text": "db.students.find({ scores: { $elemMatch: { subject: \"math\" } }, \"scores.score\": { $gt: 90 } })",
+        "wrong_answer_explanation": "這裡把兩個條件拆開，一個放進 $elemMatch、一個用獨立的點記法比對，score 條件仍可能被陣列中「另一個」元素滿足，而不是被 $elemMatch 找到的那個 math 元素滿足，無法保證同一元素。"
+      }
+    ]
+  },
+  "CRUD-007": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "What is MongoDB's core guiding principle for deciding whether to embed or reference related data in a schema design?",
+      "When designing a MongoDB schema, what factor should primarily determine whether related data is embedded within a single document or split across referenced documents?"
+    ],
+    "answer_variants": [
+      "Data the application typically queries together should generally live together in the same document"
+    ],
+    "distractor_pool": [
+      {
+        "text": "The choice should always favor whichever design uses less total disk space, regardless of query patterns",
+        "wrong_answer_explanation": "官方建模指引以應用程式的存取模式（access pattern）為核心考量，而不是單純以總磁碟空間最小化為判斷依據。"
+      },
+      {
+        "text": "Relationships should be embedded or referenced based on which collection currently has more documents",
+        "wrong_answer_explanation": "兩個集合目前的文件數量多寡並不是官方文件建議的決策依據，真正的依據是資料被查詢/存取的模式。"
+      }
+    ]
+  },
+  "CRUD-013": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "In an aggregation pipeline, what does the $match stage do to the documents flowing through the pipeline?",
+      "What is the function of a $match stage placed within a MongoDB aggregation pipeline?"
+    ],
+    "answer_variants": [
+      "It filters the documents passing through the pipeline, allowing only those meeting the specified conditions to proceed to the next stage — similar to find()'s query filter"
+    ],
+    "distractor_pool": [
+      {
+        "text": "It only evaluates the first document in the pipeline's input stream and ignores the rest",
+        "wrong_answer_explanation": "$match 會對每一份流經該階段的文件個別套用篩選條件，並不是只檢查輸入串流中的第一份文件。"
+      },
+      {
+        "text": "It sorts documents according to the specified conditions before passing them along",
+        "wrong_answer_explanation": "排序是 $sort 階段的工作，$match 只負責篩選文件，不會改變文件的順序。"
+      }
+    ]
+  },
+  "REPL-005": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "A replica set can have up to 50 total members, but how many of them can hold a vote in elections at most?",
+      "What is the upper bound on the number of voting members a single MongoDB replica set can have?"
+    ],
+    "answer_variants": [
+      "A maximum of 7 voting members"
+    ],
+    "distractor_pool": [
+      {
+        "text": "25",
+        "wrong_answer_explanation": "25 不是官方文件記載的投票成員上限，實際上限是 7。"
+      },
+      {
+        "text": "5",
+        "wrong_answer_explanation": "5 只是常見的部署規模之一，並非官方規定的投票成員數量上限，實際上限是 7。"
+      }
+    ]
+  },
+  "REPL-009": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "What are MongoDB's default heartbeat interval and timeout values that govern how quickly replica set members detect an unreachable peer?",
+      "By default, how often does a replica set member ping its peers, and how long can a peer go unresponsive before being considered down?"
+    ],
+    "answer_variants": [
+      "A heartbeat every 2 seconds, with a peer marked inaccessible after 10 seconds of no response"
+    ],
+    "distractor_pool": [
+      {
+        "text": "Heartbeats every 5 seconds; marked inaccessible after 15 seconds without a response",
+        "wrong_answer_explanation": "5 秒與 15 秒都不是官方文件記載的預設值，實際預設是每 2 秒送出心跳、10 秒逾時。"
+      },
+      {
+        "text": "Heartbeats every 2 seconds; marked inaccessible only after 30 seconds without a response",
+        "wrong_answer_explanation": "心跳間隔 2 秒沒錯，但逾時判定為無法連線的預設值是 10 秒，不是 30 秒。"
+      }
+    ]
+  },
+  "REPL-013": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "If a MongoDB client driver does not explicitly configure a read preference, which mode does it use by default?",
+      "What read preference mode applies to a MongoDB connection when no read preference has been set at all?"
+    ],
+    "answer_variants": [
+      "The primary read preference mode"
+    ],
+    "distractor_pool": [
+      {
+        "text": "secondary",
+        "wrong_answer_explanation": "secondary 模式需要明確指定才會生效，並不是預設值；預設的讀取偏好是 primary。"
+      },
+      {
+        "text": "It depends on whichever read preference was used in the previous query on the same connection",
+        "wrong_answer_explanation": "read preference 是連線/操作層級明確設定的固定值，不會依上一次查詢的行為自動延續或改變。"
+      }
+    ]
+  },
+  "REPL-017": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "What guarantee does setting j: true on a write operation provide before MongoDB reports the write as acknowledged?",
+      "When a write includes the j: true write concern option, what must happen before the driver receives a successful acknowledgment?"
+    ],
+    "answer_variants": [
+      "MongoDB must durably write the operation to the on-disk journal (write-ahead log) before acknowledging it"
+    ],
+    "distractor_pool": [
+      {
+        "text": "The write must be flushed to all secondaries' journals, not just the primary's",
+        "wrong_answer_explanation": "j 選項本身只要求該次寫入被確認的節點（例如 primary）完成落地寫入自己的 journal，若要求其他成員也確認，需要另外搭配 w 選項，並非 j 單獨就涵蓋所有成員的 journal。"
+      },
+      {
+        "text": "The write is queued and journaled asynchronously sometime after the client already receives acknowledgment",
+        "wrong_answer_explanation": "j: true 的意義正是「先完成 journal 落地寫入，才回應確認」，而不是先確認、之後才非同步補寫 journal。"
+      }
+    ]
+  },
+  "SEC-005": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "SCRAM is MongoDB's default authentication mechanism. What does the acronym SCRAM expand to?",
+      "Which statement correctly identifies what SCRAM means and its role as MongoDB's default authentication method?"
+    ],
+    "answer_variants": [
+      "Salted Challenge Response Authentication Mechanism, and it is MongoDB's default method for authenticating users"
+    ],
+    "distractor_pool": [
+      {
+        "text": "System Certificate Rotation Auth Mode — requires manual certificate renewal every 90 days",
+        "wrong_answer_explanation": "這不是 SCRAM 的實際全名；SCRAM 本身不使用憑證，也沒有內建的 90 天憑證更新規則，憑證相關驗證是 x.509 機制的範疇。"
+      },
+      {
+        "text": "Standard Credential Randomization And Matching — an internal-only mechanism not exposed to database users",
+        "wrong_answer_explanation": "這不是 SCRAM 的實際全名；SCRAM 正是 MongoDB 提供給一般資料庫使用者直接使用的預設驗證機制，並非僅供內部使用、不對外開放的機制。"
+      }
+    ]
+  },
+  "SEC-009": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "By default, what level of access does a MongoDB user have if the DBA has not granted them any roles at all?",
+      "MongoDB's authorization model follows a \"deny by default\" approach. What does this mean for a user with zero assigned roles?"
+    ],
+    "answer_variants": [
+      "The user has no access to any data or commands at all"
+    ],
+    "distractor_pool": [
+      {
+        "text": "The user inherits the permissions of whichever role was most recently deleted from the system",
+        "wrong_answer_explanation": "MongoDB 沒有這種「繼承最近刪除角色權限」的機制，使用者的存取權完全取決於目前實際被明確授予的角色。"
+      },
+      {
+        "text": "The user has access limited to collections they have personally created",
+        "wrong_answer_explanation": "MongoDB 的 RBAC 模型並沒有「使用者自動擁有自己建立的集合權限」這種概念，存取權完全由明確授予的角色決定，與是否曾建立過集合無關。"
+      }
+    ]
+  },
+  "SEC-013": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "What category of data does enabling TLS/SSL transport encryption protect in a MongoDB deployment?",
+      "TLS/SSL encryption in MongoDB is designed to protect which specific type of data exposure?"
+    ],
+    "answer_variants": [
+      "Data while it is being transmitted over the network, between clients and mongod/mongos and between cluster members"
+    ],
+    "distractor_pool": [
+      {
+        "text": "Data stored inside the oplog capped collection specifically, but not other collections",
+        "wrong_answer_explanation": "TLS 傳輸加密保護的是網路傳輸中的資料，不論資料來自哪個集合都一視同仁，並不是針對 oplog 這個特定集合做特別保護。"
+      },
+      {
+        "text": "Log file contents written to disk by mongod",
+        "wrong_answer_explanation": "落地到磁碟的 log 檔案內容屬於資料落地（at rest）與檔案權限管理的範疇，不是 TLS 傳輸加密所保護的對象。"
+      }
+    ]
+  },
+  "IDX-004": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "A developer indexes a field called 'tags' whose values are arrays of strings, using db.collection.createIndex({ tags: 1 }). Without any special syntax, what kind of index results?",
+      "If a document field holds an array of values and a DBA creates a standard ascending index on that field, how does MongoDB classify the resulting index?"
+    ],
+    "answer_variants": [
+      "MongoDB automatically creates a multikey index, since it detects that the indexed field holds array values"
+    ],
+    "distractor_pool": [
+      {
+        "text": "A sparse index, because arrays are treated as optional field values",
+        "wrong_answer_explanation": "sparse 索引需要在建立索引時明確指定 sparse: true 選項，且其用途是略過不存在該欄位的文件，與欄位值是否為陣列無關，MongoDB 不會因為欄位含陣列值就自動建立 sparse 索引。"
+      },
+      {
+        "text": "A wildcard index, because MongoDB treats all array fields as wildcard fields by default",
+        "wrong_answer_explanation": "wildcard 索引必須在建立索引時明確使用 $** 語法宣告，並不是 MongoDB 對陣列欄位的預設行為；單純對陣列欄位建立一般索引仍會被視為 multikey 索引，而非 wildcard 索引。"
+      }
+    ]
+  },
+  "IDX-008": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "A DBA reviews explain() output and sees the winning plan's stage listed as 'COLLSCAN'. What does this tell the DBA about how the query was executed?",
+      "If explain() reports a stage of 'COLLSCAN' for a query, what happened during execution?"
+    ],
+    "answer_variants": [
+      "Every document in the collection was scanned in sequence, with no index involved"
+    ],
+    "distractor_pool": [
+      {
+        "text": "MongoDB used the _id index by default, since every collection always has one",
+        "wrong_answer_explanation": "雖然每個 collection 預設都有 _id 索引，但若查詢條件並未用到 _id 欄位，MongoDB 不會為了『反正有索引』就自動套用；此時執行計畫仍會顯示 COLLSCAN，代表這次查詢完全沒有使用任何索引來篩選文件。"
+      },
+      {
+        "text": "MongoDB used index intersection between two indexes",
+        "wrong_answer_explanation": "使用索引交集（index intersection）時，執行計畫會顯示對應的合併掃描階段（例如 AND_SORTED 或 AND_HASH），而不是 COLLSCAN；COLLSCAN 明確代表完全沒有使用索引。"
+      }
+    ]
+  },
+  "IDX-011": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "Given a compound index on { item: 1, location: 1, stock: 1 }, which of the following queries could use this index as a prefix match? (Select all that apply.)",
+      "A compound index is defined as { item: 1, location: 1, stock: 1 }. Which query filters can take advantage of this index via its prefix rule? (Select all that apply.)"
+    ],
+    "distractor_pool": [
+      {
+        "text": "A query filtering on 'stock' only",
+        "wrong_answer_explanation": "stock 是索引中最右邊的欄位，單獨查詢 stock 並未從索引最左側（item）開始連續取用欄位，不構成此索引的前綴，MongoDB 無法有效利用這個複合索引來支援這個查詢。"
+      },
+      {
+        "text": "A query filtering on 'location' and 'stock', skipping 'item'",
+        "wrong_answer_explanation": "略過最左邊的 item 欄位、只查詢 location 與 stock，同樣不構成從最左側開始的連續前綴，無法有效利用此複合索引。"
+      }
+    ]
+  },
+  "IDX-015": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "explain('executionStats') for a query reports totalDocsExamined: 50000 and nReturned: 12. How should a DBA interpret this result?",
+      "A DBA runs a query and its executionStats show totalDocsExamined at 50000 while only 12 documents are actually returned. What does this large gap suggest about the query's efficiency?"
+    ],
+    "answer_variants": [
+      "The query is inefficient, since MongoDB had to examine vastly more documents than it ultimately returned — a sign of a missing index or one with poor selectivity"
+    ],
+    "distractor_pool": [
+      {
+        "text": "The query cannot have used any index, since totalDocsExamined is a value only produced by COLLSCAN",
+        "wrong_answer_explanation": "totalDocsExamined 是 IXSCAN+FETCH 與 COLLSCAN 兩種情境都會出現的統計欄位，不是只有全集合掃描才有；即使使用了索引，若索引篩選性不佳，totalDocsExamined 依然可能遠高於 nReturned。"
+      },
+      {
+        "text": "The result set was truncated because it exceeded the default batch size",
+        "wrong_answer_explanation": "batch size 只影響單次網路往返回傳給客戶端的文件筆數，與 totalDocsExamined／nReturned 這兩個反映伺服器端實際掃描與符合條件文件數的統計欄位無關，也不會造成兩者出現落差。"
+      }
+    ]
+  },
+  "BKUP-004": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "A DBA wants to use mongodump's --oplog option to create a consistent point-in-time backup, but only for one specific database rather than the whole deployment. What does official guidance say about combining --oplog with --db?",
+      "Can mongodump's --oplog flag be combined with --db to limit the consistent snapshot to a single database?"
+    ],
+    "answer_variants": [
+      "No — --oplog can only be used for a full dump of the entire replica set member, and cannot be combined with options like --db, --collection, or --query that restrict scope"
+    ],
+    "distractor_pool": [
+      {
+        "text": "--oplog can be combined with --db, but only if --gzip is also specified",
+        "wrong_answer_explanation": "--gzip 只控制輸出檔案是否壓縮，與 --oplog 能否搭配 --db 這種限制範圍的選項完全無關；官方文件並未有這種以壓縮與否作為前提的例外規定。"
+      },
+      {
+        "text": "--oplog can be combined with --db only when the target database is the admin database",
+        "wrong_answer_explanation": "官方文件並沒有把 admin 資料庫列為 --oplog 搭配 --db 的例外情況；--oplog 一律要求對整個 replica set 成員做完整匯出，不論限制的資料庫是不是 admin。"
+      }
+    ]
+  },
+  "BKUP-007": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "When taking a filesystem-level snapshot of a mongod instance for backup purposes, why is it essential that the journal files be located on the same logical volume as the data files?",
+      "A DBA is planning an LVM snapshot backup strategy for mongod. Why should the data files and journal files not be split across separate volumes that are snapshotted independently?"
+    ],
+    "answer_variants": [
+      "So that the snapshot captures both the data files and the journal at precisely the same moment, allowing the backup to recover to a consistent, crash-recoverable state"
+    ],
+    "distractor_pool": [
+      {
+        "text": "Because LVM snapshots are technically incapable of spanning more than one logical volume",
+        "wrong_answer_explanation": "LVM 技術上可以對多個邏輯磁碟區個別建立快照，這並非技術上的限制；問題在於分開快照可能無法保證資料檔與 journal 落在完全相同的時間點，而不是 LVM 做不到跨磁碟區操作。"
+      },
+      {
+        "text": "Because the sharding config servers require the journal to always be co-located with the data files",
+        "wrong_answer_explanation": "這個原則適用於任何一般的 mongod 節點的快照備份，並非只跟 sharded cluster 的 config server 有關；即使是單純的 standalone 或 replica set 成員也適用同樣的一致性要求。"
+      }
+    ]
+  },
+  "BKUP-010": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "Your recovery point objective demands the ability to restore to any moment within the last 24 hours via snapshot plus oplog replay, but under peak load the oplog window is measured at only about 6 hours. What risk does this create?",
+      "A team requires point-in-time recovery covering the past 24 hours, relying on a consistent snapshot plus oplog replay. Peak-load testing shows the oplog window is currently just 6 hours. What is the consequence for the 24-hour recovery target?"
+    ],
+    "answer_variants": [
+      "Any oplog entries needed to recover to a point more than about 6 hours ago will have already been overwritten, so the 24-hour recovery target cannot actually be met for those older points"
+    ],
+    "distractor_pool": [
+      {
+        "text": "There is no risk, because oplog size automatically grows to match whatever recovery window the DBA configures",
+        "wrong_answer_explanation": "oplog 的大小（進而決定 oplog window 能追溯多久）需要由 DBA 手動設定（例如 oplogSizeMB 或 replSetResizeOplog），並不會依照 DBA 想要的復原窗口自動調整，若沒有主動調大，窗口不足的風險依然存在。"
+      },
+      {
+        "text": "The risk only applies to sharded clusters, not to a plain replica set",
+        "wrong_answer_explanation": "oplog window 不足導致無法重放到目標復原時間點，這個風險在一般 replica set 與 sharded cluster 中都存在，並非只有 sharded cluster 才會遇到。"
+      }
+    ]
+  },
+  "SHARD-001": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "A team's single MongoDB server can no longer scale further vertically — it's already using the largest CPU, RAM, and storage configuration available. Which MongoDB capability is built to spread data and load across multiple servers instead?",
+      "When adding more CPU, RAM, or disk to one server is no longer a viable option because hardware limits have been reached, what MongoDB approach lets you distribute data and load horizontally across several servers?"
+    ],
+    "answer_variants": [
+      "Sharding (horizontal scaling across multiple servers)"
+    ],
+    "distractor_pool": [
+      {
+        "text": "Write concern tuning",
+        "wrong_answer_explanation": "write concern 只控制一次寫入需要獲得多少節點確認才視為成功，屬於耐久性與一致性的權衡設定，並不會把資料或負載分散到更多伺服器上。"
+      },
+      {
+        "text": "Read preference tuning",
+        "wrong_answer_explanation": "read preference 只決定讀取請求要路由到哪個角色的節點（primary/secondary），並不會增加叢集整體能容納的資料量或處理能力上限。"
+      }
+    ]
+  },
+  "SHARD-011": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "In the context of shard key selection, what does 'cardinality' refer to?",
+      "When evaluating a candidate shard key, what does its 'cardinality' actually measure?"
+    ],
+    "answer_variants": [
+      "How many distinct possible values the shard key field can take — this caps the maximum number of chunks the balancer is able to create"
+    ],
+    "distractor_pool": [
+      {
+        "text": "How frequently the shard key's most common value appears relative to other values",
+        "wrong_answer_explanation": "這描述的是 frequency（某個特定數值出現的頻率分布），是與 cardinality 相關但不同的另一個 shard key 評估指標，並非 cardinality 本身的定義。"
+      },
+      {
+        "text": "Whether the shard key field is indexed with a compound or single-field index",
+        "wrong_answer_explanation": "shard key 底層搭配的索引型態（單欄位或複合）與 cardinality（可能值的多樣性）是兩個不同的概念，索引型態本身不是 cardinality 的定義。"
+      }
+    ]
+  },
+  "SHARD-016": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "What role does a `mongos` process play within a sharded cluster's architecture?",
+      "When a client application connects to a sharded MongoDB deployment, what component does it typically talk to, and what does that component do?"
+    ],
+    "answer_variants": [
+      "It serves as a query router — the interface layer between client applications and the sharded cluster"
+    ],
+    "distractor_pool": [
+      {
+        "text": "It is one of the replica set members that make up a shard",
+        "wrong_answer_explanation": "mongos 本身不是任何 shard 的 replica set 成員，也不儲存資料；它是獨立部署、專責路由查詢的元件，與構成 shard 的 mongod 成員是不同角色。"
+      },
+      {
+        "text": "It performs the balancer's chunk migration work directly",
+        "wrong_answer_explanation": "chunk 搬移的協調工作是由 balancer（在 config server 的 replica set 上運作）負責，mongos 的角色是路由客戶端請求，並不直接執行 chunk 搬移。"
+      }
+    ]
+  },
+  "ADMIN-001": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "In a mongod.conf YAML file, which top-level section holds the setting that specifies the name of the replica set this instance should join?",
+      "Where in a mongod.conf configuration file would a DBA set the replica set name for a given mongod instance?"
+    ],
+    "answer_variants": [
+      "Under the 'replication' section"
+    ],
+    "distractor_pool": [
+      {
+        "text": "sharding",
+        "wrong_answer_explanation": "sharding 區段是用來設定該 mongod 是否作為 shard server（clusterRole）等分片相關參數，跟一般 replica set 的名稱設定（replication.replSetName）是不同的區段。"
+      },
+      {
+        "text": "operationProfiling",
+        "wrong_answer_explanation": "operationProfiling 區段控制的是 database profiler 相關設定（例如 slowOpThresholdMs），與 replica set 名稱完全無關。"
+      }
+    ]
+  },
+  "ADMIN-006": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "Which top-level section of a mongod.conf YAML file contains the bindIp and port settings?",
+      "A DBA needs to change which network interface and port mongod listens on. Which mongod.conf section holds those settings?"
+    ],
+    "answer_variants": [
+      "The 'net' section"
+    ],
+    "distractor_pool": [
+      {
+        "text": "security",
+        "wrong_answer_explanation": "security 區段負責驗證與授權相關設定（例如 authorization、keyFile），與監聽的網路介面或連接埠設定無關。"
+      },
+      {
+        "text": "replication",
+        "wrong_answer_explanation": "replication 區段負責 replica set 名稱等複寫相關設定，與網路連線監聽設定無關。"
+      }
+    ]
+  },
+  "ADMIN-010": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "What is the officially recommended sequence of steps for performing a rolling upgrade of the mongod binaries across a replica set?",
+      "When upgrading a replica set's mongod version with minimal downtime, in what order should the members be upgraded?"
+    ],
+    "answer_variants": [
+      "First upgrade every secondary member; once each has recovered, step the primary down and upgrade it last"
+    ],
+    "distractor_pool": [
+      {
+        "text": "Upgrade members in the order they were originally added to the replica set, regardless of their current role",
+        "wrong_answer_explanation": "官方建議的順序是依照『角色』（先 secondary 後 primary），而不是依照成員最初被加入 replica set 的先後順序；加入順序與角色可能並不一致。"
+      },
+      {
+        "text": "Upgrade whichever member currently has the highest priority value first",
+        "wrong_answer_explanation": "priority 值只影響選舉時被選為 primary 的傾向，官方 rolling upgrade 指南是依照『目前角色是 secondary 還是 primary』來決定升級順序，而不是依照 priority 數值高低。"
+      }
+    ]
+  },
+  "DIAG-001": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "What kind of information does mongotop report to help diagnose which collections are consuming the most I/O time?",
+      "A DBA wants to know how much time mongod is spending reading and writing to each individual collection. Which tool reports exactly that?"
+    ],
+    "answer_variants": [
+      "How much time mongod spends on reads and writes, broken down per individual collection (namespace)"
+    ],
+    "distractor_pool": [
+      {
+        "text": "The current lock status of every collection in the database",
+        "wrong_answer_explanation": "鎖定狀態需要透過 db.currentOp() 之類的工具搭配 waitingForLock 欄位查看，mongotop 只回報讀寫花費的時間，不回報鎖定狀態。"
+      },
+      {
+        "text": "The number of documents inserted, updated, and deleted since mongod last started",
+        "wrong_answer_explanation": "累計自啟動以來的操作次數是 serverStatus 的 opcounters 欄位提供的資訊，mongotop 回報的是「花費的時間」而非「累計次數」。"
+      }
+    ]
+  },
+  "DIAG-006": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "What behavior does database profiler level 1 configure?",
+      "If a DBA sets the database profiler to level 1, which operations get written to system.profile?"
+    ],
+    "answer_variants": [
+      "Only operations that exceed the configured `slowms` threshold (or match a specified filter) get recorded"
+    ],
+    "distractor_pool": [
+      {
+        "text": "Records only operations issued by users with the dbAdmin role",
+        "wrong_answer_explanation": "profiler 的層級設定與執行操作的使用者角色權限無關，level 1 是依照操作耗時（slowms）或 filter 條件來決定是否記錄，不是依角色篩選。"
+      },
+      {
+        "text": "Records a random 10% sample of all operations regardless of duration",
+        "wrong_answer_explanation": "MongoDB 的 profiler 並沒有『隨機抽樣百分比』這種機制；level 1 是明確依照 slowms 門檻或 filter 條件判斷是否記錄，而不是隨機取樣。"
+      }
+    ]
+  },
+  "DIAG-011": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "A DBA observes rising page faults and an increasing WiredTiger cache eviction rate on a mongod instance, with cache usage consistently near its configured maximum. What should be investigated first?",
+      "Page fault counts and cache eviction activity are both trending upward on a mongod instance, and the WiredTiger cache is nearly always full. What is the most likely underlying issue, and where should the DBA look?"
+    ],
+    "answer_variants": [
+      "The working set has outgrown the available cache — the DBA should check for missing indexes or unnecessarily bloated documents"
+    ],
+    "distractor_pool": [
+      {
+        "text": "The mongod process has hit the operating system's file descriptor limit",
+        "wrong_answer_explanation": "檔案描述符（file descriptor）用盡通常會導致無法開啟新連線或新檔案的錯誤，與 page fault 上升、WiredTiger cache 逐出增加這類記憶體壓力的徵兆是不同層面的問題。"
+      },
+      {
+        "text": "The mongod instance's log verbosity level has been set too high",
+        "wrong_answer_explanation": "log verbosity（詳細程度）只影響記錄檔中 Informational/Debug 等級訊息的數量，不會造成 page fault 或 WiredTiger cache 逐出上升，兩者沒有因果關係。"
+      }
+    ]
+  },
+  "DIAG-016": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "What is `db.currentOp()` used for?",
+      "Which command would a DBA run to see which operations are actively executing on mongod right now, including how long each has been running?"
+    ],
+    "answer_variants": [
+      "To list the operations actively running on mongod right now — including their running time and whether they're blocked waiting on a lock"
+    ],
+    "distractor_pool": [
+      {
+        "text": "To list all users and their assigned roles",
+        "wrong_answer_explanation": "使用者與角色清單需要透過 usersInfo 或 rolesInfo 指令查詢，currentOp 只回報目前執行中的操作，與使用者權限清單無關。"
+      },
+      {
+        "text": "To display the replica set's current voting configuration",
+        "wrong_answer_explanation": "replica set 的投票組態需要用 rs.conf() 或 rs.status() 查看，currentOp 回報的是目前執行中的操作，不是複寫組態。"
+      }
+    ]
+  },
+  "DIAG-021": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "A secondary's replication lag has been climbing continuously over the last hour, as shown by rs.printSecondaryReplicationInfo(). Which of these are plausible causes worth investigating? (Select all that apply.)",
+      "You notice a secondary member falling further and further behind the primary in terms of replication lag. Which factors listed below could reasonably explain this? (Select all that apply.)"
+    ],
+    "distractor_pool": [
+      {
+        "text": "The secondary member currently has a higher priority value than the primary",
+        "wrong_answer_explanation": "priority 數值只影響該成員在選舉中被選為 primary 的傾向，與該成員套用 oplog、跟上 primary 進度的速度沒有直接關係，不是複寫延遲的成因。"
+      },
+      {
+        "text": "The secondary is configured with hidden: true in the replica set configuration",
+        "wrong_answer_explanation": "hidden 成員只是被排除在客戶端的一般讀取路由與 isMaster/hello 回應之外，本身並不會讓該成員套用 oplog 的速度變慢，不是造成延遲增加的原因。"
+      }
+    ]
+  },
+  "PERF-001": {
+    "variation_status": "PILOT",
+    "question_variants": [
+      "Which command-line tool shows live, per-second statistics about database operations and memory usage?",
+      "A DBA wants a quick, real-time view of ongoing inserts, queries, and updates on a mongod instance. Which tool provides this?"
+    ],
+    "answer_variants": [
+      "The mongostat utility"
+    ],
+    "distractor_pool": [
+      {
+        "text": "mongotop",
+        "wrong_answer_explanation": "mongotop 回報的是依 collection 劃分的讀寫花費時間，而不是整體資料庫層級的每秒操作次數與記憶體統計，兩者所回報的統計項目不同。"
+      }
+    ]
+  }
+}

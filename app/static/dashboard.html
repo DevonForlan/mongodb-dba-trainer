@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard — MongoDB DBA Trainer</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body data-page="dashboard">
+<div class="app-shell">
+  <aside class="sidebar" id="shell-sidebar"></aside>
+  <div class="app-main">
+    <header class="top-header" id="shell-header"></header>
+    <main class="content">
+
+      <section class="readiness-hero hidden" id="readiness-hero">
+        <div class="readiness-ring-wrap">
+          <svg width="88" height="88" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="14"/>
+            <circle id="readiness-ring-fill" cx="60" cy="60" r="52" fill="none" stroke="#12b76a" stroke-width="14"
+                    stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"
+                    transform="rotate(-90 60 60)"/>
+          </svg>
+          <div class="readiness-ring-value" id="readiness-ring-value">—</div>
+        </div>
+        <div class="readiness-body">
+          <div class="readiness-eyebrow">Certification Readiness (internal indicator, not an official score)</div>
+          <div class="readiness-headline" id="readiness-headline">—</div>
+          <div class="readiness-sub" id="readiness-sub"></div>
+          <div class="readiness-actions">
+            <a href="/readiness.html"><button class="btn btn-primary btn-sm" type="button">View Readiness Details</button></a>
+            <button class="btn btn-secondary btn-sm" id="hero-weak-areas-btn" type="button">Practice Weak Areas</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="readiness-hero hidden" id="readiness-hero-empty">
+        <div class="readiness-body" style="flex:1;">
+          <div class="readiness-eyebrow">Certification Readiness</div>
+          <div class="readiness-headline">Build your readiness profile</div>
+          <div class="readiness-sub">Complete more practice questions across domains, and at least one full Mock Exam, to unlock a readiness assessment.</div>
+          <div class="readiness-actions">
+            <a href="/index.html"><button class="btn btn-primary btn-sm" type="button">Start Practice</button></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="practical-readiness-card">
+        <div class="card-body" style="display:flex; align-items:center; gap: var(--space-6); flex-wrap:wrap;">
+          <div>
+            <div class="text-meta">Practical DBA Readiness (internal indicator, not an official assessment)</div>
+            <div class="section-heading" id="practical-level" style="font-size:1.4rem; margin-top:2px;">—</div>
+          </div>
+          <div>
+            <div class="text-meta">Score</div>
+            <div class="metric-value" id="practical-score">—</div>
+          </div>
+          <div style="flex:1; min-width:240px;">
+            <div class="text-meta">Recommended Next Action</div>
+            <div class="text-body" id="practical-top-recommendation" style="margin-top:2px;"></div>
+          </div>
+          <a href="/practical-readiness.html"><button class="btn btn-secondary btn-sm" type="button">View Full Report</button></a>
+        </div>
+      </section>
+
+      <section class="metric-grid" id="practical-progress-grid" style="margin-bottom: var(--space-5);">
+        <div class="metric-card"><div class="metric-value" id="metric-command-trainer">—</div><div class="metric-label">Command Trainer Accuracy</div></div>
+        <div class="metric-card"><div class="metric-value" id="metric-labs">—</div><div class="metric-label">Labs Completed</div></div>
+        <div class="metric-card"><div class="metric-value" id="metric-incidents">—</div><div class="metric-label">Incidents Resolved</div></div>
+      </section>
+
+      <section class="metric-grid" id="metric-grid" style="margin-bottom: var(--space-5);">
+        <div class="metric-card"><div class="metric-value" id="metric-question-bank">—</div><div class="metric-label">Question Bank</div></div>
+        <div class="metric-card"><div class="metric-value" id="metric-coverage">—</div><div class="metric-label">Objective Coverage</div></div>
+        <div class="metric-card"><div class="metric-value" id="metric-review-due">—</div><div class="metric-label">Review Due Today</div></div>
+        <div class="metric-card"><div class="metric-value" id="metric-accuracy">—</div><div class="metric-label">Overall Accuracy</div></div>
+        <div class="metric-card"><div class="metric-value" id="metric-last-mock">—</div><div class="metric-label">Last Mock Score</div></div>
+      </section>
+
+      <div class="dashboard-grid">
+        <div>
+          <section class="card">
+            <div class="card-header">
+              <h2 class="section-heading">Domain Progress</h2>
+            </div>
+            <div class="card-body">
+              <div id="domain-progress"></div>
+              <p class="empty-state" id="domain-progress-empty" style="display:none;padding:var(--space-4) 0;">
+                <span class="text-body text-muted">Complete a practice quiz to see per-domain accuracy here.</span>
+              </p>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h2 class="section-heading">Recent Mock Exams</h2>
+              <a href="/mock-exam.html" class="card-link">Start new →</a>
+            </div>
+            <div class="card-body table-scroll">
+              <table id="mock-history-table">
+                <thead>
+                  <tr><th>Date</th><th class="num">Score</th><th class="num">Questions</th><th class="num">Duration</th></tr>
+                </thead>
+                <tbody id="mock-history-body"></tbody>
+              </table>
+              <div class="empty-state" id="mock-history-empty" style="display:none;">
+                <div class="empty-state-title">No mock exams yet</div>
+                <p class="text-body text-muted">Take a full-length mock exam to see your score history here.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div>
+          <section class="card">
+            <div class="card-header">
+              <h2 class="section-heading">Needs Attention</h2>
+              <a href="/weakness.html" class="card-link">View all →</a>
+            </div>
+            <div class="card-body">
+              <div class="focus-list" id="focus-list"></div>
+              <div class="empty-state" id="focus-empty" style="display:none;">
+                <span class="text-body text-muted">Not enough data yet to identify weak areas.</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h2 class="section-heading">Mistake Book</h2>
+              <a href="/mistakes.html" class="card-link">Open →</a>
+            </div>
+            <div class="card-body">
+              <div class="metric-grid">
+                <div class="metric-card"><div class="metric-value" id="stat-active">—</div><div class="metric-label">Active</div></div>
+                <div class="metric-card"><div class="metric-value" id="stat-learning">—</div><div class="metric-label">Learning</div></div>
+                <div class="metric-card"><div class="metric-value" id="stat-mastered">—</div><div class="metric-label">Mastered</div></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="/js/shell.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/dashboard.js"></script>
+</body>
+</html>

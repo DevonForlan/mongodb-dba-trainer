@@ -1,0 +1,312 @@
+[
+  {
+    "objective_id": "DBA-ARCH-001",
+    "domain": "Architecture & Fundamentals",
+    "topic": "Architecture Fundamentals",
+    "objective": "Understand MongoDB's document data model (BSON documents, collections, flexible schema)",
+    "subtopics": ["Document", "Collection", "BSON", "Flexible schema"],
+    "source_type": "official_page",
+    "source_refs": ["https://www.mongodb.com/resources/services/mongodb-professional-certification"],
+    "certification_relevance": "official_learning_path"
+  },
+  {
+    "objective_id": "DBA-ARCH-002",
+    "domain": "Architecture & Fundamentals",
+    "topic": "Architecture Fundamentals",
+    "objective": "Identify MongoDB storage engines and their role (WiredTiger as default)",
+    "subtopics": ["WiredTiger", "Storage engine", "Document-level concurrency"],
+    "source_type": "unverified_secondary",
+    "source_refs": ["https://www.datacamp.com/blog/mongodb-certification"],
+    "certification_relevance": "NEEDS_VERIFICATION"
+  },
+  {
+    "objective_id": "DBA-ARCH-003",
+    "domain": "Architecture & Fundamentals",
+    "topic": "Architecture Fundamentals",
+    "objective": "Understand BSON data types",
+    "subtopics": ["ObjectId", "Decimal128", "Date", "String"],
+    "source_type": "unverified_secondary",
+    "source_refs": ["https://www.mongodb.com/resources/services/mongodb-professional-certification"],
+    "certification_relevance": "supporting_documentation"
+  },
+  {
+    "objective_id": "DBA-CRUD-001",
+    "domain": "CRUD Operations & Data Modeling",
+    "topic": "CRUD",
+    "objective": "Perform create, read, update, and delete operations at the shell/driver level",
+    "subtopics": ["insertOne/insertMany", "find/query operators", "updateOne/updateMany", "deleteOne/deleteMany"],
+    "source_type": "official_page",
+    "source_refs": ["https://www.mongodb.com/resources/services/mongodb-professional-certification"],
+    "certification_relevance": "official_learning_path"
+  },
+  {
+    "objective_id": "DBA-CRUD-002",
+    "domain": "CRUD Operations & Data Modeling",
+    "topic": "Data Modeling",
+    "objective": "Apply data modeling principles (embedding vs. referencing) appropriate to access patterns",
+    "subtopics": ["Embedding", "Referencing", "Schema design trade-offs"],
+    "source_type": "official_page",
+    "source_refs": ["https://www.mongodb.com/resources/services/mongodb-professional-certification"],
+    "certification_relevance": "official_learning_path"
+  },
+  {
+    "objective_id": "DBA-CRUD-003",
+    "domain": "CRUD Operations & Data Modeling",
+    "topic": "Aggregation",
+    "objective": "Use the aggregation framework to transform and analyze data",
+    "subtopics": ["Aggregation pipeline", "Common stages ($match, $group, $project)"],
+    "source_type": "official_page",
+    "source_refs": ["https://www.mongodb.com/resources/services/mongodb-professional-certification"],
+    "certification_relevance": "official_learning_path"
+  },
+  {
+    "objective_id": "DBA-IDX-001",
+    "domain": "Indexing & Query Performance",
+    "topic": "Indexing",
+    "objective": "Identify the appropriate index type for a given query pattern",
+    "subtopics": ["Single field index", "Compound index", "Multikey index", "Text index", "Hashed index"],
+    "source_type": "official_page",
+    "source_refs": ["https://www.mongodb.com/resources/services/mongodb-professional-certification"],
+    "certification_relevance": "official_learning_path"
+  },
+  {
+    "objective_id": "DBA-IDX-002",
+    "domain": "Indexing & Query Performance",
+    "topic": "Indexing",
+    "objective": "Use explain() to analyze a query's execution plan",
+    "subtopics": ["explain()", "IXSCAN vs COLLSCAN", "Covered query"],
+    "source_type": "unverified_secondary",
+    "source_refs": ["https://www.datacamp.com/blog/mongodb-certification"],
+    "certification_relevance": "supporting_documentation"
+  },
+  {
+    "objective_id": "DBA-IDX-003",
+    "domain": "Indexing & Query Performance",
+    "topic": "Indexing",
+    "objective": "Understand compound index field order and prefix rules",
+    "subtopics": ["Field order", "Index prefix", "Equality/range/sort (ESR) guideline"],
+    "source_type": "unverified_secondary",
+    "source_refs": [],
+    "certification_relevance": "NEEDS_VERIFICATION"
+  },
+  {
+    "objective_id": "DBA-PERF-001",
+    "domain": "Indexing & Query Performance",
+    "topic": "Query & Index Performance",
+    "objective": "Evaluate index and query performance (Study Guide objective referenced as \"3.1\" in official forum)",
+    "subtopics": ["Index performance", "Query optimization"],
+    "source_type": "community_forum_staff_or_citation",
+    "source_refs": ["https://www.mongodb.com/community/forums/t/dba-practice-questions-and-exam-objectives/252545"],
+    "certification_relevance": "exam_objective"
+  },
+  {
+    "objective_id": "DBA-PERF-002",
+    "domain": "Monitoring & Diagnostics",
+    "topic": "Monitoring",
+    "objective": "Use monitoring tools to observe database operations and resource usage",
+    "subtopics": ["mongostat", "mongotop", "serverStatus", "dbStats/collStats"],
+    "source_type": "unverified_secondary",
+    "source_refs": ["https://www.mongodb.com/resources/services/mongodb-professional-certification"],
+    "certification_relevance": "NEEDS_VERIFICATION"
+  },
+  {
+    "objective_id": "DBA-PERF-003",
+    "domain": "Monitoring & Diagnostics",
+    "topic": "Profiling",
+    "objective": "Use the database profiler to identify slow operations",
+    "subtopics": ["Database profiler", "Slow query log"],
+    "source_type": "community_forum_staff_or_citation",
+    "source_refs": ["https://www.mongodb.com/community/forums/t/dba-practice-questions-and-exam-objectives/252545"],
+    "certification_relevance": "official_learning_path"
+  },
+  {
+    "objective_id": "DBA-PERF-004",
+    "domain": "Monitoring & Diagnostics",
+    "topic": "Performance Diagnostics",
+    "objective": "Diagnose common causes of poor performance",
+    "subtopics": ["Working set vs RAM", "Missing indexes", "Document growth / relocation"],
+    "source_type": "unverified_secondary",
+    "source_refs": [],
+    "certification_relevance": "NEEDS_VERIFICATION"
+  },
+  {
+    "objective_id": "DBA-REPL-001",
+    "domain": "Replication",
+    "topic": "Replica Set Architecture",
+    "objective": "Understand replica set member roles and behavior",
+    "subtopics": ["Primary", "Secondary", "Arbiter", "Voting members"],
+    "source_type": "community_forum_staff_or_citation",
+    "source_refs": ["https://www.mongodb.com/community/forums/t/c100dba-mongodb-certified-dba-associate-exam/95637"],
+    "certification_relevance": "official_learning_path"
+  },
+  {
+    "objective_id": "DBA-REPL-002",
+    "domain": "Replication",
+    "topic": "Elections & Failover",
+    "objective": "Understand replica set elections and failover behavior",
+    "subtopics": ["Election trigger conditions", "rs.stepDown()", "Priority"],
+    "source_type": "official_page",
+    "source_refs": ["https://www.mongodb.com/resources/services/mongodb-professional-certification"],
+    "certification_relevance": "official_learning_path"
+  },
+  {
+    "objective_id": "DBA-REPL-003",
+    "domain": "Replication",
+    "topic": "Read/Write Semantics",
+    "objective": "Understand read preference modes and their trade-offs",
+    "subtopics": ["primary", "primaryPreferred", "secondary", "nearest"],
+    "source_type": "unverified_secondary",
+    "source_refs": [],
+    "certification_relevance": "supporting_documentation"
+  },
+  {
+    "objective_id": "DBA-REPL-004",
+    "domain": "Replication",
+    "topic": "Read/Write Semantics",
+    "objective": "Understand write concern and its impact on durability and consistency",
+    "subtopics": ["w: majority", "journaled", "Write concern trade-offs"],
+    "source_type": "unverified_secondary",
+    "source_refs": [],
+    "certification_relevance": "supporting_documentation"
+  },
+  {
+    "objective_id": "DBA-SHARD-001",
+    "domain": "Sharding",
+    "topic": "Sharding Fundamentals",
+    "objective": "Identify the function of sharding (Study Guide objective quoted as \"1.4\")",
+    "subtopics": ["Horizontal scaling", "Why shard a cluster"],
+    "source_type": "community_forum_staff_or_citation",
+    "source_refs": ["https://www.mongodb.com/community/forums/t/dba-practice-questions-and-exam-objectives/252545"],
+    "certification_relevance": "exam_objective"
+  },
+  {
+    "objective_id": "DBA-SHARD-002",
+    "domain": "Sharding",
+    "topic": "Shard Key Selection",
+    "objective": "Understand shard key selection and its impact on data distribution",
+    "subtopics": ["Cardinality", "Frequency", "Monotonically increasing keys"],
+    "source_type": "unverified_secondary",
+    "source_refs": [],
+    "certification_relevance": "NEEDS_VERIFICATION"
+  },
+  {
+    "objective_id": "DBA-SHARD-003",
+    "domain": "Sharding",
+    "topic": "Sharded Cluster Components",
+    "objective": "Identify the components of a sharded cluster",
+    "subtopics": ["mongos", "Config servers", "Shard"],
+    "source_type": "unverified_secondary",
+    "source_refs": ["https://www.mongodb.com/resources/services/mongodb-professional-certification"],
+    "certification_relevance": "NEEDS_VERIFICATION"
+  },
+  {
+    "objective_id": "DBA-SEC-001",
+    "domain": "Security",
+    "topic": "Authentication",
+    "objective": "Configure authentication mechanisms",
+    "subtopics": ["SCRAM", "x.509 certificates", "LDAP (Enterprise)"],
+    "source_type": "community_forum_staff_or_citation",
+    "source_refs": ["https://www.mongodb.com/community/forums/t/c100dba-mongodb-certified-dba-associate-exam/95637"],
+    "certification_relevance": "official_learning_path"
+  },
+  {
+    "objective_id": "DBA-SEC-002",
+    "domain": "Security",
+    "topic": "Authorization",
+    "objective": "Implement role-based access control (RBAC)",
+    "subtopics": ["Built-in roles", "Custom roles", "Least privilege"],
+    "source_type": "community_forum_staff_or_citation",
+    "source_refs": ["https://www.mongodb.com/community/forums/t/c100dba-mongodb-certified-dba-associate-exam/95637"],
+    "certification_relevance": "official_learning_path"
+  },
+  {
+    "objective_id": "DBA-SEC-003",
+    "domain": "Security",
+    "topic": "Encryption",
+    "objective": "Configure encryption in transit and at rest",
+    "subtopics": ["TLS/SSL", "Encryption at rest"],
+    "source_type": "unverified_secondary",
+    "source_refs": [],
+    "certification_relevance": "supporting_documentation"
+  },
+  {
+    "objective_id": "DBA-BKUP-001",
+    "domain": "Backup & Restore",
+    "topic": "Logical Backup",
+    "objective": "Perform logical backups and restores",
+    "subtopics": ["mongodump", "mongorestore"],
+    "source_type": "unverified_secondary",
+    "source_refs": ["https://www.mongodb.com/resources/services/mongodb-professional-certification"],
+    "certification_relevance": "supporting_documentation"
+  },
+  {
+    "objective_id": "DBA-BKUP-002",
+    "domain": "Backup & Restore",
+    "topic": "Physical Backup",
+    "objective": "Understand filesystem snapshot backup strategies",
+    "subtopics": ["LVM snapshot", "Cloud volume snapshot"],
+    "source_type": "unverified_secondary",
+    "source_refs": [],
+    "certification_relevance": "supporting_documentation"
+  },
+  {
+    "objective_id": "DBA-BKUP-003",
+    "domain": "Backup & Restore",
+    "topic": "Point-in-Time Recovery",
+    "objective": "Implement point-in-time recovery using a consistent snapshot plus the oplog",
+    "subtopics": ["Oplog", "Recovery window"],
+    "source_type": "unverified_secondary",
+    "source_refs": [],
+    "certification_relevance": "supporting_documentation"
+  },
+  {
+    "objective_id": "DBA-ADMIN-001",
+    "domain": "Server & Cluster Administration",
+    "topic": "Deployment",
+    "objective": "Deploy and configure a MongoDB instance or replica set",
+    "subtopics": ["mongod configuration file", "Deployment topology"],
+    "source_type": "community_forum_staff_or_citation",
+    "source_refs": ["https://www.mongodb.com/community/forums/t/c100dba-mongodb-certified-dba-associate-exam/95637"],
+    "certification_relevance": "official_learning_path"
+  },
+  {
+    "objective_id": "DBA-ADMIN-002",
+    "domain": "Server & Cluster Administration",
+    "topic": "Process & Configuration Management",
+    "objective": "Manage MongoDB processes and configuration files",
+    "subtopics": ["mongod/mongos process management", "Configuration file options"],
+    "source_type": "unverified_secondary",
+    "source_refs": [],
+    "certification_relevance": "NEEDS_VERIFICATION"
+  },
+  {
+    "objective_id": "DBA-ADMIN-003",
+    "domain": "Server & Cluster Administration",
+    "topic": "Maintenance",
+    "objective": "Perform version upgrades and routine cluster maintenance",
+    "subtopics": ["Rolling upgrade", "Maintenance window"],
+    "source_type": "unverified_secondary",
+    "source_refs": [],
+    "certification_relevance": "NEEDS_VERIFICATION"
+  },
+  {
+    "objective_id": "DBA-DIAG-001",
+    "domain": "Diagnostics & Debugging",
+    "topic": "Diagnostic Commands",
+    "objective": "Use diagnostic commands to inspect server and operation state",
+    "subtopics": ["currentOp()", "serverStatus", "Log analysis"],
+    "source_type": "community_forum_staff_or_citation",
+    "source_refs": ["https://www.mongodb.com/community/forums/t/c100dba-mongodb-certified-dba-associate-exam/95637"],
+    "certification_relevance": "official_learning_path"
+  },
+  {
+    "objective_id": "DBA-DIAG-002",
+    "domain": "Diagnostics & Debugging",
+    "topic": "Troubleshooting",
+    "objective": "Debug common operational issues (connectivity, replication lag, resource exhaustion)",
+    "subtopics": ["Connectivity issues", "Replication lag", "Resource exhaustion"],
+    "source_type": "unverified_secondary",
+    "source_refs": [],
+    "certification_relevance": "NEEDS_VERIFICATION"
+  }
+]

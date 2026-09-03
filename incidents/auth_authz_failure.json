@@ -1,0 +1,88 @@
+{
+  "incident_id": "auth-authz-failure",
+  "title": "Application Connection Failure",
+  "domain": "Security",
+  "difficulty": "medium",
+  "requires_docker": true,
+  "docker_backend": "security",
+  "scenario": "The application team reports that writes from their service have started failing since this morning's deploy. Someone on the team assumes the database password must be wrong and wants to rotate it immediately. Before you let them do that, you need to actually diagnose what's failing — is this an authentication problem (wrong credentials) or an authorization problem (right credentials, insufficient permissions)?",
+  "symptoms": [
+    "Application write operations are failing since this morning's deploy",
+    "Reads from the same service appear to be working fine",
+    "A teammate suspects the credentials are wrong and wants to reset the password immediately"
+  ],
+  "initial_state": {
+    "description": "An application service account is created on the isolated Security Lab environment with only the read role on its database — the deploy started attempting writes the account was never granted.",
+    "setup": [
+      {
+        "kind": "mongosh_root",
+        "js": "try { db.getSiblingDB('appdb').orders.insertOne({ seed: true }); db.getSiblingDB('admin').createUser({ user: 'appUser', pwd: 'CorrectAppPass123', roles: [{ role: 'read', db: 'appdb' }] }); print('setup complete'); } catch (e) { if (/already exists/i.test(e.message || '')) { print('setup already applied'); } else { throw e; } }"
+      }
+    ]
+  },
+  "objectives": [
+    "Confirm whether the application's credentials actually authenticate",
+    "Reproduce the reported failure and read the exact error",
+    "Distinguish an authentication failure from an authorization failure",
+    "Fix the actual root cause without unnecessarily rotating credentials"
+  ],
+  "observations": [
+    {
+      "observation_id": "check-user-roles",
+      "label": "Inspect appUser's assigned roles",
+      "action": { "kind": "mongosh_root", "js": "printjson(db.getSiblingDB('admin').getUser('appUser'));" }
+    },
+    {
+      "observation_id": "test-authentication",
+      "label": "Test appUser's current credentials with a read",
+      "action": { "kind": "mongosh_user", "username": "appUser", "password": "CorrectAppPass123", "js": "print(db.getSiblingDB('appdb').orders.countDocuments({}));" }
+    },
+    {
+      "observation_id": "reproduce-write-failure",
+      "label": "Reproduce the reported write failure",
+      "action": { "kind": "mongosh_user", "username": "appUser", "password": "CorrectAppPass123", "js": "db.getSiblingDB('appdb').orders.insertOne({ text: 'reproduce failure' });" }
+    }
+  ],
+  "available_actions": [
+    {
+      "action_id": "grant-readwrite",
+      "label": "Grant appUser the readWrite role on appdb",
+      "action": { "kind": "mongosh_root", "js": "db.getSiblingDB('admin').grantRolesToUser('appUser', [{ role: 'readWrite', db: 'appdb' }]); print('granted readWrite');" },
+      "risk": "safe",
+      "requires_target": false
+    },
+    {
+      "action_id": "reset-password",
+      "label": "Reset appUser's password",
+      "action": { "kind": "mongosh_root", "js": "db.getSiblingDB('admin').changeUserPassword('appUser', 'NewRotatedPass456'); print('password reset');" },
+      "risk": "risky",
+      "requires_target": false
+    }
+  ],
+  "success_conditions": {
+    "type": "command_check",
+    "action": { "kind": "mongosh_user", "username": "appUser", "password": "CorrectAppPass123", "js": "const r = db.getSiblingDB('appdb').orders.insertOne({ text: 'verify' }); print(r.acknowledged);" },
+    "check": "success_contains",
+    "expect": "true"
+  },
+  "correct_action_ids": ["grant-readwrite"],
+  "risky_action_ids": ["reset-password"],
+  "min_observations_before_action": 2,
+  "hints": [
+    "If test-authentication succeeds, the credentials themselves are fine — the problem isn't who the user is, it's what they're allowed to do.",
+    "reproduce-write-failure should give you the exact server error — read it carefully, it tells you directly whether this is an auth or an authz problem.",
+    "Resetting a password that already works doesn't fix a permissions problem — and it breaks anything that was relying on the old (working) password."
+  ],
+  "debrief": {
+    "root_cause": "appUser was only ever granted the read role on appdb. The morning's deploy started performing writes that role was never meant to allow — this is an authorization failure (the user is who they claim to be; they're just not permitted to do this), not an authentication failure.",
+    "correct_approach": [
+      "1. Check appUser's assigned roles directly — this alone often reveals the issue before you even reproduce it.",
+      "2. Confirm authentication works with a simple read — this rules out a credentials problem.",
+      "3. Reproduce the actual failing operation and read the error: \"not authorized\" means authorization, \"Authentication failed\" would mean authentication — they are different failure modes with different fixes.",
+      "4. Grant the missing role (readWrite) rather than touching credentials that were never the problem."
+    ],
+    "notes": {
+      "reset-password": "Resetting the password doesn't grant any new permissions — the write still fails afterward — and it invalidates the working credential everywhere else it was already deployed, likely causing a second, self-inflicted outage on top of the original one."
+    }
+  }
+}

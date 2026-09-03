@@ -1,0 +1,751 @@
+[
+  {
+    "question_id": "REPL-001",
+    "topic_code": "REPL-1",
+    "question_type": "single",
+    "question": "In a MongoDB replica set, what is the minimum recommended number of voting members to avoid ties during an election?",
+    "options": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "correct_answer": [
+      2
+    ],
+    "explanation": "建議至少要有 3 個具投票權的成員（奇數），以避免選舉時因票數平手而無法選出 Primary。",
+    "wrong_answer_explanations": {
+      "0": "單一節點沒有容錯能力，也無法進行選舉。",
+      "1": "2 個節點時，只要其中一個失效，剩下的節點就無法達成多數決（majority）。",
+      "3": "4 是偶數，仍有可能出現票數平手，因此不建議使用偶數個投票成員。"
+    },
+    "keywords": [
+      "replica set",
+      "election",
+      "voting members"
+    ],
+    "difficulty": "medium",
+    "source": "self-authored",
+    "objective_id": "DBA-REPL-002",
+    "source_type": "self-authored",
+    "source_refs": [],
+    "verification_status": "PROTOTYPE_ONLY"
+  },
+  {
+    "question_id": "REPL-002",
+    "topic_code": "REPL-1",
+    "question_type": "single",
+    "question": "Which read preference mode routes reads only to the Primary and returns an error if no Primary is available?",
+    "options": [
+      "primaryPreferred",
+      "secondary",
+      "primary",
+      "nearest"
+    ],
+    "correct_answer": [
+      2
+    ],
+    "explanation": "primary 模式只會從 Primary 節點讀取資料，若目前沒有可用的 Primary，讀取就會失敗；其餘模式都允許 fallback 到其他成員。",
+    "wrong_answer_explanations": {
+      "0": "primaryPreferred 會優先讀 Primary，但在 Primary 無法使用時會 fallback 到 secondary。",
+      "1": "secondary 模式只會從次要節點讀取，與題目描述的行為相反。",
+      "3": "nearest 依網路延遲挑選最近的節點，不限定節點角色。"
+    },
+    "keywords": [
+      "read preference",
+      "primary"
+    ],
+    "difficulty": "medium",
+    "source": "self-authored",
+    "objective_id": "DBA-REPL-003",
+    "source_type": "self-authored",
+    "source_refs": [],
+    "verification_status": "PROTOTYPE_ONLY"
+  },
+  {
+    "question_id": "REPL-003",
+    "topic_code": "REPL-1",
+    "question_type": "multiple",
+    "question": "Which of the following can trigger a replica set election?",
+    "options": [
+      "The Primary becomes unreachable",
+      "A new member with higher priority joins and becomes eligible",
+      "Running rs.stepDown() on the Primary",
+      "Creating a new index on a secondary member"
+    ],
+    "correct_answer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "Primary 失聯、有更高 priority 且符合資格的節點加入、或手動執行 rs.stepDown()，都會觸發新一輪選舉。",
+    "wrong_answer_explanations": {
+      "3": "在 secondary 上建立索引屬於一般維運操作，不會觸發選舉。"
+    },
+    "keywords": [
+      "election",
+      "stepDown",
+      "priority"
+    ],
+    "difficulty": "medium",
+    "source": "self-authored",
+    "objective_id": "DBA-REPL-002",
+    "source_type": "self-authored",
+    "source_refs": [],
+    "verification_status": "PROTOTYPE_ONLY"
+  },
+  {
+    "question_id": "REPL-004",
+    "topic_code": "REPL-1",
+    "question_type": "single",
+    "question": "What is the purpose of an \"arbiter\" in a replica set?",
+    "options": [
+      "It stores a full copy of the data and can become Primary",
+      "It only participates in elections by voting, without holding a copy of the data",
+      "It automatically backs up data to disk",
+      "It encrypts replication traffic between members"
+    ],
+    "correct_answer": [
+      1
+    ],
+    "explanation": "Arbiter 只負責參與投票以協助達成多數決，不儲存資料副本，也不能被選為 Primary。",
+    "wrong_answer_explanations": {
+      "0": "arbiter 不儲存資料，也不具備成為 Primary 的資格。",
+      "2": "備份不是 arbiter 的功能。",
+      "3": "傳輸加密需另外設定 TLS，與 arbiter 的角色無關。"
+    },
+    "keywords": [
+      "arbiter",
+      "voting"
+    ],
+    "difficulty": "easy",
+    "source": "self-authored",
+    "objective_id": "DBA-REPL-001",
+    "source_type": "self-authored",
+    "source_refs": [],
+    "verification_status": "PROTOTYPE_ONLY"
+  },
+  {
+    "question_id": "REPL-005",
+    "topic_code": "replication-architecture",
+    "objective_id": "DBA-REPL-001",
+    "question_type": "single",
+    "question": "What is the maximum number of voting members allowed in a single MongoDB replica set?",
+    "options": [
+      "7",
+      "50",
+      "3",
+      "12"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "根據官方文件,一個 replica set 最多允許 50 個成員,但其中最多只能有 7 個具投票權的成員(voting members)。",
+    "wrong_answer_explanations": {
+      "1": "50 是 replica set 允許的總成員數上限,並非投票成員上限。",
+      "2": "3 只是官方建議的最小資料節點配置(1 Primary + 2 Secondary),不是投票成員上限。",
+      "3": "12 並非官方文件定義的任何限制數值。"
+    },
+    "keywords": [
+      "voting members",
+      "replica set limits"
+    ],
+    "difficulty": "easy",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/replica-set-members/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "REPL-006",
+    "topic_code": "replication-architecture",
+    "objective_id": "DBA-REPL-001",
+    "question_type": "single",
+    "question": "Which of the following statements about arbiters in a replica set is correct?",
+    "options": [
+      "An arbiter has a default priority of 1 and is eligible to become primary if no data-bearing member is available",
+      "An arbiter holds exactly one election vote, holds no copy of the data, and has a default priority of 0",
+      "Adding an arbiter increases data redundancy without requiring additional storage",
+      "An arbiter should be deployed on the same host as the primary member to reduce voting latency"
+    ],
+    "correct_answer": [
+      1
+    ],
+    "explanation": "Arbiter 只參與選舉投票,不儲存資料副本,預設 priority 為 0,因此不會被選為 Primary。",
+    "wrong_answer_explanations": {
+      "0": "Arbiter 不能成為 Primary,且其預設 priority 是 0,不是 1。",
+      "2": "Arbiter 不儲存資料,因此完全無法提供資料備援或冗餘。",
+      "3": "官方文件建議不要把 arbiter 部署在已經承載 primary 或 secondary 的主機上,以避免資源競爭與單點故障風險。"
+    },
+    "keywords": [
+      "arbiter",
+      "priority",
+      "voting"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/replica-set-members/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "REPL-007",
+    "topic_code": "replication-architecture",
+    "objective_id": "DBA-REPL-001",
+    "question_type": "multiple",
+    "question": "Which of the following are true of a replica set member configured with `votes: 0` and `priority: 0`? (Select all that apply)",
+    "options": [
+      "It still maintains a full copy of the data set and can serve read operations",
+      "It participates in elections and can cast a vote for the new primary",
+      "It counts toward satisfying a `w: \"majority\"` write concern",
+      "It allows a replica set to include more read-scaling members without exceeding the 7-voting-member limit"
+    ],
+    "correct_answer": [
+      0,
+      3
+    ],
+    "explanation": "votes: 0 且 priority: 0 的成員仍會保留完整資料副本並可服務讀取請求,但不參與選舉投票,也不計入 majority 的多數決計算。這種設定常用來讓 replica set 在不超過 7 個投票成員上限的前提下,擴充更多用於讀取的成員。",
+    "wrong_answer_explanations": {
+      "1": "votes 為 0 代表該成員完全不參與選舉投票。",
+      "2": "只有具投票權(votes > 0)的成員才能被計入 w: \"majority\" 的多數決確認,non-voting 成員無法確認 majority 寫入。"
+    },
+    "keywords": [
+      "non-voting member",
+      "majority",
+      "scaling"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/replica-set-members/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "REPL-008",
+    "topic_code": "replication-architecture",
+    "objective_id": "DBA-REPL-001",
+    "question_type": "single",
+    "question": "A production sharded cluster configures every shard as a 3-member Primary-Secondary-Arbiter (PSA) replica set. One data-bearing secondary in a shard goes offline for extended maintenance, leaving only the primary and the arbiter reachable. With the default `w: \"majority\"` write concern, what is the likely impact on that shard?",
+    "options": [
+      "No impact — the arbiter's vote counts toward satisfying the majority write concern acknowledgment",
+      "Write operations requiring `w: \"majority\"` acknowledgment may block or fail, because the arbiter holds no data and cannot acknowledge a data write, leaving only one data-bearing voting member",
+      "MongoDB automatically promotes the arbiter to a data-bearing member until the secondary returns",
+      "The write concern automatically downgrades from `majority` to `w: 1` whenever a data-bearing member is unavailable"
+    ],
+    "correct_answer": [
+      1
+    ],
+    "explanation": "官方文件明確警告,sharded cluster 中若採用 PSA 架構,一旦資料節點(data-bearing secondary)離線,只剩 primary 一個資料節點加上不持有資料的 arbiter,便無法湊足 majority 所需的資料節點數量,導致 w: \"majority\" 寫入被阻塞或逾時失敗,造成可用性下降。",
+    "wrong_answer_explanations": {
+      "0": "Arbiter 雖然有投票權,但它不持有資料,無法確認資料已寫入,因此不能滿足 majority 寫入所需的資料節點確認。",
+      "2": "MongoDB 不會自動把 arbiter 轉換成資料節點,這需要人工介入(例如新增或修復資料節點)。",
+      "3": "MongoDB 不會自動更改使用者設定的寫入關注等級,write concern 是由客戶端/驅動程式指定,不會因節點狀態自動調整。"
+    },
+    "keywords": [
+      "scenario",
+      "PSA",
+      "arbiter",
+      "write concern",
+      "sharded cluster"
+    ],
+    "difficulty": "hard",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/replica-set-members/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "REPL-009",
+    "topic_code": "replication-elections",
+    "objective_id": "DBA-REPL-002",
+    "question_type": "single",
+    "question": "By default, how frequently do replica set members send heartbeats to each other, and after how long without a response is a member marked as inaccessible?",
+    "options": [
+      "Heartbeats every 2 seconds; marked inaccessible after 10 seconds without a response",
+      "Heartbeats every 10 seconds; marked inaccessible after 2 seconds without a response",
+      "Heartbeats every 30 seconds; marked inaccessible after 60 seconds without a response",
+      "Heartbeats every 1 second; marked inaccessible after 5 seconds without a response"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "MongoDB replica set 成員預設每 2 秒互相發送一次心跳(heartbeat),若心跳在 10 秒內沒有回應,該成員就會被標記為無法連線(inaccessible),進而可能觸發選舉。",
+    "wrong_answer_explanations": {
+      "1": "數值相反,實際上是每 2 秒送出心跳、10 秒逾時,而非每 10 秒送出、2 秒逾時。",
+      "2": "30 秒與 60 秒都不是預設值。",
+      "3": "1 秒與 5 秒都不是官方文件記載的預設值。"
+    },
+    "keywords": [
+      "heartbeat",
+      "election timeout"
+    ],
+    "difficulty": "easy",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/replica-set-elections/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "REPL-010",
+    "topic_code": "replication-elections",
+    "objective_id": "DBA-REPL-002",
+    "question_type": "single",
+    "question": "An administrator runs `rs.stepDown(120)` on the primary of a 3-member replica set, but during the default `secondaryCatchUpPeriodSecs` window, no secondary catches up closely enough to be elected. What happens?",
+    "options": [
+      "The primary steps down anyway and forces an election among the available secondaries regardless of their staleness",
+      "The command returns an error and the primary remains primary, preventing a rollback-prone failover",
+      "The most caught-up secondary is forced to become primary even though it does not meet the catch-up threshold",
+      "All secondaries are automatically resynced from scratch before the stepdown proceeds"
+    ],
+    "correct_answer": [
+      1
+    ],
+    "explanation": "rs.stepDown() 會先等待最多 secondaryCatchUpPeriodSecs(預設 10 秒)讓某個具備選舉資格的 secondary 追上 primary 的資料。如果在時限內沒有任何 secondary 達到條件,指令會回傳錯誤,primary 不會下台,以避免造成資料回滾(rollback)風險。",
+    "wrong_answer_explanations": {
+      "0": "如果沒有夠格的 secondary,stepDown 不會強制執行,而是回傳錯誤讓 primary 繼續留任,避免資料遺失風險。",
+      "2": "MongoDB 不會強迫一個資料落後的 secondary 成為 primary,這樣做會造成資料不一致與潛在的 rollback。",
+      "3": "rs.stepDown() 不會觸發完整的重新同步(resync),它只是短暫等待既有的複製追上進度。"
+    },
+    "keywords": [
+      "rs.stepDown",
+      "secondaryCatchUpPeriodSecs",
+      "failover"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/method/rs.stepDown/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "REPL-011",
+    "topic_code": "replication-elections",
+    "objective_id": "DBA-REPL-002",
+    "question_type": "single",
+    "question": "A replica set has one primary and two secondaries distributed across two data centers: DC1 hosts the primary plus one secondary (2 of 3 voting members); DC2 hosts the remaining secondary. A network partition isolates DC2 from DC1 for several minutes. What happens during the partition?",
+    "options": [
+      "DC1 retains its primary because it holds a majority of voting members (2 of 3), and normal write operations continue uninterrupted in DC1",
+      "The secondary in DC2 immediately becomes primary because it detects that it lost contact with the primary",
+      "Both sides independently elect their own primary, resulting in two simultaneous primaries",
+      "The entire replica set, including DC1, becomes read-only until the network partition is resolved"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "由於 DC1 持有多數(2/3)投票成員,原本的 primary 仍可維持多數決,replica set 可繼續在 DC1 正常處理讀寫。只有屬於少數方(minority)的成員才會因為無法達成多數決而無法選出/維持 primary,DC2 中孤立的 secondary 無法自行成為 primary。",
+    "wrong_answer_explanations": {
+      "1": "DC2 的 secondary 屬於少數方(1/3 投票數),沒有多數決支持,無法當選為 primary。",
+      "2": "MongoDB 的選舉機制以多數決為基礎,只有持有多數投票權的一方才能選出 primary,因此不會出現兩個同時存在的 primary(除非發生協定漏洞或人為錯誤配置)。",
+      "3": "持有多數投票權的 DC1 仍可正常運作、選舉及處理寫入,不會因為少數方失聯而整體停止服務。"
+    },
+    "keywords": [
+      "scenario",
+      "network partition",
+      "majority",
+      "election"
+    ],
+    "difficulty": "hard",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/replica-set-elections/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "REPL-012",
+    "topic_code": "replication-elections",
+    "objective_id": "DBA-REPL-002",
+    "question_type": "single",
+    "question": "A 5-member replica set (1 primary + 4 secondaries, all with votes) experiences a network split: the primary and 1 secondary can only reach each other, while the other 3 secondaries can reach each other but not the primary's side. Which side, if any, can elect a new primary?",
+    "options": [
+      "The side with the original primary and 1 secondary, because it already has an existing primary and does not need to hold a new election",
+      "The side with 3 secondaries, because it holds a majority of the votes (3 of 5); the isolated original primary detects it can no longer reach a majority and steps down",
+      "Neither side can make progress until the network partition is fully resolved",
+      "Both sides can elect independently and simultaneously, resulting in two active primaries"
+    ],
+    "correct_answer": [
+      1
+    ],
+    "explanation": "在 5 票的 replica set 中,多數決需要至少 3 票。擁有 3 個 secondary 的那一方持有多數投票權,可以選出新的 primary;而原本的 primary 因為只剩下 2 票、無法確認自己仍持有多數支持,依照 replica set 的安全機制會自動下台轉為 secondary,藉此避免出現兩個 primary(split-brain)。",
+    "wrong_answer_explanations": {
+      "0": "原本的 primary 那一側只剩 2 票,不足多數(需要 3 票),即使有既有 primary 也會因偵測不到多數支持而自動下台。",
+      "2": "只要有一方持有多數投票權,就可以繼續選舉並處理寫入,不需要等待 partition 完全恢復。",
+      "3": "MongoDB 的多數決機制正是為了避免 split-brain(兩個同時存在的 primary),只有持有多數票的一方能選出並維持 primary。"
+    },
+    "keywords": [
+      "scenario",
+      "majority",
+      "election",
+      "network partition"
+    ],
+    "difficulty": "hard",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/replica-set-elections/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "REPL-013",
+    "topic_code": "replication-read-write",
+    "objective_id": "DBA-REPL-003",
+    "question_type": "single",
+    "question": "What is the default read preference mode used by MongoDB clients when none is explicitly specified?",
+    "options": [
+      "primary",
+      "primaryPreferred",
+      "secondaryPreferred",
+      "nearest"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "MongoDB 的預設 read preference 模式是 primary,也就是所有讀取要求預設都會導向 primary 節點。",
+    "wrong_answer_explanations": {
+      "1": "primaryPreferred 需要明確指定,不是預設值。",
+      "2": "secondaryPreferred 需要明確指定,不是預設值。",
+      "3": "nearest 需要明確指定,不是預設值。"
+    },
+    "keywords": [
+      "read preference",
+      "default"
+    ],
+    "difficulty": "easy",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/read-preference/",
+      "https://www.mongodb.com/docs/manual/reference/read-preference/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "REPL-014",
+    "topic_code": "replication-read-write",
+    "objective_id": "DBA-REPL-003",
+    "question_type": "single",
+    "question": "Which read preference mode must be used for all operations within a MongoDB multi-document transaction?",
+    "options": [
+      "nearest",
+      "primary",
+      "secondaryPreferred",
+      "secondary"
+    ],
+    "correct_answer": [
+      1
+    ],
+    "explanation": "官方文件指出,交易(transaction)中的所有操作都必須使用 primary read preference,並且路由到同一個成員上執行,以確保交易內讀寫的一致性。",
+    "wrong_answer_explanations": {
+      "0": "nearest 可能讀到 secondary 的資料,不符合交易一致性要求,且交易不支援此模式。",
+      "2": "secondaryPreferred 可能讀到 secondary,不符合交易要求。",
+      "3": "secondary 只會讀取 secondary 節點,不符合交易對一致性與可用性的要求。"
+    },
+    "keywords": [
+      "read preference",
+      "transactions",
+      "primary"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/read-preference/",
+      "https://www.mongodb.com/docs/manual/reference/read-preference/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "REPL-015",
+    "topic_code": "replication-read-write",
+    "objective_id": "DBA-REPL-003",
+    "question_type": "multiple",
+    "question": "Which of the following statements about the `nearest` read preference mode are correct? (Select all that apply)",
+    "options": [
+      "It selects the member with the lowest network latency, treating primary and secondary members equally",
+      "It guarantees that the client always reads the most up-to-date, non-stale data available in the replica set",
+      "It can be combined with `maxStalenessSeconds` to exclude secondaries that are lagging too far behind",
+      "It cannot be combined with replica set tag sets"
+    ],
+    "correct_answer": [
+      0,
+      2
+    ],
+    "explanation": "nearest 模式會忽略成員是否為 primary 或 secondary,單純依網路延遲挑選最近(latency 最低)的成員,因此讀到的資料可能是稍有落後的 secondary 資料。它可以搭配 maxStalenessSeconds 過濾掉落後太多的 secondary,也可以搭配 tag sets 使用。",
+    "wrong_answer_explanations": {
+      "1": "nearest 模式完全不保證資料新鮮度,實際上可能讀到有複寫延遲的 secondary 資料。",
+      "3": "nearest 模式可以與 tag sets 搭配使用,並不互斥。"
+    },
+    "keywords": [
+      "read preference",
+      "nearest",
+      "staleness"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/read-preference/",
+      "https://www.mongodb.com/docs/manual/reference/read-preference/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "REPL-016",
+    "topic_code": "replication-read-write",
+    "objective_id": "DBA-REPL-003",
+    "question_type": "single",
+    "question": "A reporting service runs long analytical aggregation queries once per hour against a production replica set. The reports must not add load to the primary that serves the OLTP application, and staleness of a few minutes is acceptable. Which read preference best fits this requirement?",
+    "options": [
+      "primary",
+      "primaryPreferred",
+      "secondary",
+      "nearest"
+    ],
+    "correct_answer": [
+      2
+    ],
+    "explanation": "官方文件建議分析/報表類工作負載使用 secondary read preference,將讀取完全導向 secondary 節點,避免影響 primary 的效能,並可接受些微複寫延遲。",
+    "wrong_answer_explanations": {
+      "0": "primary 模式會將所有讀取導回 primary,正是要避免的情況。",
+      "1": "primaryPreferred 平時仍優先讀取 primary,無法確保報表查詢不影響 primary。",
+      "3": "nearest 仍可能選中 primary(以延遲最低為準),無法保證報表查詢不會落在 primary 上。"
+    },
+    "keywords": [
+      "scenario",
+      "read preference",
+      "reporting workload",
+      "secondary"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/read-preference/",
+      "https://www.mongodb.com/docs/manual/reference/read-preference/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "REPL-017",
+    "topic_code": "replication-read-write",
+    "objective_id": "DBA-REPL-004",
+    "question_type": "single",
+    "question": "What does the write concern option `j: true` require before MongoDB acknowledges a write as successful?",
+    "options": [
+      "The write must be durably recorded in the on-disk journal (write-ahead log) before acknowledgment",
+      "The write must first be applied on a majority of secondaries",
+      "The write must be encrypted before being flushed to disk",
+      "The write must be acknowledged by an arbiter"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "j: true 要求 MongoDB 在確認(acknowledge)寫入之前,必須先把該筆寫入持久化寫入 on-disk journal,以確保即使節點立即當機也不會遺失資料。",
+    "wrong_answer_explanations": {
+      "1": "j 選項與是否複寫到其他成員無關,那是 w 選項要處理的事。",
+      "2": "journal 的目的是持久化紀錄以便當機後重建資料,並非加密機制。",
+      "3": "arbiter 不持有資料,不會、也不能確認資料寫入。"
+    },
+    "keywords": [
+      "write concern",
+      "journal",
+      "durability"
+    ],
+    "difficulty": "easy",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/journaling/",
+      "https://www.mongodb.com/docs/manual/reference/write-concern/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "REPL-018",
+    "topic_code": "replication-read-write",
+    "objective_id": "DBA-REPL-004",
+    "question_type": "single",
+    "question": "In a 3-member replica set with one primary and two secondaries (P-S-S), what does a write concern of `{w: \"majority\"}` require?",
+    "options": [
+      "Acknowledgment from all 3 members",
+      "Acknowledgment from the primary plus at least 1 secondary — 2 of the 3 data-bearing voting members",
+      "Acknowledgment from only the primary",
+      "Acknowledgment from a majority of arbiters in the set"
+    ],
+    "correct_answer": [
+      1
+    ],
+    "explanation": "w: \"majority\" 需要達到具投票權資料節點的多數決確認。在 3 個成員(P-S-S)的 replica set 中,多數是 2,因此需要 primary 加上至少 1 個 secondary 確認寫入。",
+    "wrong_answer_explanations": {
+      "0": "w: \"majority\" 不需要全部 3 個成員都確認,只需要多數(2 個)即可。",
+      "2": "只有 primary 確認等同於 w: 1,不是 w: \"majority\"。",
+      "3": "此範例中沒有 arbiter,而且 arbiter 本來就不持有資料,無法用來滿足 majority 的資料確認。"
+    },
+    "keywords": [
+      "write concern",
+      "majority",
+      "replica set"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/replica-set-write-concern/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "REPL-019",
+    "topic_code": "replication-read-write",
+    "objective_id": "DBA-REPL-004",
+    "question_type": "multiple",
+    "question": "Which of the following statements about the default write concern `{w: \"majority\"}` are correct? (Select all that apply)",
+    "options": [
+      "It is the default write concern for most replica set deployments",
+      "It guarantees that an acknowledged write can never, under any circumstances, be rolled back",
+      "A write concern timeout (`wtimeout`) error definitively means the write failed everywhere and was not applied",
+      "The cluster-wide default write concern can be changed using the `setDefaultRWConcern` command"
+    ],
+    "correct_answer": [
+      0,
+      3
+    ],
+    "explanation": "w: \"majority\" 是多數 replica set 部署的預設寫入關注等級,並可透過 setDefaultRWConcern 指令調整叢集層級的預設值。不過官方文件也提醒,write concern 逾時(wtimeout)只代表在時限內沒有收到足夠確認,不代表寫入完全沒有套用到任何節點;而多數決寫入雖大幅降低回滾風險,但文件的用語是「越多成員確認、回滾機率越低」,並非絕對零回滾的保證。",
+    "wrong_answer_explanations": {
+      "1": "官方說法是「確認的成員越多,資料被回滾的可能性越低」,而不是保證絕對不會回滾。",
+      "2": "wtimeout 逾時只代表在時限內沒有收到足夠的成員確認,寫入仍可能已經套用在部分節點上並持續複寫,並不等於寫入全面失敗。"
+    },
+    "keywords": [
+      "write concern",
+      "majority",
+      "wtimeout"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/replica-set-write-concern/",
+      "https://www.mongodb.com/docs/manual/reference/write-concern/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "REPL-020",
+    "topic_code": "replication-read-write",
+    "objective_id": "DBA-REPL-004",
+    "question_type": "single",
+    "question": "A client issues a write with the default write concern `{w: 1}` to the primary. The primary acknowledges the write successfully, then crashes one second later — before replicating the operation to any secondary. A secondary is subsequently elected as the new primary. What happens to the acknowledged write?",
+    "options": [
+      "The write is preserved because MongoDB always asynchronously commits `w: 1` writes to a majority of members in the background before acknowledging",
+      "The write is lost when the old primary later rejoins the set, because at the moment of the crash it existed on only one node and was never replicated",
+      "The new primary automatically pulls the missing write from the crashed node's disk before serving new writes",
+      "The write retroactively becomes a majority-committed write once the old node rejoins"
+    ],
+    "correct_answer": [
+      1
+    ],
+    "explanation": "w: 1 只要求 primary 本身確認寫入即可回應客戶端,並不等待任何複寫完成。若 primary 在複寫出去之前就當機,這筆寫入只存在於單一節點上;當另一個 secondary 被選為新 primary 後,舊 primary 重新加入時會依 rollback 機制捨棄這筆從未被複寫的寫入,因此該筆已回應成功的寫入實際上會遺失,不具備持久性(durability)。",
+    "wrong_answer_explanations": {
+      "0": "w: 1 不會在背景自動等待多數決確認,它一收到 primary 的套用結果就立即回應客戶端,因此不具備 majority 等級的耐久性保證。",
+      "2": "MongoDB 沒有這種自動從舊 primary 拉回遺失寫入的機制,新 primary 上不存在的資料就是遺失了。",
+      "3": "寫入是否為 majority-committed 取決於當下的複寫狀態,不會因為節點事後重新加入而追溯性地變成已達成多數確認。"
+    },
+    "keywords": [
+      "scenario",
+      "write concern",
+      "durability",
+      "rollback"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/write-concern/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "REPL-021",
+    "topic_code": "replication-read-write",
+    "objective_id": "DBA-REPL-004",
+    "question_type": "single",
+    "question": "You are choosing write concern strategies for two different workloads: (1) a financial ledger service recording account transactions, and (2) a high-throughput clickstream logging pipeline ingesting millions of low-value events per minute, where occasional event loss is acceptable. Which pairing best matches MongoDB's documented durability/performance trade-offs?",
+    "options": [
+      "Ledger: `w: 1` for maximum speed; Logging: `{w: \"majority\", j: true}` for durability",
+      "Ledger: `{w: \"majority\", j: true}` for maximum durability; Logging: `w: 1` for higher throughput",
+      "Both workloads should use `w: 0` (unacknowledged writes) to maximize throughput",
+      "Both workloads should use `{w: \"majority\", j: true}`, since write concern has no meaningful effect on latency or throughput"
+    ],
+    "correct_answer": [
+      1
+    ],
+    "explanation": "金融交易類的資料需要最高的耐久性保證,適合使用 {w: \"majority\", j: true},確保寫入已被多數節點確認且落入 journal,即使發生 primary 當機或選舉也不易遺失或回滾。高流量、低價值的日誌資料則可接受偶爾遺失,以換取較低延遲與較高吞吐量,適合使用較輕量的 w: 1。",
+    "wrong_answer_explanations": {
+      "0": "把兩種工作負載的策略對調,金融交易若只用 w: 1 會有資料遺失/回滾風險,而日誌資料用最高等級的 write concern 反而犧牲了原本追求的高吞吐量,並無必要。",
+      "2": "w: 0 完全不等待任何確認,金融交易若採用此設定風險過高,不符合資料正確性要求。",
+      "3": "write concern 的等級愈高,通常需要等待愈多節點確認與磁碟落地,對延遲與吞吐量確實有實質影響,並非沒有代價。"
+    },
+    "keywords": [
+      "scenario",
+      "write concern",
+      "durability",
+      "trade-off"
+    ],
+    "difficulty": "hard",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/replica-set-write-concern/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "REPL-022",
+    "topic_code": "replication-elections",
+    "objective_id": "DBA-REPL-002",
+    "question_type": "single",
+    "question": "You connect to one member of a 3-node replica set and run rs.status(). One member's output fragment looks like this:\n{ name: 'mongodb2:27017', stateStr: 'SECONDARY', health: 0, ... }\nWhat does this fragment indicate, and what should the health field make you check first?",
+    "options": [
+      "mongodb2 cannot currently be reached by the member that ran rs.status() (health: 0 means unreachable), so you should first check that member's network connectivity and process status",
+      "mongodb2 is a healthy read-only secondary; health: 0 simply means it has zero votes in elections",
+      "mongodb2 is currently performing its initial sync, which is expected to report health: 0 until sync completes",
+      "mongodb2 has been permanently removed from the replica set configuration"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "rs.status() 裡每個成員的 health 欄位代表「執行 rs.status() 的這個節點目前是否能連上該成員」，1 代表可連線，0 代表無法連線（可能是網路問題、程序當機，或該成員本身正在啟動中）。stateStr: 'SECONDARY' 只是它最後一次被觀察到的角色，不代表現在還連得上——這正是這一題要測的關鍵混淆點：健康狀態（連線性）跟角色狀態（stateStr）是兩件不同的事。",
+    "wrong_answer_explanations": {
+      "1": "health 欄位代表連線性，不是投票數；votes 是另一個獨立欄位，不會直接反映在 health 上。",
+      "2": "初始同步中的成員通常 health 仍為 1（連線正常），stateStr 會顯示 STARTUP2，而不是 health:0。",
+      "3": "如果成員已經被移除，它根本不會出現在 rs.status() 的 members 陣列裡；出現在陣列中但 health:0，代表它仍在設定裡，只是目前連不上。"
+    },
+    "keywords": [
+      "rs.status",
+      "health",
+      "unreachable",
+      "replica set monitoring"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/method/rs.status/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  }
+]

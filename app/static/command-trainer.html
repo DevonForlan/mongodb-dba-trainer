@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Command Trainer — MongoDB DBA Trainer</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body data-page="command-trainer">
+<div class="app-shell">
+  <aside class="sidebar" id="shell-sidebar"></aside>
+  <div class="app-main">
+    <header class="top-header" id="shell-header"></header>
+    <main class="content">
+
+      <div class="content-narrow" style="margin: 0 auto;">
+
+        <section id="setup-view" class="card">
+          <div class="card-header"><h2 class="card-title">Choose a Category</h2></div>
+          <div class="card-body">
+            <div id="category-grid" class="domain-grid"></div>
+          </div>
+          <div class="card-footer">
+            <button class="btn btn-primary" id="start-btn" type="button" disabled>Start</button>
+          </div>
+        </section>
+
+        <section id="practice-view" class="card hidden">
+          <div class="card-body">
+            <div class="question-meta-row">
+              <span class="badge badge-neutral" id="meta-category">—</span>
+              <span class="badge difficulty-easy" id="meta-difficulty">—</span>
+              <span class="text-small" id="progress-label"></span>
+            </div>
+
+            <div class="explanation-block" id="scenario-text"></div>
+            <div class="question-text" id="prompt-text"></div>
+            <div id="options-container"></div>
+
+            <div id="answer-actions">
+              <button class="btn btn-primary" id="submit-btn" type="button">Submit Answer</button>
+            </div>
+
+            <div id="result-block" class="hidden">
+              <div class="result-banner" id="result-banner"></div>
+              <div class="explanation-block" id="explanation-block"></div>
+              <button class="btn btn-secondary" id="next-btn" type="button">Next Scenario</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="done-view" class="card hidden">
+          <div class="card-body empty-state">
+            <div class="empty-state-title">Category complete</div>
+            <p class="text-body text-muted" id="done-summary"></p>
+            <button class="btn btn-secondary" id="restart-btn" type="button">Back to Categories</button>
+          </div>
+        </section>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="/js/shell.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/command-trainer.js"></script>
+</body>
+</html>

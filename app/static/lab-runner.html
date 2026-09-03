@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab — MongoDB DBA Trainer</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body data-page="lab-runner">
+<div class="app-shell">
+  <aside class="sidebar" id="shell-sidebar"></aside>
+  <div class="app-main">
+    <header class="top-header" id="shell-header"></header>
+    <main class="content">
+
+      <div id="lab-not-found" class="card hidden">
+        <div class="empty-state">
+          <div class="empty-state-title">Lab not found</div>
+          <a href="/labs.html"><button class="btn btn-secondary" type="button">Back to Labs</button></a>
+        </div>
+      </div>
+
+      <div id="lab-body" class="hidden">
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="lab-title">—</h2>
+            <div>
+              <span class="badge badge-neutral" id="lab-domain">—</span>
+              <span class="badge" id="lab-difficulty">—</span>
+              <span class="badge" id="lab-status-badge"></span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="text-meta">Objectives</div>
+            <ul id="lab-objectives" style="margin: 6px 0 var(--space-4) 20px;"></ul>
+            <div class="text-meta">Prerequisites</div>
+            <ul id="lab-prerequisites" style="margin: 6px 0 0 20px;"></ul>
+          </div>
+          <div class="card-footer" style="display:flex; gap: var(--space-3); flex-wrap:wrap;">
+            <a href="/labs.html"><button class="btn btn-ghost btn-sm" type="button">Back to Labs</button></a>
+            <button class="btn btn-secondary btn-sm" id="reset-progress-btn" type="button">Reset My Progress</button>
+          </div>
+        </section>
+
+        <section class="card" id="docker-panel">
+          <div class="card-header">
+            <h2 class="card-title">Docker Lab Environment</h2>
+            <span class="badge" id="docker-available-badge">—</span>
+          </div>
+          <div class="card-body">
+            <p class="text-small text-muted" style="margin-bottom: var(--space-3);">
+              This runs a local, isolated 3-node MongoDB replica set in Docker on ports 27117–27119. It is completely
+              separate from your study data (<code>database/trainer.db</code>) — resetting it only removes this lab's
+              own Docker volumes.
+            </p>
+            <div id="docker-unavailable-notice" class="notice notice-warning hidden">
+              Docker Desktop (or the Docker daemon) isn't running. Start it, then click "Refresh" below.
+            </div>
+            <div id="docker-status-summary" class="metric-grid" style="margin-bottom: var(--space-4);"></div>
+            <div style="display:flex; gap: var(--space-3); flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" id="docker-start-btn" type="button">Start Lab</button>
+              <button class="btn btn-secondary btn-sm" id="docker-stop-btn" type="button">Stop Lab</button>
+              <button class="btn btn-secondary btn-sm" id="docker-refresh-btn" type="button">Refresh Status</button>
+              <button class="btn btn-danger btn-sm" id="docker-reset-btn" type="button" style="margin-left:auto;">Reset Docker Environment</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="step-title">—</h2>
+            <span class="text-small" id="step-progress"></span>
+          </div>
+          <div class="card-body">
+            <div class="text-meta">Instructions</div>
+            <ol id="step-instructions" style="margin: 6px 0 var(--space-4) 20px;"></ol>
+
+            <div class="disclosure">
+              <button class="disclosure-trigger" id="hints-toggle" type="button">Hints <span>▾</span></button>
+              <div class="disclosure-body hidden" id="hints-body"></div>
+            </div>
+
+            <div id="container-select-row" class="hidden" style="margin-top: var(--space-4);">
+              <label for="container-select">Target node</label>
+              <select id="container-select"></select>
+            </div>
+
+            <div style="margin-top: var(--space-4); display:flex; gap: var(--space-3); flex-wrap:wrap;">
+              <button class="btn btn-primary" id="run-step-btn" type="button">Run This Step</button>
+            </div>
+
+            <div id="step-result" class="hidden" style="margin-top: var(--space-4);">
+              <div class="result-banner" id="step-result-banner"></div>
+              <div class="explanation-block" id="step-expected-outcome"></div>
+              <p class="text-small text-muted" id="step-message"></p>
+            </div>
+          </div>
+          <div class="card-footer" style="display:flex; justify-content:space-between;">
+            <button class="btn btn-secondary" id="prev-step-btn" type="button">Previous Step</button>
+            <button class="btn btn-primary" id="next-step-btn" type="button" disabled>Next Step</button>
+          </div>
+        </section>
+
+        <section id="lab-complete-view" class="card hidden">
+          <div class="card-body empty-state">
+            <div class="empty-state-title">Lab complete</div>
+            <p class="text-body text-muted">Great work — you've worked through every step in this lab.</p>
+            <a href="/labs.html"><button class="btn btn-secondary" type="button">Back to Labs</button></a>
+          </div>
+        </section>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="/js/shell.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/lab-runner.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+database/trainer.db
+database/*.bak-*
+__pycache__/
+*.pyc
+.venv/
+.claude/
+.env
+.pytest_cache/
+.vscode/
+
+# 付費/公司課程教材原始檔——版權與機密考量，不進版控（分析結果見 docs/course-material-dba-*.md）
+mongoDB上課/
+
+# 本機開發便利筆記，內含本機絕對路徑（含使用者名稱/公司網域），不適合公開
+Quick Start.txt

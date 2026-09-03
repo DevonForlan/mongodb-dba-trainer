@@ -1,0 +1,1602 @@
+[
+  {
+    "question_code": "ARCH-001",
+    "current_domain": "Architecture",
+    "current_topic": "Architecture Fundamentals",
+    "mapped_objective_id": "DBA-ARCH-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ARCH-002",
+    "current_domain": "Architecture",
+    "current_topic": "Architecture Fundamentals",
+    "mapped_objective_id": "DBA-ARCH-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ARCH-003",
+    "current_domain": "Architecture",
+    "current_topic": "Architecture Fundamentals",
+    "mapped_objective_id": "DBA-ARCH-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "REPL-001",
+    "current_domain": "Replication",
+    "current_topic": "Replication",
+    "mapped_objective_id": "DBA-REPL-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "REPL-002",
+    "current_domain": "Replication",
+    "current_topic": "Replication",
+    "mapped_objective_id": "DBA-REPL-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "REPL-003",
+    "current_domain": "Replication",
+    "current_topic": "Replication",
+    "mapped_objective_id": "DBA-REPL-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "REPL-004",
+    "current_domain": "Replication",
+    "current_topic": "Replication",
+    "mapped_objective_id": "DBA-REPL-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SEC-001",
+    "current_domain": "Security",
+    "current_topic": "Security",
+    "mapped_objective_id": "DBA-SEC-002",
+    "confidence": "Medium",
+    "issue": "題目考 db.createUser() 指令語法，objective 敘述的是 RBAC 角色設計，兩者相關但不完全同一件事"
+  },
+  {
+    "question_code": "SEC-002",
+    "current_domain": "Security",
+    "current_topic": "Security",
+    "mapped_objective_id": "DBA-SEC-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SEC-003",
+    "current_domain": "Security",
+    "current_topic": "Security",
+    "mapped_objective_id": "DBA-SEC-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SEC-004",
+    "current_domain": "Security",
+    "current_topic": "Security",
+    "mapped_objective_id": "DBA-SEC-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "IDX-001",
+    "current_domain": "Indexing",
+    "current_topic": "Indexing",
+    "mapped_objective_id": "DBA-IDX-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "IDX-002",
+    "current_domain": "Indexing",
+    "current_topic": "Indexing",
+    "mapped_objective_id": "DBA-IDX-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "IDX-003",
+    "current_domain": "Indexing",
+    "current_topic": "Indexing",
+    "mapped_objective_id": "DBA-IDX-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "BKUP-001",
+    "current_domain": "Backup",
+    "current_topic": "Backup & Restore",
+    "mapped_objective_id": "DBA-BKUP-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "BKUP-002",
+    "current_domain": "Backup",
+    "current_topic": "Backup & Restore",
+    "mapped_objective_id": "DBA-BKUP-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "BKUP-003",
+    "current_domain": "Backup",
+    "current_topic": "Backup & Restore",
+    "mapped_objective_id": "DBA-BKUP-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "PERF-001",
+    "current_domain": "Performance",
+    "current_topic": "Performance",
+    "mapped_objective_id": "DBA-PERF-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "PERF-002",
+    "current_domain": "Performance",
+    "current_topic": "Performance",
+    "mapped_objective_id": "DBA-IDX-002",
+    "confidence": "Medium",
+    "issue": "橫跨 explain()（DBA-IDX-002）與效能診斷（DBA-PERF-004）兩個 objective，反映 Indexing/Performance 官方分界可能與現行專案切法不同"
+  },
+  {
+    "question_code": "PERF-003",
+    "current_domain": "Performance",
+    "current_topic": "Performance",
+    "mapped_objective_id": "DBA-PERF-004",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ARCH-004",
+    "current_domain": "Architecture & Fundamentals",
+    "current_topic": "Architecture Fundamentals",
+    "mapped_objective_id": "DBA-ARCH-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ARCH-005",
+    "current_domain": "Architecture & Fundamentals",
+    "current_topic": "Architecture Fundamentals",
+    "mapped_objective_id": "DBA-ARCH-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ARCH-006",
+    "current_domain": "Architecture & Fundamentals",
+    "current_topic": "Architecture Fundamentals",
+    "mapped_objective_id": "DBA-ARCH-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ARCH-007",
+    "current_domain": "Architecture & Fundamentals",
+    "current_topic": "Architecture Fundamentals",
+    "mapped_objective_id": "DBA-ARCH-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ARCH-008",
+    "current_domain": "Architecture & Fundamentals",
+    "current_topic": "Architecture Fundamentals",
+    "mapped_objective_id": "DBA-ARCH-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ARCH-009",
+    "current_domain": "Architecture & Fundamentals",
+    "current_topic": "Architecture Fundamentals",
+    "mapped_objective_id": "DBA-ARCH-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ARCH-010",
+    "current_domain": "Architecture & Fundamentals",
+    "current_topic": "Architecture Fundamentals",
+    "mapped_objective_id": "DBA-ARCH-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ARCH-011",
+    "current_domain": "Architecture & Fundamentals",
+    "current_topic": "Architecture Fundamentals",
+    "mapped_objective_id": "DBA-ARCH-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ARCH-012",
+    "current_domain": "Architecture & Fundamentals",
+    "current_topic": "Architecture Fundamentals",
+    "mapped_objective_id": "DBA-ARCH-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ARCH-013",
+    "current_domain": "Architecture & Fundamentals",
+    "current_topic": "Architecture Fundamentals",
+    "mapped_objective_id": "DBA-ARCH-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ARCH-014",
+    "current_domain": "Architecture & Fundamentals",
+    "current_topic": "Architecture Fundamentals",
+    "mapped_objective_id": "DBA-ARCH-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "IDX-004",
+    "current_domain": "Indexing & Query Performance",
+    "current_topic": "Indexing",
+    "mapped_objective_id": "DBA-IDX-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "IDX-005",
+    "current_domain": "Indexing & Query Performance",
+    "current_topic": "Indexing",
+    "mapped_objective_id": "DBA-IDX-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "IDX-006",
+    "current_domain": "Indexing & Query Performance",
+    "current_topic": "Indexing",
+    "mapped_objective_id": "DBA-IDX-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "IDX-007",
+    "current_domain": "Indexing & Query Performance",
+    "current_topic": "Indexing",
+    "mapped_objective_id": "DBA-IDX-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "IDX-008",
+    "current_domain": "Indexing & Query Performance",
+    "current_topic": "Indexing",
+    "mapped_objective_id": "DBA-IDX-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "IDX-009",
+    "current_domain": "Indexing & Query Performance",
+    "current_topic": "Indexing",
+    "mapped_objective_id": "DBA-IDX-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "IDX-010",
+    "current_domain": "Indexing & Query Performance",
+    "current_topic": "Indexing",
+    "mapped_objective_id": "DBA-IDX-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "IDX-011",
+    "current_domain": "Indexing & Query Performance",
+    "current_topic": "Indexing",
+    "mapped_objective_id": "DBA-IDX-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "IDX-012",
+    "current_domain": "Indexing & Query Performance",
+    "current_topic": "Indexing",
+    "mapped_objective_id": "DBA-IDX-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "IDX-013",
+    "current_domain": "Indexing & Query Performance",
+    "current_topic": "Indexing",
+    "mapped_objective_id": "DBA-IDX-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "IDX-014",
+    "current_domain": "Indexing & Query Performance",
+    "current_topic": "Indexing",
+    "mapped_objective_id": "DBA-IDX-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "IDX-015",
+    "current_domain": "Indexing & Query Performance",
+    "current_topic": "Query & Index Performance",
+    "mapped_objective_id": "DBA-PERF-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "IDX-016",
+    "current_domain": "Indexing & Query Performance",
+    "current_topic": "Query & Index Performance",
+    "mapped_objective_id": "DBA-PERF-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "IDX-017",
+    "current_domain": "Indexing & Query Performance",
+    "current_topic": "Query & Index Performance",
+    "mapped_objective_id": "DBA-PERF-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "IDX-018",
+    "current_domain": "Indexing & Query Performance",
+    "current_topic": "Query & Index Performance",
+    "mapped_objective_id": "DBA-PERF-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "IDX-019",
+    "current_domain": "Indexing & Query Performance",
+    "current_topic": "Query & Index Performance",
+    "mapped_objective_id": "DBA-PERF-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "IDX-020",
+    "current_domain": "Indexing & Query Performance",
+    "current_topic": "Query & Index Performance",
+    "mapped_objective_id": "DBA-PERF-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "IDX-021",
+    "current_domain": "Indexing & Query Performance",
+    "current_topic": "Query & Index Performance",
+    "mapped_objective_id": "DBA-PERF-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "IDX-022",
+    "current_domain": "Indexing & Query Performance",
+    "current_topic": "Query & Index Performance",
+    "mapped_objective_id": "DBA-PERF-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "IDX-023",
+    "current_domain": "Indexing & Query Performance",
+    "current_topic": "Query & Index Performance",
+    "mapped_objective_id": "DBA-PERF-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "IDX-024",
+    "current_domain": "Indexing & Query Performance",
+    "current_topic": "Query & Index Performance",
+    "mapped_objective_id": "DBA-PERF-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "REPL-005",
+    "current_domain": "Replication",
+    "current_topic": "Replica Set Architecture",
+    "mapped_objective_id": "DBA-REPL-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "REPL-006",
+    "current_domain": "Replication",
+    "current_topic": "Replica Set Architecture",
+    "mapped_objective_id": "DBA-REPL-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "REPL-007",
+    "current_domain": "Replication",
+    "current_topic": "Replica Set Architecture",
+    "mapped_objective_id": "DBA-REPL-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "REPL-008",
+    "current_domain": "Replication",
+    "current_topic": "Replica Set Architecture",
+    "mapped_objective_id": "DBA-REPL-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "REPL-009",
+    "current_domain": "Replication",
+    "current_topic": "Elections & Failover",
+    "mapped_objective_id": "DBA-REPL-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "REPL-010",
+    "current_domain": "Replication",
+    "current_topic": "Elections & Failover",
+    "mapped_objective_id": "DBA-REPL-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "REPL-011",
+    "current_domain": "Replication",
+    "current_topic": "Elections & Failover",
+    "mapped_objective_id": "DBA-REPL-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "REPL-012",
+    "current_domain": "Replication",
+    "current_topic": "Elections & Failover",
+    "mapped_objective_id": "DBA-REPL-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "REPL-013",
+    "current_domain": "Replication",
+    "current_topic": "Read/Write Semantics",
+    "mapped_objective_id": "DBA-REPL-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "REPL-014",
+    "current_domain": "Replication",
+    "current_topic": "Read/Write Semantics",
+    "mapped_objective_id": "DBA-REPL-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "REPL-015",
+    "current_domain": "Replication",
+    "current_topic": "Read/Write Semantics",
+    "mapped_objective_id": "DBA-REPL-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "REPL-016",
+    "current_domain": "Replication",
+    "current_topic": "Read/Write Semantics",
+    "mapped_objective_id": "DBA-REPL-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "REPL-017",
+    "current_domain": "Replication",
+    "current_topic": "Read/Write Semantics",
+    "mapped_objective_id": "DBA-REPL-004",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "REPL-018",
+    "current_domain": "Replication",
+    "current_topic": "Read/Write Semantics",
+    "mapped_objective_id": "DBA-REPL-004",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "REPL-019",
+    "current_domain": "Replication",
+    "current_topic": "Read/Write Semantics",
+    "mapped_objective_id": "DBA-REPL-004",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "REPL-020",
+    "current_domain": "Replication",
+    "current_topic": "Read/Write Semantics",
+    "mapped_objective_id": "DBA-REPL-004",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "REPL-021",
+    "current_domain": "Replication",
+    "current_topic": "Read/Write Semantics",
+    "mapped_objective_id": "DBA-REPL-004",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SEC-005",
+    "current_domain": "Security",
+    "current_topic": "Authentication",
+    "mapped_objective_id": "DBA-SEC-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SEC-006",
+    "current_domain": "Security",
+    "current_topic": "Authentication",
+    "mapped_objective_id": "DBA-SEC-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SEC-007",
+    "current_domain": "Security",
+    "current_topic": "Authentication",
+    "mapped_objective_id": "DBA-SEC-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SEC-008",
+    "current_domain": "Security",
+    "current_topic": "Authentication",
+    "mapped_objective_id": "DBA-SEC-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SEC-009",
+    "current_domain": "Security",
+    "current_topic": "Authorization",
+    "mapped_objective_id": "DBA-SEC-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SEC-010",
+    "current_domain": "Security",
+    "current_topic": "Authorization",
+    "mapped_objective_id": "DBA-SEC-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SEC-011",
+    "current_domain": "Security",
+    "current_topic": "Authorization",
+    "mapped_objective_id": "DBA-SEC-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SEC-012",
+    "current_domain": "Security",
+    "current_topic": "Authorization",
+    "mapped_objective_id": "DBA-SEC-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SEC-013",
+    "current_domain": "Security",
+    "current_topic": "Encryption",
+    "mapped_objective_id": "DBA-SEC-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SEC-014",
+    "current_domain": "Security",
+    "current_topic": "Encryption",
+    "mapped_objective_id": "DBA-SEC-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SEC-015",
+    "current_domain": "Security",
+    "current_topic": "Encryption",
+    "mapped_objective_id": "DBA-SEC-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SEC-016",
+    "current_domain": "Security",
+    "current_topic": "Encryption",
+    "mapped_objective_id": "DBA-SEC-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "BKUP-004",
+    "current_domain": "Backup & Restore",
+    "current_topic": "Logical Backup",
+    "mapped_objective_id": "DBA-BKUP-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "BKUP-005",
+    "current_domain": "Backup & Restore",
+    "current_topic": "Logical Backup",
+    "mapped_objective_id": "DBA-BKUP-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "BKUP-006",
+    "current_domain": "Backup & Restore",
+    "current_topic": "Logical Backup",
+    "mapped_objective_id": "DBA-BKUP-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "BKUP-007",
+    "current_domain": "Backup & Restore",
+    "current_topic": "Physical Backup",
+    "mapped_objective_id": "DBA-BKUP-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "BKUP-008",
+    "current_domain": "Backup & Restore",
+    "current_topic": "Physical Backup",
+    "mapped_objective_id": "DBA-BKUP-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "BKUP-009",
+    "current_domain": "Backup & Restore",
+    "current_topic": "Physical Backup",
+    "mapped_objective_id": "DBA-BKUP-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "BKUP-010",
+    "current_domain": "Backup & Restore",
+    "current_topic": "Point-in-Time Recovery",
+    "mapped_objective_id": "DBA-BKUP-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "BKUP-011",
+    "current_domain": "Backup & Restore",
+    "current_topic": "Point-in-Time Recovery",
+    "mapped_objective_id": "DBA-BKUP-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "BKUP-012",
+    "current_domain": "Backup & Restore",
+    "current_topic": "Point-in-Time Recovery",
+    "mapped_objective_id": "DBA-BKUP-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ADMIN-001",
+    "current_domain": "Server & Cluster Administration",
+    "current_topic": "Deployment",
+    "mapped_objective_id": "DBA-ADMIN-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ADMIN-002",
+    "current_domain": "Server & Cluster Administration",
+    "current_topic": "Deployment",
+    "mapped_objective_id": "DBA-ADMIN-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ADMIN-003",
+    "current_domain": "Server & Cluster Administration",
+    "current_topic": "Deployment",
+    "mapped_objective_id": "DBA-ADMIN-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ADMIN-004",
+    "current_domain": "Server & Cluster Administration",
+    "current_topic": "Deployment",
+    "mapped_objective_id": "DBA-ADMIN-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ADMIN-005",
+    "current_domain": "Server & Cluster Administration",
+    "current_topic": "Deployment",
+    "mapped_objective_id": "DBA-ADMIN-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ADMIN-006",
+    "current_domain": "Server & Cluster Administration",
+    "current_topic": "Process & Configuration Management",
+    "mapped_objective_id": "DBA-ADMIN-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ADMIN-007",
+    "current_domain": "Server & Cluster Administration",
+    "current_topic": "Process & Configuration Management",
+    "mapped_objective_id": "DBA-ADMIN-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ADMIN-008",
+    "current_domain": "Server & Cluster Administration",
+    "current_topic": "Process & Configuration Management",
+    "mapped_objective_id": "DBA-ADMIN-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ADMIN-009",
+    "current_domain": "Server & Cluster Administration",
+    "current_topic": "Process & Configuration Management",
+    "mapped_objective_id": "DBA-ADMIN-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ADMIN-010",
+    "current_domain": "Server & Cluster Administration",
+    "current_topic": "Maintenance",
+    "mapped_objective_id": "DBA-ADMIN-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ADMIN-011",
+    "current_domain": "Server & Cluster Administration",
+    "current_topic": "Maintenance",
+    "mapped_objective_id": "DBA-ADMIN-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ADMIN-012",
+    "current_domain": "Server & Cluster Administration",
+    "current_topic": "Maintenance",
+    "mapped_objective_id": "DBA-ADMIN-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ADMIN-013",
+    "current_domain": "Server & Cluster Administration",
+    "current_topic": "Maintenance",
+    "mapped_objective_id": "DBA-ADMIN-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SHARD-001",
+    "current_domain": "Sharding",
+    "current_topic": "Sharding Fundamentals",
+    "mapped_objective_id": "DBA-SHARD-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SHARD-002",
+    "current_domain": "Sharding",
+    "current_topic": "Sharding Fundamentals",
+    "mapped_objective_id": "DBA-SHARD-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SHARD-003",
+    "current_domain": "Sharding",
+    "current_topic": "Sharding Fundamentals",
+    "mapped_objective_id": "DBA-SHARD-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SHARD-004",
+    "current_domain": "Sharding",
+    "current_topic": "Sharding Fundamentals",
+    "mapped_objective_id": "DBA-SHARD-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SHARD-005",
+    "current_domain": "Sharding",
+    "current_topic": "Sharding Fundamentals",
+    "mapped_objective_id": "DBA-SHARD-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SHARD-006",
+    "current_domain": "Sharding",
+    "current_topic": "Sharding Fundamentals",
+    "mapped_objective_id": "DBA-SHARD-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SHARD-007",
+    "current_domain": "Sharding",
+    "current_topic": "Sharding Fundamentals",
+    "mapped_objective_id": "DBA-SHARD-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SHARD-008",
+    "current_domain": "Sharding",
+    "current_topic": "Sharding Fundamentals",
+    "mapped_objective_id": "DBA-SHARD-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SHARD-009",
+    "current_domain": "Sharding",
+    "current_topic": "Sharding Fundamentals",
+    "mapped_objective_id": "DBA-SHARD-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SHARD-010",
+    "current_domain": "Sharding",
+    "current_topic": "Sharding Fundamentals",
+    "mapped_objective_id": "DBA-SHARD-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SHARD-011",
+    "current_domain": "Sharding",
+    "current_topic": "Shard Key Selection",
+    "mapped_objective_id": "DBA-SHARD-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SHARD-012",
+    "current_domain": "Sharding",
+    "current_topic": "Shard Key Selection",
+    "mapped_objective_id": "DBA-SHARD-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SHARD-013",
+    "current_domain": "Sharding",
+    "current_topic": "Shard Key Selection",
+    "mapped_objective_id": "DBA-SHARD-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SHARD-014",
+    "current_domain": "Sharding",
+    "current_topic": "Shard Key Selection",
+    "mapped_objective_id": "DBA-SHARD-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SHARD-015",
+    "current_domain": "Sharding",
+    "current_topic": "Shard Key Selection",
+    "mapped_objective_id": "DBA-SHARD-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SHARD-016",
+    "current_domain": "Sharding",
+    "current_topic": "Sharded Cluster Components",
+    "mapped_objective_id": "DBA-SHARD-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SHARD-017",
+    "current_domain": "Sharding",
+    "current_topic": "Sharded Cluster Components",
+    "mapped_objective_id": "DBA-SHARD-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SHARD-018",
+    "current_domain": "Sharding",
+    "current_topic": "Sharded Cluster Components",
+    "mapped_objective_id": "DBA-SHARD-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SHARD-019",
+    "current_domain": "Sharding",
+    "current_topic": "Sharded Cluster Components",
+    "mapped_objective_id": "DBA-SHARD-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SHARD-020",
+    "current_domain": "Sharding",
+    "current_topic": "Sharded Cluster Components",
+    "mapped_objective_id": "DBA-SHARD-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "CRUD-001",
+    "current_domain": "CRUD Operations & Data Modeling",
+    "current_topic": "CRUD",
+    "mapped_objective_id": "DBA-CRUD-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "CRUD-002",
+    "current_domain": "CRUD Operations & Data Modeling",
+    "current_topic": "CRUD",
+    "mapped_objective_id": "DBA-CRUD-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "CRUD-003",
+    "current_domain": "CRUD Operations & Data Modeling",
+    "current_topic": "CRUD",
+    "mapped_objective_id": "DBA-CRUD-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "CRUD-004",
+    "current_domain": "CRUD Operations & Data Modeling",
+    "current_topic": "CRUD",
+    "mapped_objective_id": "DBA-CRUD-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "CRUD-005",
+    "current_domain": "CRUD Operations & Data Modeling",
+    "current_topic": "CRUD",
+    "mapped_objective_id": "DBA-CRUD-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "CRUD-006",
+    "current_domain": "CRUD Operations & Data Modeling",
+    "current_topic": "CRUD",
+    "mapped_objective_id": "DBA-CRUD-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "CRUD-007",
+    "current_domain": "CRUD Operations & Data Modeling",
+    "current_topic": "Data Modeling",
+    "mapped_objective_id": "DBA-CRUD-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "CRUD-008",
+    "current_domain": "CRUD Operations & Data Modeling",
+    "current_topic": "Data Modeling",
+    "mapped_objective_id": "DBA-CRUD-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "CRUD-009",
+    "current_domain": "CRUD Operations & Data Modeling",
+    "current_topic": "Data Modeling",
+    "mapped_objective_id": "DBA-CRUD-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "CRUD-010",
+    "current_domain": "CRUD Operations & Data Modeling",
+    "current_topic": "Data Modeling",
+    "mapped_objective_id": "DBA-CRUD-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "CRUD-011",
+    "current_domain": "CRUD Operations & Data Modeling",
+    "current_topic": "Data Modeling",
+    "mapped_objective_id": "DBA-CRUD-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "CRUD-012",
+    "current_domain": "CRUD Operations & Data Modeling",
+    "current_topic": "Data Modeling",
+    "mapped_objective_id": "DBA-CRUD-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "CRUD-013",
+    "current_domain": "CRUD Operations & Data Modeling",
+    "current_topic": "Aggregation",
+    "mapped_objective_id": "DBA-CRUD-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "CRUD-014",
+    "current_domain": "CRUD Operations & Data Modeling",
+    "current_topic": "Aggregation",
+    "mapped_objective_id": "DBA-CRUD-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "CRUD-015",
+    "current_domain": "CRUD Operations & Data Modeling",
+    "current_topic": "Aggregation",
+    "mapped_objective_id": "DBA-CRUD-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "CRUD-016",
+    "current_domain": "CRUD Operations & Data Modeling",
+    "current_topic": "Aggregation",
+    "mapped_objective_id": "DBA-CRUD-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "CRUD-017",
+    "current_domain": "CRUD Operations & Data Modeling",
+    "current_topic": "Aggregation",
+    "mapped_objective_id": "DBA-CRUD-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "CRUD-018",
+    "current_domain": "CRUD Operations & Data Modeling",
+    "current_topic": "Aggregation",
+    "mapped_objective_id": "DBA-CRUD-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "DIAG-001",
+    "current_domain": "Monitoring & Diagnostics",
+    "current_topic": "Monitoring",
+    "mapped_objective_id": "DBA-PERF-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "DIAG-002",
+    "current_domain": "Monitoring & Diagnostics",
+    "current_topic": "Monitoring",
+    "mapped_objective_id": "DBA-PERF-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "DIAG-003",
+    "current_domain": "Monitoring & Diagnostics",
+    "current_topic": "Monitoring",
+    "mapped_objective_id": "DBA-PERF-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "DIAG-004",
+    "current_domain": "Monitoring & Diagnostics",
+    "current_topic": "Monitoring",
+    "mapped_objective_id": "DBA-PERF-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "DIAG-005",
+    "current_domain": "Monitoring & Diagnostics",
+    "current_topic": "Monitoring",
+    "mapped_objective_id": "DBA-PERF-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "DIAG-006",
+    "current_domain": "Monitoring & Diagnostics",
+    "current_topic": "Profiling",
+    "mapped_objective_id": "DBA-PERF-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "DIAG-007",
+    "current_domain": "Monitoring & Diagnostics",
+    "current_topic": "Profiling",
+    "mapped_objective_id": "DBA-PERF-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "DIAG-008",
+    "current_domain": "Monitoring & Diagnostics",
+    "current_topic": "Profiling",
+    "mapped_objective_id": "DBA-PERF-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "DIAG-009",
+    "current_domain": "Monitoring & Diagnostics",
+    "current_topic": "Profiling",
+    "mapped_objective_id": "DBA-PERF-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "DIAG-010",
+    "current_domain": "Monitoring & Diagnostics",
+    "current_topic": "Profiling",
+    "mapped_objective_id": "DBA-PERF-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "DIAG-011",
+    "current_domain": "Monitoring & Diagnostics",
+    "current_topic": "Performance Diagnostics",
+    "mapped_objective_id": "DBA-PERF-004",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "DIAG-012",
+    "current_domain": "Monitoring & Diagnostics",
+    "current_topic": "Performance Diagnostics",
+    "mapped_objective_id": "DBA-PERF-004",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "DIAG-013",
+    "current_domain": "Monitoring & Diagnostics",
+    "current_topic": "Performance Diagnostics",
+    "mapped_objective_id": "DBA-PERF-004",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "DIAG-014",
+    "current_domain": "Monitoring & Diagnostics",
+    "current_topic": "Performance Diagnostics",
+    "mapped_objective_id": "DBA-PERF-004",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "DIAG-015",
+    "current_domain": "Monitoring & Diagnostics",
+    "current_topic": "Performance Diagnostics",
+    "mapped_objective_id": "DBA-PERF-004",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "DIAG-016",
+    "current_domain": "Monitoring & Diagnostics",
+    "current_topic": "Diagnostic Commands",
+    "mapped_objective_id": "DBA-DIAG-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "DIAG-017",
+    "current_domain": "Monitoring & Diagnostics",
+    "current_topic": "Diagnostic Commands",
+    "mapped_objective_id": "DBA-DIAG-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "DIAG-018",
+    "current_domain": "Monitoring & Diagnostics",
+    "current_topic": "Diagnostic Commands",
+    "mapped_objective_id": "DBA-DIAG-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "DIAG-019",
+    "current_domain": "Monitoring & Diagnostics",
+    "current_topic": "Diagnostic Commands",
+    "mapped_objective_id": "DBA-DIAG-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "DIAG-020",
+    "current_domain": "Monitoring & Diagnostics",
+    "current_topic": "Diagnostic Commands",
+    "mapped_objective_id": "DBA-DIAG-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "DIAG-021",
+    "current_domain": "Monitoring & Diagnostics",
+    "current_topic": "Troubleshooting",
+    "mapped_objective_id": "DBA-DIAG-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "DIAG-022",
+    "current_domain": "Monitoring & Diagnostics",
+    "current_topic": "Troubleshooting",
+    "mapped_objective_id": "DBA-DIAG-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "DIAG-023",
+    "current_domain": "Monitoring & Diagnostics",
+    "current_topic": "Troubleshooting",
+    "mapped_objective_id": "DBA-DIAG-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "DIAG-024",
+    "current_domain": "Monitoring & Diagnostics",
+    "current_topic": "Troubleshooting",
+    "mapped_objective_id": "DBA-DIAG-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "BKUP-013",
+    "current_domain": "Backup & Restore",
+    "current_topic": "Logical Backup",
+    "mapped_objective_id": "DBA-BKUP-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "BKUP-014",
+    "current_domain": "Backup & Restore",
+    "current_topic": "Logical Backup",
+    "mapped_objective_id": "DBA-BKUP-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "BKUP-015",
+    "current_domain": "Backup & Restore",
+    "current_topic": "Logical Backup",
+    "mapped_objective_id": "DBA-BKUP-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "BKUP-016",
+    "current_domain": "Backup & Restore",
+    "current_topic": "Logical Backup",
+    "mapped_objective_id": "DBA-BKUP-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "BKUP-017",
+    "current_domain": "Backup & Restore",
+    "current_topic": "Physical Backup",
+    "mapped_objective_id": "DBA-BKUP-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "BKUP-018",
+    "current_domain": "Backup & Restore",
+    "current_topic": "Physical Backup",
+    "mapped_objective_id": "DBA-BKUP-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "BKUP-019",
+    "current_domain": "Backup & Restore",
+    "current_topic": "Physical Backup",
+    "mapped_objective_id": "DBA-BKUP-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "BKUP-020",
+    "current_domain": "Backup & Restore",
+    "current_topic": "Point-in-Time Recovery",
+    "mapped_objective_id": "DBA-BKUP-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "BKUP-021",
+    "current_domain": "Backup & Restore",
+    "current_topic": "Point-in-Time Recovery",
+    "mapped_objective_id": "DBA-BKUP-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ADMIN-014",
+    "current_domain": "Server & Cluster Administration",
+    "current_topic": "Deployment",
+    "mapped_objective_id": "DBA-ADMIN-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ADMIN-015",
+    "current_domain": "Server & Cluster Administration",
+    "current_topic": "Deployment",
+    "mapped_objective_id": "DBA-ADMIN-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ADMIN-016",
+    "current_domain": "Server & Cluster Administration",
+    "current_topic": "Process & Configuration Management",
+    "mapped_objective_id": "DBA-ADMIN-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ADMIN-017",
+    "current_domain": "Server & Cluster Administration",
+    "current_topic": "Process & Configuration Management",
+    "mapped_objective_id": "DBA-ADMIN-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ADMIN-018",
+    "current_domain": "Server & Cluster Administration",
+    "current_topic": "Process & Configuration Management",
+    "mapped_objective_id": "DBA-ADMIN-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ADMIN-019",
+    "current_domain": "Server & Cluster Administration",
+    "current_topic": "Maintenance",
+    "mapped_objective_id": "DBA-ADMIN-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ADMIN-020",
+    "current_domain": "Server & Cluster Administration",
+    "current_topic": "Maintenance",
+    "mapped_objective_id": "DBA-ADMIN-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SEC-017",
+    "current_domain": "Security",
+    "current_topic": "Encryption",
+    "mapped_objective_id": "DBA-SEC-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SEC-018",
+    "current_domain": "Security",
+    "current_topic": "Encryption",
+    "mapped_objective_id": "DBA-SEC-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SEC-019",
+    "current_domain": "Security",
+    "current_topic": "Encryption",
+    "mapped_objective_id": "DBA-SEC-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SHARD-021",
+    "current_domain": "Sharding",
+    "current_topic": "Shard Key Selection",
+    "mapped_objective_id": "DBA-SHARD-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SHARD-022",
+    "current_domain": "Sharding",
+    "current_topic": "Shard Key Selection",
+    "mapped_objective_id": "DBA-SHARD-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SHARD-023",
+    "current_domain": "Sharding",
+    "current_topic": "Sharded Cluster Components",
+    "mapped_objective_id": "DBA-SHARD-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SHARD-024",
+    "current_domain": "Sharding",
+    "current_topic": "Sharded Cluster Components",
+    "mapped_objective_id": "DBA-SHARD-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ARCH-015",
+    "current_domain": "Architecture & Fundamentals",
+    "current_topic": "Architecture Fundamentals",
+    "mapped_objective_id": "DBA-ARCH-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ARCH-016",
+    "current_domain": "Architecture & Fundamentals",
+    "current_topic": "Architecture Fundamentals",
+    "mapped_objective_id": "DBA-ARCH-003",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "REPL-022",
+    "current_domain": "Replication",
+    "current_topic": "Elections & Failover",
+    "mapped_objective_id": "DBA-REPL-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "ADMIN-021",
+    "current_domain": "Server & Cluster Administration",
+    "current_topic": "Process & Configuration Management",
+    "mapped_objective_id": "DBA-ADMIN-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "DIAG-025",
+    "current_domain": "Monitoring & Diagnostics",
+    "current_topic": "Monitoring",
+    "mapped_objective_id": "DBA-PERF-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "DIAG-026",
+    "current_domain": "Monitoring & Diagnostics",
+    "current_topic": "Diagnostic Commands",
+    "mapped_objective_id": "DBA-DIAG-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SEC-020",
+    "current_domain": "Security",
+    "current_topic": "Authorization",
+    "mapped_objective_id": "DBA-SEC-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SEC-021",
+    "current_domain": "Security",
+    "current_topic": "Authorization",
+    "mapped_objective_id": "DBA-SEC-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "SEC-022",
+    "current_domain": "Security",
+    "current_topic": "Authorization",
+    "mapped_objective_id": "DBA-SEC-002",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "IDX-025",
+    "current_domain": "Indexing & Query Performance",
+    "current_topic": "Query & Index Performance",
+    "mapped_objective_id": "DBA-PERF-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "IDX-026",
+    "current_domain": "Indexing & Query Performance",
+    "current_topic": "Indexing",
+    "mapped_objective_id": "DBA-IDX-001",
+    "confidence": "High",
+    "issue": null
+  },
+  {
+    "question_code": "BKUP-022",
+    "current_domain": "Backup & Restore",
+    "current_topic": "Logical Backup",
+    "mapped_objective_id": "DBA-BKUP-001",
+    "confidence": "High",
+    "issue": null
+  }
+]

@@ -1,0 +1,158 @@
+{
+  "lab_id": "security-lab",
+  "title": "Security & Access Control Lab",
+  "domain": "Security",
+  "difficulty": "medium",
+  "objectives": [
+    "Create a MongoDB user and assign built-in roles (read, readWrite)",
+    "Create a custom role scoped to a single collection (least privilege)",
+    "Trigger and recognize a real authentication failure",
+    "Trigger and recognize a real authorization failure",
+    "Understand what SCRAM is and why these two failures happen"
+  ],
+  "prerequisites": [
+    "Docker Desktop (or the Docker daemon) running on this machine",
+    "This lab uses its own separate, isolated MongoDB container (with authentication enabled from the start) — click Start Lab below, it does not affect the Replica Set or Backup labs"
+  ],
+  "requires_docker": true,
+  "docker_backend": "security",
+  "steps": [
+    {
+      "step_id": "create-user",
+      "title": "1. Create a User (read role)",
+      "instructions": [
+        "This lab's MongoDB container already has an admin (root) account bootstrapped for you — labadmin.",
+        "Click \"Run This Step\" to seed a document in secdemo.notes, then create a new user labReader with the built-in read role, scoped to the secdemo database only."
+      ],
+      "hints": [
+        "createUser always needs at least one role — a user with roles: [] can authenticate but can't do anything."
+      ],
+      "expected_outcome": "A user labReader is created with the read role on the secdemo database.",
+      "validation": { "type": "command_check", "check": "success_contains", "expect": "user created: labReader" },
+      "action": {
+        "kind": "mongosh_root",
+        "js": "db.getSiblingDB('secdemo').notes.insertOne({ text: 'seeded note' }); db.getSiblingDB('admin').createUser({ user: 'labReader', pwd: 'LabReaderPass123', roles: [{ role: 'read', db: 'secdemo' }] }); print('user created: labReader');"
+      }
+    },
+    {
+      "step_id": "read-role-in-action",
+      "title": "2. Read Role in Action",
+      "instructions": [
+        "Click \"Run This Step\" to connect AS labReader (not the admin account) and count the documents in secdemo.notes."
+      ],
+      "hints": [
+        "The read role lets labReader run find/count/aggregate on secdemo, but nothing that writes."
+      ],
+      "expected_outcome": "Connecting as labReader and counting secdemo.notes succeeds and returns 1 (the seeded document).",
+      "validation": { "type": "command_check", "check": "success_contains", "expect": "1" },
+      "action": {
+        "kind": "mongosh_user",
+        "username": "labReader",
+        "password": "LabReaderPass123",
+        "js": "print(db.getSiblingDB('secdemo').notes.countDocuments({}));"
+      }
+    },
+    {
+      "step_id": "create-readwrite-user",
+      "title": "3. Create a ReadWrite User",
+      "instructions": [
+        "Click \"Run This Step\" to create a second user, labWriter, with the built-in readWrite role on secdemo — this role can read AND write."
+      ],
+      "hints": [
+        "readWrite includes everything read can do, plus insert/update/delete/createIndex on that database."
+      ],
+      "expected_outcome": "A user labWriter is created with the readWrite role on the secdemo database.",
+      "validation": { "type": "command_check", "check": "success_contains", "expect": "user created: labWriter" },
+      "action": {
+        "kind": "mongosh_root",
+        "js": "db.getSiblingDB('admin').createUser({ user: 'labWriter', pwd: 'LabWriterPass123', roles: [{ role: 'readWrite', db: 'secdemo' }] }); print('user created: labWriter');"
+      }
+    },
+    {
+      "step_id": "readwrite-role-in-action",
+      "title": "4. ReadWrite Role in Action",
+      "instructions": [
+        "Click \"Run This Step\" to connect AS labWriter and insert a new document into secdemo.notes."
+      ],
+      "hints": [
+        "If this were labReader instead of labWriter, this exact insert would fail — that's exactly what step 7 demonstrates."
+      ],
+      "expected_outcome": "Connecting as labWriter and inserting a document into secdemo.notes succeeds.",
+      "validation": { "type": "command_check", "check": "success_contains", "expect": "true" },
+      "action": {
+        "kind": "mongosh_user",
+        "username": "labWriter",
+        "password": "LabWriterPass123",
+        "js": "const r = db.getSiblingDB('secdemo').notes.insertOne({ text: 'written by labWriter' }); print(r.acknowledged);"
+      }
+    },
+    {
+      "step_id": "custom-role-least-privilege",
+      "title": "5. Custom Role (Least Privilege)",
+      "instructions": [
+        "The built-in read role grants read access to EVERY collection in secdemo, present and future.",
+        "Click \"Run This Step\" to create a custom role, notesReaderOnly, that can only find() on secdemo.notes specifically — nothing else, in that database or any other."
+      ],
+      "hints": [
+        "Least privilege means granting exactly the access a task needs and nothing more — a custom role with a narrow resource/actions list is how you do that in MongoDB, instead of reaching for a broad built-in role out of convenience."
+      ],
+      "expected_outcome": "A custom role notesReaderOnly is created, scoped to find-only access on secdemo.notes.",
+      "validation": { "type": "command_check", "check": "success_contains", "expect": "custom role created" },
+      "action": {
+        "kind": "mongosh_root",
+        "js": "db.getSiblingDB('secdemo').createRole({ role: 'notesReaderOnly', privileges: [{ resource: { db: 'secdemo', collection: 'notes' }, actions: ['find'] }], roles: [] }); print('custom role created');"
+      }
+    },
+    {
+      "step_id": "authentication-failure",
+      "title": "6. Authentication Failure",
+      "instructions": [
+        "Click \"Run This Step\" to try connecting as labReader with the WRONG password on purpose."
+      ],
+      "hints": [
+        "This fails before MongoDB even checks what labReader is allowed to do — the server can't verify who you are, so authorization never comes into play."
+      ],
+      "expected_outcome": "The connection fails with an authentication error — the server rejects the wrong password before evaluating any permissions.",
+      "validation": { "type": "command_check", "check": "failure_contains", "expect": "Authentication failed" },
+      "action": {
+        "kind": "mongosh_user",
+        "username": "labReader",
+        "password": "ThisIsTheWrongPassword",
+        "js": "print(db.getSiblingDB('secdemo').notes.countDocuments({}));"
+      }
+    },
+    {
+      "step_id": "authorization-failure",
+      "title": "7. Authorization Failure",
+      "instructions": [
+        "Click \"Run This Step\" to connect as labReader with the CORRECT password, but try to insert a document — something the read role does not allow."
+      ],
+      "hints": [
+        "This is the opposite failure from step 6: the server correctly identifies who labReader is (authentication succeeds), but then denies the specific action because the read role doesn't include write access."
+      ],
+      "expected_outcome": "Authentication succeeds, but the insert is denied with a \"not authorized\" error.",
+      "validation": { "type": "command_check", "check": "failure_contains", "expect": "not authorized" },
+      "action": {
+        "kind": "mongosh_user",
+        "username": "labReader",
+        "password": "LabReaderPass123",
+        "js": "db.getSiblingDB('secdemo').notes.insertOne({ text: 'labReader should not be able to write this' });"
+      }
+    },
+    {
+      "step_id": "scram-basics",
+      "title": "8. SCRAM Basics",
+      "instructions": [
+        "MongoDB's default authentication mechanism (since 4.0) is SCRAM-SHA-256, a challenge-response protocol — the password itself is never sent over the wire or stored in plaintext on the server, only cryptographic proofs derived from it.",
+        "Steps 6 and 7 you just ran are exactly what SCRAM-based authentication and MongoDB's role-based authorization are designed to enforce: reject anyone who can't prove they know the correct password, and limit even correctly-authenticated users to only what their roles allow.",
+        "Click \"Run This Step\" to acknowledge this and complete the lab."
+      ],
+      "hints": [
+        "\"Authentication\" answers who you are; \"authorization\" answers what you're allowed to do once you're recognized — they're enforced separately, which is why steps 6 and 7 failed for two different reasons."
+      ],
+      "expected_outcome": "You understand SCRAM's role in authentication and how it relates to the two failures you just triggered.",
+      "validation": { "type": "manual_confirm", "message": "Acknowledged — SCRAM handles authentication; roles handle authorization." },
+      "action": null
+    }
+  ]
+}

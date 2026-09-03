@@ -1,0 +1,746 @@
+[
+  {
+    "question_id": "BKUP-001",
+    "topic_code": "BKUP-1",
+    "question_type": "single",
+    "question": "Which tool is used to create a logical backup of a MongoDB database as BSON files?",
+    "options": [
+      "mongoexport",
+      "mongodump",
+      "mongorestore",
+      "mongofiles"
+    ],
+    "correct_answer": [
+      1
+    ],
+    "explanation": "mongodump 會將資料以 BSON 格式匯出，是最常見的邏輯備份工具；mongorestore 則用來還原 mongodump 產生的備份。",
+    "wrong_answer_explanations": {
+      "0": "mongoexport 匯出的是 JSON/CSV 格式，不保留完整型別資訊，不適合作為完整備份。",
+      "2": "mongorestore 是還原工具，不是備份工具。",
+      "3": "mongofiles 用於操作 GridFS 中的檔案，與一般資料庫備份無關。"
+    },
+    "keywords": [
+      "mongodump",
+      "backup"
+    ],
+    "difficulty": "easy",
+    "source": "self-authored",
+    "objective_id": "DBA-BKUP-001",
+    "source_type": "self-authored",
+    "source_refs": [],
+    "verification_status": "PROTOTYPE_ONLY"
+  },
+  {
+    "question_id": "BKUP-002",
+    "topic_code": "BKUP-1",
+    "question_type": "single",
+    "question": "What is the primary advantage of filesystem snapshots (e.g., LVM, cloud volume snapshots) over mongodump for backing up large deployments?",
+    "options": [
+      "They can always be restored to a different MongoDB major version",
+      "They are typically faster and have lower overhead on large datasets",
+      "They do not require any additional disk space",
+      "They automatically verify data integrity"
+    ],
+    "correct_answer": [
+      1
+    ],
+    "explanation": "檔案系統快照可以在極短時間內完成，對大型資料集的效能影響遠小於 mongodump 的邏輯匯出，是大型部署常用的備份方式。",
+    "wrong_answer_explanations": {
+      "0": "快照與底層資料檔案格式綁定，跨大版本的相容性需另外評估，並非必然可還原。",
+      "2": "快照仍需要額外儲存空間（尤其是差異／增量快照）。",
+      "3": "快照本身不會驗證資料完整性，需搭配其他機制檢查。"
+    },
+    "keywords": [
+      "snapshot",
+      "backup strategy"
+    ],
+    "difficulty": "medium",
+    "source": "self-authored",
+    "objective_id": "DBA-BKUP-002",
+    "source_type": "self-authored",
+    "source_refs": [],
+    "verification_status": "PROTOTYPE_ONLY"
+  },
+  {
+    "question_id": "BKUP-003",
+    "topic_code": "BKUP-1",
+    "question_type": "single",
+    "question": "To achieve point-in-time recovery for a replica set, what should be included in the backup strategy?",
+    "options": [
+      "Only a single mongodump taken once a week",
+      "A consistent snapshot plus the oplog covering the desired recovery window",
+      "Only the config server data",
+      "Disabling journaling before taking the backup"
+    ],
+    "correct_answer": [
+      1
+    ],
+    "explanation": "要達成 point-in-time recovery，需要有一致性快照（或備份）加上涵蓋所需復原時間範圍的 oplog，才能重放到指定的時間點。",
+    "wrong_answer_explanations": {
+      "0": "每週一次的備份無法還原到週間任意時間點。",
+      "2": "config server 資料只有 sharded cluster 才需要，且單獨備份不足以做到 point-in-time recovery。",
+      "3": "停用 journaling 反而降低資料一致性與崩潰復原能力，與 point-in-time recovery 無關。"
+    },
+    "keywords": [
+      "point-in-time recovery",
+      "oplog"
+    ],
+    "difficulty": "hard",
+    "source": "self-authored",
+    "objective_id": "DBA-BKUP-003",
+    "source_type": "self-authored",
+    "source_refs": [],
+    "verification_status": "PROTOTYPE_ONLY"
+  },
+  {
+    "question_id": "BKUP-004",
+    "topic_code": "backup-logical",
+    "objective_id": "DBA-BKUP-001",
+    "question_type": "single",
+    "question": "You need to create a consistent point-in-time backup of a single replica set member while it continues accepting writes, using mongodump with the --oplog option. Which statement about combining --oplog with other mongodump options is correct?",
+    "options": [
+      "--oplog can safely be combined with --db to back up only one database while still capturing a consistent snapshot",
+      "--oplog requires dumping the entire replica set member and cannot be combined with --db, --collection, or --query",
+      "--oplog only works when mongod is running as a standalone server, not as part of a replica set",
+      "--oplog automatically compresses the dump output, making --gzip unnecessary"
+    ],
+    "correct_answer": [
+      1
+    ],
+    "explanation": "mongodump 的 --oplog 選項會在匯出期間額外建立 oplog.bson 檔案，記錄匯出過程中發生的寫入操作，藉此讓備份達到一致的時間點快照。但官方文件明確指出，使用 --oplog 時必須對整個 replica set 成員做完整匯出，不能與 --db、--collection、--dumpDbUsersAndRoles 或 --query 等限制範圍的選項合併使用，因為部分匯出無法保證與 oplog 重放後的一致性。",
+    "wrong_answer_explanations": {
+      "0": "官方文件明確指出 --oplog 若搭配 --db 等篩選選項會失敗，因為部分資料庫的匯出無法保證套用 oplog 後仍維持一致性。",
+      "2": "--oplog 只有在該節點維護 oplog（例如 replica set 成員）時才能運作，standalone 伺服器沒有 oplog，因此無法使用此選項。",
+      "3": "--oplog 與壓縮無關，是否壓縮輸出檔案由 --gzip 獨立控制，兩者可以合併使用但功能不同。"
+    },
+    "keywords": [
+      "mongodump",
+      "--oplog",
+      "replica set backup"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/database-tools/mongodump/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "BKUP-005",
+    "topic_code": "backup-logical",
+    "objective_id": "DBA-BKUP-001",
+    "question_type": "single",
+    "question": "During a mongorestore operation restoring a mongodump backup, at what point in the process are a collection's indexes rebuilt?",
+    "options": [
+      "Before any documents are restored, so that document inserts can immediately use the indexes",
+      "After the collection's documents have been restored, using the index definitions stored in the collection's metadata file",
+      "Indexes are never recreated automatically; the DBA must manually run createIndex after every restore",
+      "Only when the --oplogReplay option is specified"
+    ],
+    "correct_answer": [
+      1
+    ],
+    "explanation": "mongorestore 會先把 mongodump 匯出的文件資料寫回集合，完成資料還原後，才依據 .metadata.json 檔案中記錄的索引定義重建索引。這樣的順序在大量資料還原時效率較高，因為逐筆維護索引的成本遠高於資料寫入完成後一次性建立索引。",
+    "wrong_answer_explanations": {
+      "0": "官方文件的還原紀錄顯示是先完成文件還原，再顯示 restoring indexes for collection ... from metadata，索引是在資料還原之後才建立，而非之前。",
+      "2": "mongorestore 預設會自動依 metadata 檔案重建索引，除非使用者明確加上 --noIndexRestore 才會略過索引還原，不需要手動逐一建立。",
+      "3": "索引重建是 mongorestore 還原資料庫備份時的預設行為，與是否使用 --oplogReplay（用於重放備份期間發生的寫入）無關。"
+    },
+    "keywords": [
+      "mongorestore",
+      "index rebuild",
+      "metadata"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/database-tools/mongorestore/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "BKUP-006",
+    "topic_code": "backup-logical",
+    "objective_id": "DBA-BKUP-001",
+    "question_type": "multiple",
+    "question": "Which of the following statements about restoring a mongodump backup into a different namespace with mongorestore are correct? (Select all that apply.)",
+    "options": [
+      "--nsFrom and --nsTo can be used together to rename a database and/or collection during the restore",
+      "--nsInclude can be used to restore only a specific database or collection out of a multi-database dump",
+      "--oplogReplay can be freely combined with --nsFrom and --nsTo to replay captured oplog writes into the renamed namespace",
+      "--gzip cannot be combined with --nsFrom and --nsTo when restoring a compressed dump"
+    ],
+    "correct_answer": [
+      0,
+      1
+    ],
+    "explanation": "--nsFrom 與 --nsTo 可以搭配使用，將備份中的資料庫或集合名稱在還原時重新命名（例如把 source.* 對應到 dest.*）。--nsInclude 則可以只還原多資料庫備份中的特定資料庫或集合，例如 --nsInclude=\"mydb.*\"。這兩者都是官方文件明確支援的正常用法。",
+    "wrong_answer_explanations": {
+      "2": "官方文件明確列出 --oplogReplay 不能與 --db、--collection、--nsInclude、--nsExclude、--nsFrom、--nsTo 等限制範圍或改名的選項合併使用，因為 oplog 重放必須對應原始的完整命名空間。",
+      "3": "--gzip 可以與 --nsFrom、--nsTo 一起使用，兩者並不衝突；--gzip 只是控制輸入資料是否為壓縮格式。"
+    },
+    "keywords": [
+      "mongorestore",
+      "--nsFrom",
+      "--nsTo",
+      "--nsInclude",
+      "namespace rename"
+    ],
+    "difficulty": "hard",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/database-tools/mongorestore/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "BKUP-007",
+    "topic_code": "backup-physical",
+    "objective_id": "DBA-BKUP-002",
+    "question_type": "single",
+    "question": "When using filesystem-level snapshots (such as LVM or a cloud block-storage snapshot) to back up a mongod instance, why must the journal files reside on the same logical volume as the data files?",
+    "options": [
+      "Because journal files are unrelated to consistency and can safely be excluded from any backup",
+      "Because the snapshot must capture the data files and the journal at the exact same instant so the backup can be recovered as a consistent, crash-recoverable state",
+      "Because MongoDB requires the journal to be encrypted using a different algorithm than the data files",
+      "Because the sharding balancer reads journal files only from the same volume as the data files"
+    ],
+    "correct_answer": [
+      1
+    ],
+    "explanation": "檔案系統快照要能作為可用的備份，必須讓資料檔與 journal 檔在同一個邏輯磁碟區上，這樣快照工具才能在同一瞬間同時捕捉兩者。如此一來，還原時 mongod 才能像從一次崩潰中恢復般，透過 journal 重放來達到一致狀態，而不是資料檔與 journal 各自對應到不同時間點、彼此不一致。",
+    "wrong_answer_explanations": {
+      "0": "journal 對於快照備份的一致性至關重要，缺少對應的 journal 會讓還原後的資料檔處於無法保證一致的狀態。",
+      "2": "journal 與資料檔使用相同的加密設定（若啟用加密儲存引擎），並沒有要求使用不同的加密演算法。",
+      "3": "balancer 是 sharded cluster 用來搬移資料塊的元件，與 journal 檔案位於哪個磁碟區無關。"
+    },
+    "keywords": [
+      "filesystem snapshot",
+      "journal",
+      "crash consistency"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/backups/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "BKUP-008",
+    "topic_code": "backup-physical",
+    "objective_id": "DBA-BKUP-002",
+    "question_type": "single",
+    "question": "A filesystem snapshot backup of a mongod's data files is described as 'crash consistent' rather than being taken after a clean shutdown. What does this mean when the snapshot is restored?",
+    "options": [
+      "On startup, mongod will go through its normal crash-recovery process, replaying the journal, exactly as if the server had crashed at the instant the snapshot was taken",
+      "The restored data is guaranteed to have zero possibility of needing any recovery process",
+      "Only files that were open at the moment of the snapshot get captured; closed files are skipped",
+      "Crash consistency guarantees that the sharding balancer's in-progress chunk migrations are automatically preserved"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "快照備份是在某個瞬間對磁碟區做的複製，並非乾淨關機後的備份，因此還原時的資料檔狀態，等同於伺服器在快照那一刻突然當機。啟動時 mongod 會執行一般的當機復原程序，透過 journal 重放把資料補到一致狀態，這也是為何快照必須包含 journal 才能安全還原。",
+    "wrong_answer_explanations": {
+      "1": "崩潰一致性（crash consistent）恰好表示還原後需要走一次崩潰復原程序，而不是保證完全不需要復原。",
+      "2": "快照是對整個磁碟區做區塊層級的複製，會包含所有檔案，不論當下是否處於開啟狀態，只是資料的邏輯一致性等同於當機瞬間。",
+      "3": "balancer 的搬移狀態與單一 mongod 節點的快照一致性無關，這題討論的是單一節點資料檔與 journal 的一致性，不涉及 sharded cluster 的搬移作業。"
+    },
+    "keywords": [
+      "filesystem snapshot",
+      "crash consistency",
+      "journal replay"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/backups/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "BKUP-009",
+    "topic_code": "backup-physical",
+    "objective_id": "DBA-BKUP-002",
+    "question_type": "single",
+    "question": "You copy a filesystem snapshot of an existing secondary's data directory onto a new server to add it as an additional replica set member. Per MongoDB's documented restore process, what should you do next?",
+    "options": [
+      "Start mongod on the new server pointed at the copied data directory, then run rs.add() from the primary to add it to the replica set, after which it will catch up via the oplog",
+      "Discard the copied data directory entirely; a restored snapshot can never be used to seed a new replica set member",
+      "Manually edit the local.oplog.rs collection on the new server to match the primary's before starting mongod",
+      "Run mongorestore --oplogReplay directly against the copied data files before starting mongod"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "官方文件說明，複製資料目錄是還原 replica set 成員的方式之一：把資料檔複製到新成員的 dbPath 後啟動 mongod，再透過 rs.add() 把它加入既有的 replica set，之後該成員會以 oplog 追上快照之後發生的寫入，直到與其他成員同步。這種方式通常比讓新成員從空目錄開始做完整的 initial sync 更快。",
+    "wrong_answer_explanations": {
+      "1": "複製資料目錄正是官方文件建議的還原方法之一，尤其對大型資料庫而言，比起走完整 initial sync 更有效率，並非不能使用。",
+      "2": "不需要、也不應該手動編輯 local.oplog.rs，官方文件建議在把備份用於建立全新 replica set 時先移除 local 資料庫，讓 mongod 依正常流程重建；加入既有 replica set 時則交由複製節點的正常同步機制處理。",
+      "3": "mongorestore 是用來還原 mongodump 產生的 BSON 備份，這裡的情境是檔案系統層級的資料目錄複製，兩者是不同的還原路徑，不應混用。"
+    },
+    "keywords": [
+      "filesystem snapshot",
+      "replica set",
+      "rs.add",
+      "restore",
+      "scenario"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/tutorial/restore-replica-set-from-backup/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "BKUP-010",
+    "topic_code": "backup-pitr",
+    "objective_id": "DBA-BKUP-003",
+    "question_type": "single",
+    "question": "Your organization's recovery point objective requires the ability to restore a replica set to any point within the last 24 hours using a consistent snapshot plus oplog replay. You measure that under peak write load, the oplog window is currently only about 6 hours. What is the main risk this creates for your point-in-time recovery strategy?",
+    "options": [
+      "There is no risk; the oplog window only affects secondary replication and has no relationship to point-in-time recovery",
+      "Oplog entries needed to recover to points more than roughly 6 hours in the past will already have been overwritten, making recovery to those older points within the 24-hour target impossible",
+      "mongorestore will automatically extend the oplog window to cover the full 24 hours when replaying",
+      "The consistent snapshot itself will be incomplete because the oplog window is too short"
+    ],
+    "correct_answer": [
+      1
+    ],
+    "explanation": "oplog window 是 oplog 中最新與最舊操作時間戳記之間的差距，決定了『能往回追溯多久』。point-in-time recovery 需要一份一致性快照，加上涵蓋『快照時間點到目標復原時間點』之間的 oplog 才能重放。如果 oplog window 只有 6 小時，卻要求能復原到 24 小時前的任意時刻，較舊的 oplog 記錄早已被覆蓋、不復存在，導致無法重放到 24 小時前的目標時間點，這與所需的復原窗口（recovery window）產生落差。",
+    "wrong_answer_explanations": {
+      "0": "oplog window 同時決定了 secondary 能追上 primary 的時間範圍，以及 point-in-time recovery 能重放的時間範圍，兩者都直接受 oplog 保留時間長短影響。",
+      "2": "mongorestore 只能重放備份中實際存在的 oplog 記錄，如果需要的記錄已經因為 oplog 大小限制被覆蓋清除，重放時根本不存在，無法憑空延伸。",
+      "3": "快照本身的完整性與 oplog window 長短無關，快照只是擷取當下磁碟狀態的一份備份；問題出在快照之後到目標復原時間點之間所需的 oplog 記錄是否還保留著。"
+    },
+    "keywords": [
+      "oplog window",
+      "point-in-time recovery",
+      "scenario"
+    ],
+    "difficulty": "hard",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/replica-set-oplog/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "BKUP-011",
+    "topic_code": "backup-pitr",
+    "objective_id": "DBA-BKUP-003",
+    "question_type": "single",
+    "question": "What determines how far back in time a point-in-time recovery strategy (consistent snapshot plus oplog replay) can actually restore to — in other words, its recovery window?",
+    "options": [
+      "The age of the oldest retained consistent snapshot/backup, combined with how far back in time the retained oplog history extends",
+      "Only the total size of the database being protected",
+      "Only which major version of MongoDB is installed",
+      "The number of secondary members configured in the replica set"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "point-in-time recovery 能涵蓋的時間範圍，受限於兩件事：一是你保留的最舊一致性快照/備份的時間點，你不可能復原到比最舊備份還早的時刻；二是從該備份時間點起、oplog 是否持續保留到目標復原時間點，若中間 oplog 已被覆蓋，重放就會中斷。這兩者共同決定了實際可用的復原窗口。",
+    "wrong_answer_explanations": {
+      "1": "資料庫大小本身不會決定可以復原到多久以前，而是備份保留週期與 oplog 保留時間長短決定復原窗口。",
+      "2": "MongoDB 版本不會直接決定復原窗口的長短，復原窗口是由備份與 oplog 保留策略所決定的維運設定。",
+      "3": "secondary 成員數量與可容忍的節點故障數有關，和 point-in-time recovery 能復原到多久以前並無直接關聯。"
+    },
+    "keywords": [
+      "recovery window",
+      "point-in-time recovery",
+      "oplog retention"
+    ],
+    "difficulty": "easy",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/backups/",
+      "https://www.mongodb.com/docs/manual/core/replica-set-oplog/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "BKUP-012",
+    "topic_code": "backup-pitr",
+    "objective_id": "DBA-BKUP-003",
+    "question_type": "single",
+    "question": "As part of a point-in-time recovery, you restore a mongodump backup taken with --oplog at 02:00, and you know a harmful bulk-delete command was accidentally run at 02:47. You want to replay captured oplog entries only up to just before that command, not the entire captured oplog. Which mongorestore option, used together with --oplogReplay, lets you stop oplog replay at a specific timestamp?",
+    "options": [
+      "--oplogLimit=<timestamp>, which prevents mongorestore from applying oplog entries at or after the specified timestamp",
+      "--nsExclude, which excludes specific namespaces from having their oplog entries replayed",
+      "--drop, which drops the target collections before the harmful command's effects can be replayed",
+      "--numParallelCollections, which limits how many collections are restored in parallel up to the specified time"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "mongorestore 的 --oplogLimit 選項需要搭配 --oplogReplay 使用，可以指定一個時間戳記，讓 mongorestore 只重放時間戳記早於（不含等於之後）該時刻的 oplog 記錄。這正好可以用來達成『復原到誤動作發生之前』的 point-in-time recovery 情境，例如將 --oplogLimit 設定在 02:47 之前的時間戳記，即可避免重放到那個誤刪除的操作。",
+    "wrong_answer_explanations": {
+      "1": "--nsExclude 是用來排除特定資料庫或集合不被還原，並非依時間點控制 oplog 重放範圍，且官方文件指出它不能與 --oplogReplay 合併使用。",
+      "2": "--drop 只是在還原前先清除目標集合的既有資料，與依時間點停止 oplog 重放無關，無法用來避開特定時間之後的操作。",
+      "3": "--numParallelCollections 只控制平行處理多少個集合的還原作業，是效能相關設定，與依時間點限制 oplog 重放無關。"
+    },
+    "keywords": [
+      "mongorestore",
+      "--oplogLimit",
+      "point-in-time recovery",
+      "scenario"
+    ],
+    "difficulty": "hard",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/database-tools/mongorestore/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "BKUP-013",
+    "topic_code": "backup-logical",
+    "objective_id": "DBA-BKUP-001",
+    "question_type": "single",
+    "question": "Which built-in MongoDB role is specifically designed to grant a user only the privileges needed to run mongodump against an entire mongod instance (including system collections), without granting broader read/write access?",
+    "options": [
+      "read",
+      "backup",
+      "dbAdmin",
+      "clusterMonitor"
+    ],
+    "correct_answer": [
+      1
+    ],
+    "explanation": "backup 是 MongoDB 內建角色，專門設計成讓使用者能夠對整個 mongod 執行 mongodump（包含 system.profile 等系統集合），且不需要授予一般的 read/write 存取權限，符合最小權限原則。",
+    "wrong_answer_explanations": {
+      "0": "read 角色只能讀取一般使用者集合，不包含 mongodump 備份系統集合等操作需要的完整權限。",
+      "2": "dbAdmin 是資料庫管理角色（索引、統計等），並非為備份設計，權限範圍跟備份需求不完全吻合。",
+      "3": "clusterMonitor 只授予唯讀的監控相關權限，不足以執行 mongodump。"
+    },
+    "keywords": [
+      "backup role",
+      "mongodump",
+      "least privilege"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/built-in-roles/#mongodb-authrole-backup"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "BKUP-014",
+    "topic_code": "backup-logical",
+    "objective_id": "DBA-BKUP-001",
+    "question_type": "single",
+    "question": "You need to back up an entire database with mongodump, but want to exclude one large, non-critical collection named `event_logs` from the dump. Which option should you use?",
+    "options": [
+      "--excludeCollection=event_logs",
+      "--skipCollection=event_logs",
+      "--ignore=event_logs",
+      "--collection=!event_logs"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "mongodump 提供 --excludeCollection 選項，可以在備份整個資料庫時排除指定的 collection，適合用來略過不需要備份的大型或非關鍵集合。",
+    "wrong_answer_explanations": {
+      "1": "--skipCollection 不是 mongodump 實際支援的選項名稱。",
+      "2": "--ignore 不是 mongodump 的選項。",
+      "3": "--collection 是用來指定「只要備份哪一個」collection，不支援用驚嘆號語法排除。"
+    },
+    "keywords": [
+      "mongodump",
+      "--excludeCollection"
+    ],
+    "difficulty": "easy",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/database-tools/mongodump/#std-option-mongodump.--excludeCollection"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "BKUP-015",
+    "topic_code": "backup-logical",
+    "objective_id": "DBA-BKUP-001",
+    "question_type": "single",
+    "question": "You run mongorestore to restore a mongodump backup into a destination database that already contains documents with the same _id values as the backup. You do NOT use the --drop option. What is the most likely outcome?",
+    "options": [
+      "mongorestore automatically overwrites the existing documents with the backup's versions",
+      "mongorestore logs an E11000 duplicate key error for each conflicting document, skips it, and continues restoring the remaining documents",
+      "mongorestore aborts immediately on the first duplicate key error without restoring any documents",
+      "mongorestore automatically renames the _id field of the conflicting incoming documents"
+    ],
+    "correct_answer": [
+      1
+    ],
+    "explanation": "mongorestore 預設不會覆蓋既有文件——當目的地已經有相同 _id 的文件時，插入會因為 _id 的唯一索引違反而觸發 E11000 duplicate key error，mongorestore 預設行為是記錄錯誤、跳過該筆並繼續處理其餘文件，不會整個中止，也不會自動覆蓋或改名。要讓目的地在還原前先清空，需要明確加上 --drop。",
+    "wrong_answer_explanations": {
+      "0": "mongorestore 不會自動覆蓋既有文件，要達到這個效果必須加 --drop 先清空目的地。",
+      "2": "預設情況下 mongorestore 是遇到衝突就跳過並繼續，不是整個中止（除非另外指定 --stopOnError）。",
+      "3": "mongorestore 不會自動幫文件改 _id，這不是它的行為。"
+    },
+    "keywords": [
+      "mongorestore",
+      "--drop",
+      "E11000"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/database-tools/mongorestore/#std-option-mongorestore.--drop"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "BKUP-016",
+    "topic_code": "backup-logical",
+    "objective_id": "DBA-BKUP-001",
+    "question_type": "single",
+    "question": "Which mongodump option compresses the output backup files, and must be matched with a corresponding option on mongorestore to correctly read the compressed archive?",
+    "options": [
+      "--gzip",
+      "--compress",
+      "--archive=zip",
+      "--zstd"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "mongodump 的 --gzip 選項會用 gzip 壓縮輸出的備份檔案；還原時 mongorestore 同樣要加上 --gzip，才能正確解壓縮並讀取備份內容，兩邊的壓縮設定必須一致。",
+    "wrong_answer_explanations": {
+      "1": "--compress 不是 mongodump 實際的選項名稱。",
+      "2": "--archive 選項是把整個備份輸出成單一封存檔（可以跟 --gzip 合併使用），本身不是壓縮開關，也不是這種語法。",
+      "3": "MongoDB 官方的 database tools 沒有內建叫做 --zstd 的壓縮選項。"
+    },
+    "keywords": [
+      "mongodump",
+      "--gzip",
+      "compression"
+    ],
+    "difficulty": "easy",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/database-tools/mongodump/#std-option-mongodump.--gzip"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "BKUP-017",
+    "topic_code": "backup-physical",
+    "objective_id": "DBA-BKUP-002",
+    "question_type": "single",
+    "question": "When taking filesystem snapshot backups of a sharded cluster to achieve a cluster-wide consistent backup, what is required?",
+    "options": [
+      "Only the config server replica set needs to be backed up; shard data can be backed up at any later time",
+      "Snapshots of the config servers and every shard's replica set members must be taken as close to simultaneously as possible, and the balancer should be stopped beforehand",
+      "Only the primary shard needs to be backed up, since it holds all unsharded collections",
+      "Sharded clusters cannot be backed up using filesystem snapshots; only mongodump is supported"
+    ],
+    "correct_answer": [
+      1
+    ],
+    "explanation": "要讓 sharded cluster 的快照備份達到叢集層級的一致性，必須讓 config server（儲存 cluster metadata）與每一個 shard 的 replica set 成員的快照盡可能同時進行，並且建議在備份前先關閉 balancer，避免備份過程中 chunk 遷移造成 config metadata 與各 shard 實際資料不一致。",
+    "wrong_answer_explanations": {
+      "0": "只備份 config server 而不同步備份每個 shard，會讓實際資料與 metadata 不一致，不足以還原整個叢集。",
+      "2": "Sharded cluster 的資料分散在所有 shard 上，不是只有 primary shard 持有全部資料，其他 shard 的資料同樣需要備份。",
+      "3": "Filesystem snapshot 是官方支援的 sharded cluster 備份方式之一，前提是要同步備份所有元件。"
+    },
+    "keywords": [
+      "sharded cluster backup",
+      "config server",
+      "balancer"
+    ],
+    "difficulty": "hard",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/administration/backup-sharded-clusters/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "BKUP-018",
+    "topic_code": "backup-physical",
+    "objective_id": "DBA-BKUP-002",
+    "question_type": "single",
+    "question": "Compared to a logical backup (mongodump/mongorestore), what is a key limitation of a physical/filesystem-level backup of MongoDB's data files?",
+    "options": [
+      "It can only be restored to a mongod running the exact same storage engine (and generally the same or compatible MongoDB version) that created the data files",
+      "It cannot be used to restore a replica set, only a standalone mongod",
+      "It does not require as much disk space as a logical backup",
+      "It automatically re-builds all secondary indexes during restore, unlike mongorestore"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "實體/檔案系統層級備份直接複製底層資料檔案（例如 WiredTiger 的檔案格式），還原時必須是相容的儲存引擎與相近版本的 mongod 才能正確讀取這些檔案；這跟 mongodump/mongorestore 這種邏輯備份（透過驅動程式重新寫入資料，相對不受底層檔案格式綁定）不同，是實體備份可攜性較低的主要限制。",
+    "wrong_answer_explanations": {
+      "1": "實體備份同樣可以用在 replica set 成員（例如備份某個 secondary 的資料目錄），並非只能用在 standalone。",
+      "2": "實體備份的磁碟空間需求跟資料量大小有關，不是實體備份本身比邏輯備份省空間的必然特性。",
+      "3": "實體備份是直接複製包含索引在內的資料檔案，不需要重建索引；這跟限制無關，也不是它相對 mongorestore 的差異點。"
+    },
+    "keywords": [
+      "physical backup",
+      "storage engine compatibility",
+      "mongorestore"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/backups/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "BKUP-019",
+    "topic_code": "backup-physical",
+    "objective_id": "DBA-BKUP-002",
+    "question_type": "single",
+    "question": "If your storage system does not support atomic point-in-time snapshots, which physical backup approach can still produce a consistent backup of a standalone mongod's data files?",
+    "options": [
+      "Copy the data files while mongod is still accepting writes, without any special coordination",
+      "Shut down mongod cleanly first, then copy the entire data directory (including the journal), then restart mongod",
+      "Copy only the WiredTiger .wt collection files while skipping the journal directory entirely",
+      "Run mongodump while mongod is stopped"
+    ],
+    "correct_answer": [
+      1
+    ],
+    "explanation": "沒有支援即時快照的儲存系統時，最簡單能保證一致性的方式是先乾淨地關閉 mongod（讓所有資料確實寫入磁碟），再複製整個資料目錄（含 journal），複製完成後再重新啟動 mongod——這就是所謂的 cold backup，犧牲了在線可用性換取簡單且可靠的一致性保證。",
+    "wrong_answer_explanations": {
+      "0": "在 mongod 持續接受寫入的情況下直接複製檔案，沒有任何協調機制，備份出來的檔案很可能處於不一致狀態，無法保證可還原。",
+      "2": "跳過 journal 目錄會讓備份無法反映尚未完全刷新到資料檔案的變更，破壞一致性。",
+      "3": "mongod 停止時無法執行 mongodump（它需要連線到正在運作的 mongod），這個做法不成立。"
+    },
+    "keywords": [
+      "cold backup",
+      "clean shutdown",
+      "consistency"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/backups/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "BKUP-020",
+    "topic_code": "backup-pitr",
+    "objective_id": "DBA-BKUP-003",
+    "question_type": "single",
+    "question": "A DBA determines that the current oplog window (how far back in time the oplog retains entries) is too short for the organization's point-in-time recovery requirements. Which command allows the oplog size to be increased on a running replica set member without restarting it?",
+    "options": [
+      "db.adminCommand({replSetResizeOplog: 1, size: <newSizeMB>})",
+      "rs.reconfig() with an updated oplogSizeMB field in the replica set config",
+      "Editing replication.oplogSizeMB in mongod.conf takes effect immediately without a restart",
+      "db.oplog.rs.resize(<newSizeMB>)"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "replSetResizeOplog 這個 admin command 可以在不重啟 mongod 的情況下，動態調整正在運作的 replica set 成員的 oplog 大小，藉此拉長或縮短 oplog 涵蓋的時間窗（進而影響 PITR 能回溯多久）。",
+    "wrong_answer_explanations": {
+      "1": "oplogSizeMB 不是 replica set 的 config 文件（rs.conf()）的欄位，oplog 大小的調整不是透過 rs.reconfig() 進行。",
+      "2": "修改 mongod.conf 裡的設定值只會在下次啟動時生效，不會讓已經在運作中的 mongod 立即套用，必須用 replSetResizeOplog 才能不重啟就調整。",
+      "3": "oplog.rs 是一個 capped collection，沒有 resize() 這種方法可以直接呼叫。"
+    },
+    "keywords": [
+      "replSetResizeOplog",
+      "oplog window",
+      "PITR"
+    ],
+    "difficulty": "hard",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/command/replSetResizeOplog/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "BKUP-021",
+    "topic_code": "backup-pitr",
+    "objective_id": "DBA-BKUP-003",
+    "question_type": "single",
+    "question": "MongoDB Atlas's continuous backup feature enables point-in-time restore. Conceptually, how does it achieve this?",
+    "options": [
+      "By taking a full logical mongodump backup every few seconds",
+      "By combining periodic base snapshots with continuous capture of the oplog, allowing a restore to be reconstructed at any point within the retention window",
+      "By keeping every historical version of every document indefinitely inside the same collection",
+      "By requiring the application to write every change to a separate audit collection"
+    ],
+    "correct_answer": [
+      1
+    ],
+    "explanation": "Atlas 的 continuous backup（連續備份）概念上是把定期產生的基底快照，加上持續擷取的 oplog 變更紀錄結合起來——還原時先套用最近的快照，再重放到指定時間點為止的 oplog，藉此重建出保留期間內任何一個時間點的狀態，而不需要每一秒都做一次完整快照。",
+    "wrong_answer_explanations": {
+      "0": "每幾秒做一次完整邏輯備份的成本極高且不切實際，不是 continuous backup 的實作方式。",
+      "2": "把每個文件的所有歷史版本都留在同一個 collection 裡，不是備份機制，也不是 continuous backup 的做法。",
+      "3": "continuous backup 是資料庫層級的備份機制，不需要應用程式額外寫入稽核集合來配合。"
+    },
+    "keywords": [
+      "continuous backup",
+      "point-in-time restore",
+      "oplog"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/atlas/backup/cloud-backup/overview/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "BKUP-022",
+    "topic_code": "backup-logical",
+    "objective_id": "DBA-BKUP-001",
+    "question_type": "single",
+    "question": "After restoring a mongodump backup into a database, you want to confirm that the number of documents in the restored orders collection matches the count recorded at backup time. Which command should you run to check the restored document count?",
+    "options": [
+      "db.getSiblingDB('app_restore_test').orders.countDocuments({})",
+      "mongodump --db=app_restore_test --collection=orders",
+      "db.orders.getIndexes()",
+      "rs.status()"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "countDocuments({}) 回傳指定 collection 目前的文件總數，是驗證「還原後的資料量是否跟備份時一致」最直接的做法，再跟備份當下記錄的數量比對即可——備份/還原流程不是指令執行成功那一刻就算完成，還需要這一步驗證資料完整性。",
+    "wrong_answer_explanations": {
+      "1": "mongodump 是備份動作，不會回傳文件數量給你確認，也不是驗證步驟該做的事。",
+      "2": "getIndexes() 只列出索引定義，索引通常不會隨 mongorestore 遺失，但這裡問的是文件數量，不是索引。",
+      "3": "rs.status() 是 replica set 成員狀態，跟單一 collection 的文件數量無關。"
+    },
+    "keywords": [
+      "countDocuments",
+      "restore verification",
+      "data integrity"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/method/db.collection.countDocuments/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  }
+]

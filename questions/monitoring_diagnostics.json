@@ -1,0 +1,907 @@
+[
+  {
+    "question_id": "DIAG-001",
+    "topic_code": "diag-monitoring",
+    "objective_id": "DBA-PERF-002",
+    "question_type": "single",
+    "question": "What does mongotop primarily report to help a DBA diagnose I/O hotspots?",
+    "options": [
+      "The amount of time mongod spends on read and write operations, broken down per collection (namespace)",
+      "Server-wide operation counters such as inserts, queries, updates, and deletes per second",
+      "Replica set member health, state, and voting configuration",
+      "Index usage statistics aggregated across the entire database"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "mongotop 以每個 collection（namespace）為單位，回報 mongod 花在讀取與寫入操作上的時間（read、write、total 欄位），因此能協助 DBA 找出讀寫時間集中在哪個 collection，藉此定位 I/O 熱點。",
+    "wrong_answer_explanations": {
+      "1": "伺服器層級的操作計數（inserts、queries、updates、deletes 等每秒次數）是 mongostat 的輸出內容，而不是 mongotop。",
+      "2": "replica set 成員狀態與投票組態屬於 rs.status() 的內容，mongotop 不回報這類資訊。",
+      "3": "索引使用統計並非 mongotop 的輸出項目；mongotop 只回報讀寫花費的時間，不涉及索引細節。"
+    },
+    "keywords": [
+      "mongotop",
+      "monitoring",
+      "I/O",
+      "per-collection"
+    ],
+    "difficulty": "easy",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/program/mongotop/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "DIAG-002",
+    "topic_code": "diag-monitoring",
+    "objective_id": "DBA-PERF-002",
+    "question_type": "single",
+    "question": "In mongostat output, the `dirty` and `used` columns describe percentages of which resource?",
+    "options": [
+      "The WiredTiger cache",
+      "Total disk storage capacity on the data volume",
+      "The oplog window (how much history the oplog currently holds)",
+      "The configured connection pool size"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "mongostat 的 `dirty` 表示 WiredTiger cache 中「已修改但尚未寫回磁碟」的資料所佔百分比，`used` 表示目前 WiredTiger cache 使用中的百分比，兩者都是描述 WiredTiger cache 的使用狀況，而不是磁碟容量或連線池。",
+    "wrong_answer_explanations": {
+      "1": "磁碟總容量的使用情形應該透過 dbStats／collStats 的 storageSize 或作業系統層級的磁碟監控工具查看，不是 mongostat 的 dirty/used 欄位。",
+      "2": "oplog 的時間窗口需要用 rs.printReplicationInfo() 之類的指令查看，與 mongostat 的 dirty/used 欄位無關。",
+      "3": "連線池的使用情形在 mongostat 中是由 conn（目前連線數）欄位呈現，而不是 dirty 或 used。"
+    },
+    "keywords": [
+      "mongostat",
+      "wiredtiger",
+      "cache",
+      "monitoring"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/program/mongostat/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "DIAG-003",
+    "topic_code": "diag-monitoring",
+    "objective_id": "DBA-PERF-002",
+    "question_type": "multiple",
+    "question": "Which of the following mongostat fields relate to connection and queuing pressure on a mongod instance?",
+    "options": [
+      "conn — the total number of open connections to the instance",
+      "qr and qw — the number of clients currently queued waiting to read or write",
+      "dirty — the percentage of the WiredTiger cache holding modified (dirty) bytes",
+      "flushes — the number of WiredTiger checkpoints written during the reporting interval"
+    ],
+    "correct_answer": [
+      0,
+      1
+    ],
+    "explanation": "conn 顯示目前開啟的連線總數，qr/qw 顯示等待讀取或寫入的排隊客戶端數量，兩者都直接反映連線與排隊壓力；當 qr/qw 持續升高，代表伺服器處理不過來，客戶端開始排隊等候。",
+    "wrong_answer_explanations": {
+      "2": "dirty 反映的是 WiredTiger cache 中尚未寫回磁碟的資料比例，屬於記憶體／寫入壓力的指標，並非連線排隊狀況。",
+      "3": "flushes 記錄 WiredTiger checkpoint 的次數，屬於持久化（checkpoint）活動的指標，與連線排隊無直接關係。"
+    },
+    "keywords": [
+      "mongostat",
+      "connections",
+      "queue",
+      "monitoring"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/program/mongostat/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "DIAG-004",
+    "topic_code": "diag-monitoring",
+    "objective_id": "DBA-PERF-002",
+    "question_type": "single",
+    "question": "In `db.serverStatus()` output, `connections.available` is trending toward zero while `connections.current` stays high. What does this most likely indicate?",
+    "options": [
+      "The server is approaching its maximum incoming connection capacity",
+      "The WiredTiger cache is full and pages are being evicted aggressively",
+      "The oplog window is shrinking and secondaries may fall behind",
+      "The query planner is choosing collection scans instead of index scans"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "serverStatus 的 connections 區塊中，current 是目前使用中的連線數，available 是尚可建立的連線數上限剩餘量；當 available 趨近於零、current 維持在高檔，代表連線數正逼近伺服器（或 net.maxIncomingConnections 設定）的上限，需要評估連線池設定或擴充容量。",
+    "wrong_answer_explanations": {
+      "1": "WiredTiger cache 使用與逐出情形應觀察 serverStatus.wiredTiger.cache 底下的欄位（如 bytes_currently_in_cache、eviction 相關計數），而不是 connections 區塊。",
+      "2": "oplog 視窗大小需透過 rs.printReplicationInfo() 或 replSetGetStatus 查看，與 connections.available 無關。",
+      "3": "查詢是否使用 COLLSCAN 需要透過 explain() 或 profiler 的 planSummary 判斷，connections 欄位不會反映查詢計畫的選擇。"
+    },
+    "keywords": [
+      "serverStatus",
+      "connections",
+      "monitoring",
+      "capacity"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/command/serverStatus/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "DIAG-005",
+    "topic_code": "diag-monitoring",
+    "objective_id": "DBA-PERF-002",
+    "question_type": "single",
+    "question": "A DBA wants to know the exact document count, storage size, and per-index size of a single frequently-queried collection — not totals for the whole database. Which command provides that collection-level detail?",
+    "options": [
+      "collStats (or the $collStats aggregation stage), which reports statistics for one named collection",
+      "dbStats with a larger `scale` value, which changes the display unit but still reports whole-database totals",
+      "mongostat, which reports server-wide operation counters rather than per-collection storage statistics",
+      "serverStatus, which reports process-wide status such as connections and opcounters"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "collStats（或其現代替代方式 $collStats aggregation stage）針對單一 collection 回傳文件數、size、avgObjSize、storageSize，以及各索引大小（indexSizes）等細節，granularity 是 collection 層級；dbStats 則只提供整個資料庫的彙總數字，看不到單一 collection 的細節。",
+    "wrong_answer_explanations": {
+      "1": "dbStats 的 scale 參數只是改變回傳數值的單位（例如 bytes 改成 KB），granularity 仍然是整個資料庫層級，不會顯示單一 collection 的細節。",
+      "2": "mongostat 提供的是伺服器整體每秒操作次數等即時指標，並不提供 collection 的儲存空間或索引大小資訊。",
+      "3": "serverStatus 提供的是 mongod 行程層級的狀態（連線數、opcounters、WiredTiger cache 等），不包含個別 collection 的儲存統計。"
+    },
+    "keywords": [
+      "collStats",
+      "dbStats",
+      "monitoring",
+      "granularity"
+    ],
+    "difficulty": "easy",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/command/collStats/",
+      "https://www.mongodb.com/docs/manual/reference/command/dbStats/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "DIAG-006",
+    "topic_code": "diag-profiling",
+    "objective_id": "DBA-PERF-003",
+    "question_type": "single",
+    "question": "What does database profiler level 1 do?",
+    "options": [
+      "Records data for operations slower than the configured `slowms` threshold, or matching a specified filter",
+      "Records data for every single operation regardless of how long it takes",
+      "Turns off profiling entirely and stops writing to system.profile",
+      "Only records write operations, never reads"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "Profiler 分為三個層級：0（關閉）、1（只記錄超過 slowms 門檻或符合 filter 條件的操作）、2（記錄所有操作）。Level 1 是預設在需要時最常使用的層級，因為它只捕捉「慢」的操作，減少不必要的紀錄與額外負擔。",
+    "wrong_answer_explanations": {
+      "1": "記錄「所有」操作而不論快慢，是 level 2 的行為，不是 level 1。",
+      "2": "完全關閉 profiling 是 level 0 的行為。",
+      "3": "level 1 並不限定只記錄寫入操作；只要操作（讀或寫）超過 slowms 門檻，或符合設定的 filter，就會被記錄。"
+    },
+    "keywords": [
+      "profiler",
+      "profiling level",
+      "slowms"
+    ],
+    "difficulty": "easy",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/tutorial/manage-the-database-profiler/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "DIAG-007",
+    "topic_code": "diag-profiling",
+    "objective_id": "DBA-PERF-003",
+    "question_type": "single",
+    "question": "Where does MongoDB store the operation data collected by the database profiler?",
+    "options": [
+      "In the `system.profile` capped collection within the profiled database",
+      "In the mongod log file only, with no separate collection",
+      "In an `admin.profileLog` collection shared across all databases",
+      "In an external time-series collection that is created automatically on each shard"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "啟用 profiler 之後，捕捉到的操作資料會寫入該資料庫底下的 system.profile collection，這是一個 capped collection（預設大小約 1MB），採先進先出方式循環覆寫，因此可以直接用 db.system.profile.find() 查詢。",
+    "wrong_answer_explanations": {
+      "1": "profiler 的資料是寫入 system.profile collection，而不是只寫進 log 檔；log 檔另外有 slow query 的日誌訊息，但 profiler 的詳細資料仍以 system.profile 為主。",
+      "2": "profiler 設定與資料是 per-database 的，system.profile 存在於每個被啟用 profiling 的資料庫中，並沒有一個跨資料庫共用的 admin.profileLog collection。",
+      "3": "system.profile 是一般的 capped collection，不是時間序列 (time-series) collection，也不會在分片叢集中自動於每個 shard 建立特殊的彙總 collection。"
+    },
+    "keywords": [
+      "profiler",
+      "system.profile",
+      "capped collection"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/tutorial/manage-the-database-profiler/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "DIAG-008",
+    "topic_code": "diag-profiling",
+    "objective_id": "DBA-PERF-003",
+    "question_type": "single",
+    "question": "A DBA needs to capture detailed timing on ALL operations in a production system for a short investigation, but is worried about performance impact. What is the correct understanding of this trade-off?",
+    "options": [
+      "Profiling level 2 records every operation and adds noticeable overhead, so it should be enabled briefly for the investigation and then turned back off rather than left running continuously in production",
+      "Profiling level 2 has essentially no performance cost, because it only reads metadata already held in memory",
+      "Profiling level 2 automatically throttles itself once load gets high, making it safe to leave on permanently",
+      "Profiling level 2 only profiles operations from one specific application name, which limits its overhead"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "官方文件明確警告 level 2 會對效能造成顯著影響（每一個操作都要寫入 system.profile 及可能寫入 log），不建議長時間在 production 上開啟；正確做法是短時間開啟以蒐集所需資料，蒐集完立即改回 level 0 或 level 1，或改用 Atlas Query Profiler / Performance Advisor / $queryStats 等替代方案。",
+    "wrong_answer_explanations": {
+      "1": "level 2 需要對每一筆操作額外寫入 system.profile（並可能增加磁碟 I/O），官方文件明確指出這會造成顯著的效能負擔，並非「無成本」。",
+      "2": "profiler 並沒有依負載自動調整或節流的機制；level 設定是手動控制的，不會因為負載升高而自動改變。",
+      "3": "profiling level 本身不會依 appName 篩選；appName 只是記錄在 profiler 文件裡的其中一個欄位，若要限制範圍需另外搭配 filter 條件，而不是 level 2 本身內建的限制。"
+    },
+    "keywords": [
+      "profiler",
+      "profiling level",
+      "overhead",
+      "scenario"
+    ],
+    "difficulty": "hard",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/tutorial/manage-the-database-profiler/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "DIAG-009",
+    "topic_code": "diag-profiling",
+    "objective_id": "DBA-PERF-003",
+    "question_type": "multiple",
+    "question": "A profiler entry for a query shows `planSummary: \"COLLSCAN\"`, `docsExamined: 500000`, and `nreturned: 3`. Which conclusions are reasonable?",
+    "options": [
+      "The operation did not use an index and scanned the entire collection",
+      "Creating an appropriate index could substantially reduce the number of documents examined",
+      "The operation must have been fast, since every scanned document was served from the WiredTiger cache",
+      "The large gap between docsExamined and nreturned suggests an inefficient query pattern"
+    ],
+    "correct_answer": [
+      0,
+      1,
+      3
+    ],
+    "explanation": "planSummary 為 COLLSCAN 代表沒有使用索引、必須掃描整個 collection；docsExamined 遠大於 nreturned（50萬 vs 3）代表這個查詢效率很差，建立符合查詢條件的索引可以大幅降低需要檢查的文件數，讓查詢改用 IXSCAN。",
+    "wrong_answer_explanations": {
+      "2": "即使掃描的文件都已經在 WiredTiger cache 中（不需要磁碟 I/O），逐一檢查 50 萬筆文件仍然需要消耗 CPU 時間，會反映在 profiler 的 millis 欄位上；「在 cache 中」不代表全表掃描沒有成本。"
+    },
+    "keywords": [
+      "profiler",
+      "planSummary",
+      "COLLSCAN",
+      "index"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/database-profiler/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "DIAG-010",
+    "topic_code": "diag-profiling",
+    "objective_id": "DBA-PERF-003",
+    "question_type": "single",
+    "question": "By default, what is the slow-operation threshold (`slowms`) used to decide which operations get logged and profiled at profiling level 1?",
+    "options": [
+      "100 milliseconds",
+      "1000 milliseconds",
+      "10 milliseconds",
+      "500 milliseconds"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "MongoDB 的 slowms 預設值是 100 毫秒；換句話說，在 profiling level 1 下，執行時間超過 100 毫秒的操作才會被視為「慢查詢」而記錄下來，這個門檻可以用 db.setProfilingLevel(1, { slowms: <值> }) 調整。",
+    "wrong_answer_explanations": {
+      "1": "1000 毫秒不是預設值，是比預設值寬鬆許多的門檻，會漏掉許多實際偏慢的操作。",
+      "2": "10 毫秒不是預設值，比官方預設的 100 毫秒嚴格，若真的設成這麼低，在忙碌系統中會記錄大量操作。",
+      "3": "500 毫秒同樣不是官方預設值。"
+    },
+    "keywords": [
+      "profiler",
+      "slowms",
+      "threshold"
+    ],
+    "difficulty": "easy",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/tutorial/manage-the-database-profiler/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "DIAG-011",
+    "topic_code": "diag-performance-diagnostics",
+    "objective_id": "DBA-PERF-004",
+    "question_type": "single",
+    "question": "On a mongod instance, the DBA notices rising page faults and a climbing WiredTiger cache eviction rate, while `bytes_currently_in_cache` stays near `bytes_max_configured`. What does this most likely indicate, and what should the DBA check first?",
+    "options": [
+      "The working set no longer fits comfortably in the available cache; check whether relevant indexes are missing or documents have become unnecessarily large",
+      "The replica set has an even number of voting members, which is causing election instability",
+      "The oplog is undersized, which is causing initial sync failures on secondaries",
+      "The mongos router is misconfigured and is not routing queries to the correct shard"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "page fault 上升、cache eviction 增加、且 cache 使用量長期貼近上限，是「working set 超出可用 cache 容量」的典型徵兆；官方效能調校指南建議此時檢查是否有缺少索引導致掃描過多資料，或文件過度肥大（bloated documents）佔用過多 working set，這些都會加重 cache 壓力。",
+    "wrong_answer_explanations": {
+      "1": "投票成員數量奇偶與否是高可用性設計的考量（避免選舉平手），與 cache 逐出、page fault 沒有因果關係。",
+      "2": "oplog 大小與初始同步失敗屬於複寫層面的問題，需要查看 rs.printReplicationInfo() 等指標，並非 cache 逐出上升的直接原因。",
+      "3": "mongos 路由設定錯誤屬於分片叢集查詢路由的問題，與單一 mongod 上的 cache 使用率沒有直接關聯。"
+    },
+    "keywords": [
+      "working set",
+      "wiredtiger cache",
+      "page faults",
+      "scenario"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/administration/performance-tuning/",
+      "https://www.mongodb.com/docs/manual/faq/diagnostics/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "DIAG-012",
+    "topic_code": "diag-performance-diagnostics",
+    "objective_id": "DBA-PERF-004",
+    "question_type": "single",
+    "question": "A collection's average document size has been steadily growing because documents are repeatedly updated to append more subdocuments to an array field, and write latency on that collection has been increasing. Based on official guidance on the \"bloated documents\" anti-pattern, what is the most likely explanation?",
+    "options": [
+      "Larger documents push more data out of the WiredTiger cache / working set and increase the amount of data moved per operation, which degrades performance",
+      "Document growth is impossible in MongoDB, because BSON documents have a fixed maximum size enforced at collection creation time",
+      "Growing documents automatically trigger a full index rebuild on every single update, which is the sole cause of the added latency",
+      "This has no connection to performance at all, since WiredTiger compresses every document down to an identical on-disk size"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "官方文件的 bloated documents 反模式指出，文件變大會佔用更多 RAM／working set 空間，也代表每次讀寫需要搬動更多資料，進而拖慢效能；建議把不常一起存取的欄位拆到不同 collection，讓常用的核心文件維持精簡，working set 才容易留在記憶體中。",
+    "wrong_answer_explanations": {
+      "1": "BSON 文件確實有 16MB 的大小上限，但這是單一文件的上限，並不是「文件不能成長」；集合層級也沒有在建立時鎖定文件大小的機制。",
+      "2": "文件成長本身不會觸發整個索引重建；索引只是需要視情況更新對應的索引項目，並非「每次更新都重建整個索引」。",
+      "3": "WiredTiger 雖然支援壓縮，但壓縮並不會讓所有文件在邏輯與快取層面變成「相同大小」；文件愈大，仍然需要更多空間與頻寬，效能影響依然存在。"
+    },
+    "keywords": [
+      "document growth",
+      "bloated documents",
+      "working set",
+      "scenario"
+    ],
+    "difficulty": "hard",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/data-modeling/design-antipatterns/bloated-documents/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "DIAG-013",
+    "topic_code": "diag-performance-diagnostics",
+    "objective_id": "DBA-PERF-004",
+    "question_type": "single",
+    "question": "A frequently run query's `explain()` output shows `COLLSCAN` and reports scanning hundreds of thousands of documents to return only a handful of results, causing consistently high latency. What is the appropriate remediation?",
+    "options": [
+      "Create an index that supports the query's filter conditions (and its sort, if applicable), so MongoDB can perform an index scan instead of a collection scan",
+      "Increase the `slowms` threshold so the query no longer shows up as a slow operation",
+      "Convert the collection into a capped collection so old documents are automatically discarded",
+      "Disable the database profiler so it stops recording this query"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "官方效能調校指南把「缺少索引導致大量 collection scan」列為常見的效能瓶頸，建議的解法是建立能支援該查詢篩選條件（以及排序需求）的索引，讓查詢改用 index scan，大幅減少需要檢查的文件數。",
+    "wrong_answer_explanations": {
+      "1": "調高 slowms 只是讓這個查詢不再被記錄成「慢查詢」，並不會讓查詢實際變快，問題依然存在，只是變得不可見。",
+      "2": "把 collection 改成 capped collection 會限制其大小並依插入順序覆寫舊資料，這通常會改變應用行為，並非解決「缺少索引」問題的正確做法。",
+      "3": "關閉 profiler 只是停止蒐集效能資料，並不會讓查詢本身變快，反而讓 DBA 更難觀察問題。"
+    },
+    "keywords": [
+      "missing index",
+      "COLLSCAN",
+      "explain",
+      "scenario"
+    ],
+    "difficulty": "easy",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/administration/performance-tuning/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "DIAG-014",
+    "topic_code": "diag-performance-diagnostics",
+    "objective_id": "DBA-PERF-004",
+    "question_type": "multiple",
+    "question": "Which of the following correctly describe the \"working set\" concept and its relationship to MongoDB performance?",
+    "options": [
+      "The working set is the combination of frequently accessed data and indexes that MongoDB needs to keep in the WiredTiger cache for good performance",
+      "If the working set exceeds the size of the WiredTiger cache, MongoDB must read more pages from disk, which increases latency",
+      "The working set must always equal the full size of every collection and index in the database",
+      "Reducing bloated documents and adding effective indexes can help the working set fit more easily within the available cache"
+    ],
+    "correct_answer": [
+      0,
+      1,
+      3
+    ],
+    "explanation": "working set 是指「經常被存取」的資料與索引，並不等於資料庫的全部資料；當 working set 大於可用的 WiredTiger cache 時，MongoDB 需要更頻繁地從磁碟讀取資料，延遲會因此增加。減少文件肥大（bloated documents）並建立有效的索引，能降低需要常駐記憶體的資料量，讓 working set 更容易完全放進 cache。",
+    "wrong_answer_explanations": {
+      "2": "working set 通常只是資料庫中「常被存取」的資料與索引子集，不需要等於整個資料庫的全部資料與索引大小；很多資料可能很少被查詢，不必常駐在 cache 中。"
+    },
+    "keywords": [
+      "working set",
+      "wiredtiger cache",
+      "performance"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/administration/performance-tuning/",
+      "https://www.mongodb.com/docs/manual/faq/diagnostics/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "DIAG-015",
+    "topic_code": "diag-performance-diagnostics",
+    "objective_id": "DBA-PERF-004",
+    "question_type": "single",
+    "question": "For a specific query pattern, the DBA observes a persistently high `docsExamined` to `nreturned` ratio in profiler output, while the collection's average document size and WiredTiger cache metrics remain stable over the same period. Which cause is better supported by this evidence: a missing/ineffective index, or document growth?",
+    "options": [
+      "A missing or ineffective index for that query pattern is the better-supported explanation, rather than document growth",
+      "Document growth is the better explanation, because docsExamined is calculated directly from average document size",
+      "Replication lag is the better explanation, because docsExamined is only ever calculated on secondary members",
+      "Connection exhaustion is the better explanation, because docsExamined only increases while connections are queued"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "docsExamined／nreturned 的比例反映的是查詢計畫需要檢查多少文件才能找到符合條件的結果，這與是否有合適的索引直接相關（COLLSCAN 或選錯索引都會讓比例偏高）。既然文件平均大小與 cache 指標都維持穩定，就可以排除「文件變大造成 working set 壓力」這個解釋，剩下最合理的原因是該查詢缺少或使用了不合適的索引。",
+    "wrong_answer_explanations": {
+      "1": "docsExamined 是指查詢執行時實際檢查的文件『數量』，與單一文件的平均大小沒有直接換算關係；題目也說明文件平均大小維持穩定，因此不支持這個解釋。",
+      "2": "docsExamined／nreturned 是在執行查詢的節點（無論是 primary 或 secondary）上計算的查詢執行統計，並非「只在 secondary 上計算」，與複寫延遲無直接關聯。",
+      "3": "docsExamined 反映的是查詢實際掃描的文件數，不是連線排隊狀況；連線是否被佇列（qr/qw）需要另外從 mongostat 或 serverStatus 觀察。"
+    },
+    "keywords": [
+      "missing index",
+      "document growth",
+      "profiler",
+      "scenario"
+    ],
+    "difficulty": "hard",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/administration/performance-tuning/",
+      "https://www.mongodb.com/docs/manual/reference/database-profiler/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "DIAG-016",
+    "topic_code": "diag-commands",
+    "objective_id": "DBA-DIAG-001",
+    "question_type": "single",
+    "question": "What is the primary purpose of `db.currentOp()`?",
+    "options": [
+      "To list operations currently in progress on the mongod instance, including how long they have been running and whether they are waiting on a lock",
+      "To display historical slow queries previously stored in system.profile",
+      "To show the replica set's oplog window and how far back it extends",
+      "To report the disk space used by each collection and its indexes"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "db.currentOp() 回傳目前正在 mongod 上執行中的操作清單，內容包含 opid、secs_running、op 類型、ns、是否 waitingForLock 等欄位，是 DBA 用來找出長時間執行或被鎖住（blocking）操作的主要工具。",
+    "wrong_answer_explanations": {
+      "1": "查看『過去』已完成的慢查詢紀錄，應該查詢 system.profile collection，而不是 currentOp（currentOp 只看「目前正在跑」的操作）。",
+      "2": "oplog 視窗大小需要用 rs.printReplicationInfo() 或 replSetGetStatus 查看，currentOp 不提供這項資訊。",
+      "3": "collection／索引的磁碟使用量是 collStats 或 dbStats 的職責，currentOp 只回傳操作進度資訊，不含儲存空間統計。"
+    },
+    "keywords": [
+      "currentOp",
+      "diagnostics",
+      "long-running operations"
+    ],
+    "difficulty": "easy",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/method/db.currentOp/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "DIAG-017",
+    "topic_code": "diag-commands",
+    "objective_id": "DBA-DIAG-001",
+    "question_type": "single",
+    "question": "Which `db.currentOp()` filter would help a DBA find operations that have been actively running for more than 30 seconds?",
+    "options": [
+      "db.currentOp({ active: true, secs_running: { $gt: 30 } })",
+      "db.currentOp({ waitingForLock: false, opid: { $gt: 30 } })",
+      "db.currentOp({ ns: { $gt: 30 } })",
+      "db.currentOp({ client: \"30\" })"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "currentOp() 的輸出包含 active（是否正在執行）與 secs_running（已執行秒數）欄位，因此用 { active: true, secs_running: { $gt: 30 } } 這樣的 filter，可以精準找出「正在執行且已跑超過 30 秒」的操作，是官方文件示範的長時間操作查找方式。",
+    "wrong_answer_explanations": {
+      "1": "opid 是操作的識別碼，不是執行時間；用 $gt: 30 比較 opid 的大小沒有意義，也篩選不出「執行超過 30 秒」的操作。",
+      "2": "ns 是 namespace（database.collection）字串欄位，不能用 $gt: 30 這種數值比較方式來篩選執行時間。",
+      "3": "client 欄位是連線來源資訊（如 IP:port），把它拿來跟字串 \"30\" 比對，並不能篩選出執行超過 30 秒的操作。"
+    },
+    "keywords": [
+      "currentOp",
+      "long-running operations",
+      "filter"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/method/db.currentOp/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "DIAG-018",
+    "topic_code": "diag-commands",
+    "objective_id": "DBA-DIAG-001",
+    "question_type": "multiple",
+    "question": "Which statements correctly describe `db.killOp()`?",
+    "options": [
+      "It requires an opid, which is typically obtained from db.currentOp() or the $currentOp aggregation stage",
+      "Termination is best-effort — the operation may not stop immediately, and some operations cannot be killed at all",
+      "It should be used freely on any internal database operation without concern for side effects",
+      "On a mongos, it can be used to terminate a query that spans multiple shards"
+    ],
+    "correct_answer": [
+      0,
+      1,
+      3
+    ],
+    "explanation": "killOp() 需要先透過 currentOp() 或 $currentOp 取得目標操作的 opid；官方文件強調終止是「盡力而為」（best-effort），操作不一定會立即停止，某些內部操作也無法被終止；在分片叢集中，也可以在 mongos 上對跨多個 shard 的查詢下達 killOp。",
+    "wrong_answer_explanations": {
+      "2": "官方文件明確警告只應該終止『使用者端發起』的操作，對於資料庫內部操作要極度謹慎，並不是可以隨意對任何內部操作使用 killOp，這麼做可能造成非預期的副作用。"
+    },
+    "keywords": [
+      "killOp",
+      "currentOp",
+      "diagnostics"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/method/db.killOp/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "DIAG-019",
+    "topic_code": "diag-commands",
+    "objective_id": "DBA-DIAG-001",
+    "question_type": "single",
+    "question": "In MongoDB's structured JSON log format, which field indicates the severity of a log entry (e.g., informational, warning, error)?",
+    "options": [
+      "`s`",
+      "`c`",
+      "`ctx`",
+      "`attr`"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "在 MongoDB 的結構化 JSON log 格式中，`s` 欄位代表 severity（嚴重等級），可能的值包含 F（Fatal）、E（Error）、W（Warning）、I（Informational）以及 D1 到 D5（Debug）。",
+    "wrong_answer_explanations": {
+      "1": "`c` 欄位代表 component（元件類別，例如 NETWORK、STORAGE、REPL），描述的是訊息所屬的功能區塊，不是嚴重等級。",
+      "2": "`ctx` 欄位記錄的是產生該訊息的執行緒（thread）名稱，屬於情境資訊，不是嚴重等級。",
+      "3": "`attr` 欄位是附加的鍵值對屬性，用來補充訊息的細節內容，不代表嚴重等級。"
+    },
+    "keywords": [
+      "log messages",
+      "severity",
+      "log format"
+    ],
+    "difficulty": "easy",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/log-messages/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "DIAG-020",
+    "topic_code": "diag-commands",
+    "objective_id": "DBA-DIAG-001",
+    "question_type": "single",
+    "question": "Increasing the log verbosity level (for example via `db.setLogLevel()`) primarily controls the volume of which category of log messages?",
+    "options": [
+      "Informational (I) and Debug (D1-D5) messages",
+      "Fatal error messages only",
+      "Warning messages only",
+      "All severities equally, including Fatal, Error, and Warning"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "官方文件說明 verbosity（詳細程度）只影響 Informational 與 Debug（D1–D5）等級訊息的數量；Fatal、Error、Warning 等級的訊息無論 verbosity 設定為何，都一定會被記錄下來。",
+    "wrong_answer_explanations": {
+      "1": "Fatal 等級訊息不受 verbosity 設定影響，一律會被記錄，並非 verbosity 主要控制的對象。",
+      "2": "Warning 等級訊息同樣不受 verbosity 控制，一律會被記錄。",
+      "3": "verbosity 並非對所有嚴重等級『一視同仁』地生效；Fatal、Error、Warning 這三個等級不受 verbosity 影響，只有 Informational 與 Debug 才會隨 verbosity 增減。"
+    },
+    "keywords": [
+      "log verbosity",
+      "log messages",
+      "severity"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/log-messages/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "DIAG-021",
+    "topic_code": "diag-troubleshooting",
+    "objective_id": "DBA-DIAG-002",
+    "question_type": "multiple",
+    "question": "A secondary member's replication lag (as reported by rs.printSecondaryReplicationInfo()) has been steadily growing over the past hour. Which of the following are plausible causes a DBA should investigate?",
+    "options": [
+      "Network latency or packet loss between the primary and the lagging secondary",
+      "Insufficient disk I/O throughput on the secondary relative to the write volume being generated on the primary",
+      "The secondary currently has more available connection slots than the primary",
+      "A long-running operation or a large batch write is slowing down oplog application on the secondary"
+    ],
+    "correct_answer": [
+      0,
+      1,
+      3
+    ],
+    "explanation": "官方複寫故障排除指南列出的常見延遲成因包括：主從節點間的網路延遲或封包遺失、secondary 硬體（尤其磁碟 I/O）跟不上 primary 的寫入量、以及長時間執行的操作或大量批次寫入拖慢 oplog 套用速度，這些都應該是 DBA 優先檢查的方向。",
+    "wrong_answer_explanations": {
+      "2": "secondary 的可用連線數比 primary 多，只是連線容量的差異，並不是官方文件列出的複寫延遲成因，與 oplog 套用速度沒有直接關聯。"
+    },
+    "keywords": [
+      "replication lag",
+      "troubleshooting",
+      "scenario"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/tutorial/troubleshoot-replica-sets/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "DIAG-022",
+    "topic_code": "diag-troubleshooting",
+    "objective_id": "DBA-DIAG-002",
+    "question_type": "single",
+    "question": "Client applications suddenly start receiving connection-refused errors when trying to reach a mongod instance that was working normally minutes earlier. What is a reasonable order in which the DBA should investigate?",
+    "options": [
+      "First confirm mongod is still running and listening on the expected port/bindIp, then check connections.current vs. connections.available and net.maxIncomingConnections, then check for recent firewall or network changes",
+      "Immediately fail over to a brand-new replica set and rebuild the entire cluster from scratch",
+      "Assume it is always a missing-index problem and start running explain() on recent queries",
+      "Assume it is always oplog exhaustion and immediately resize the oplog"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "面對突然的連線被拒絕，合理的排查順序是先確認 mongod 行程本身是否還在執行、有沒有正確監聽在預期的 port 與 bindIp；接著查看 serverStatus 的 connections.current／available 與 net.maxIncomingConnections，確認是否已達連線數上限；最後再檢查是否有防火牆規則或網路設定異動導致連線被擋。這是循序漸進、由伺服器自身狀態往外圍網路排查的合理流程。",
+    "wrong_answer_explanations": {
+      "1": "直接重建整個 replica set 是成本極高且具破壞性的做法，在還沒確認根本原因（行程狀態、連線數、防火牆）之前，不應該作為第一步。",
+      "2": "缺少索引造成的是查詢『變慢』，而不是連線『被拒絕』；explain() 對於診斷連線層級的問題沒有幫助。",
+      "3": "oplog 大小問題影響的是複寫延遲或初始同步，而不是新連線是否能被接受；把它當成連線被拒絕的預設原因並不合理。"
+    },
+    "keywords": [
+      "connectivity",
+      "troubleshooting",
+      "connections",
+      "scenario"
+    ],
+    "difficulty": "hard",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/command/serverStatus/",
+      "https://www.mongodb.com/docs/manual/faq/diagnostics/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "DIAG-023",
+    "topic_code": "diag-troubleshooting",
+    "objective_id": "DBA-DIAG-002",
+    "question_type": "multiple",
+    "question": "Which of the following are signs that a mongod instance may be approaching resource exhaustion (memory, connections, or file descriptors)?",
+    "options": [
+      "connections.available approaching zero while connections.current stays high",
+      "WiredTiger cache eviction and page faults increasing steadily under an otherwise stable workload",
+      "opcounters.query staying essentially constant while nreturned decreases for all queries",
+      "The process failing to open new connections because the operating system's file descriptor limit (ulimit) has been reached"
+    ],
+    "correct_answer": [
+      0,
+      1,
+      3
+    ],
+    "explanation": "連線可用額度趨近於零、WiredTiger cache 逐出與 page fault 在負載未明顯變化下持續上升、以及行程因作業系統檔案描述符（file descriptor）上限而無法開新連線，都是資源即將耗盡（連線、記憶體、檔案描述符）的典型徵兆，官方診斷 FAQ 與監控文件都提到需要留意這些指標。",
+    "wrong_answer_explanations": {
+      "2": "opcounters.query 是操作『次數』的累計計數器，與 nreturned（單筆查詢回傳的文件數）是不同層面的指標，兩者的組合變化並不是官方文件用來判斷資源耗盡的依據。"
+    },
+    "keywords": [
+      "resource exhaustion",
+      "connections",
+      "wiredtiger cache",
+      "scenario"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/faq/diagnostics/",
+      "https://www.mongodb.com/docs/manual/reference/command/serverStatus/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "DIAG-024",
+    "topic_code": "diag-troubleshooting",
+    "objective_id": "DBA-DIAG-002",
+    "question_type": "single",
+    "question": "Two replica set members intermittently lose their connection to each other even though no application errors are reported and the network team confirms there is no packet loss. What is a documented MongoDB-related network setting that could contribute to this and should be checked?",
+    "options": [
+      "The operating system's TCP keepalive interval — MongoDB relies on TCP keepalive to detect dead connections, and the OS default of about 2 hours is too long for this purpose",
+      "The `slowms` profiler threshold, since it governs how TCP connections are established",
+      "The `wiredTigerCacheSizeGB` setting, since it directly manages TCP socket buffers",
+      "The `oplogMinRetentionHours` setting, since it controls how many times a connection may be retried"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "官方診斷 FAQ 指出，作業系統預設的 TCP keepalive 時間（例如 Linux 常見的 7200 秒／2 小時）對 MongoDB 而言太長，建議調整為 120 秒左右，讓系統能更快偵測到已經失效的連線；如果這個設定沒有在所有相關主機上一致調整，就可能出現間歇性、看似無網路問題卻仍然斷線的情形。",
+    "wrong_answer_explanations": {
+      "1": "slowms 是資料庫 profiler 用來判斷『慢查詢』的門檻，與 TCP 連線的建立或保持機制無關。",
+      "2": "wiredTigerCacheSizeGB 控制的是 WiredTiger 儲存引擎的記憶體快取大小，與作業系統層級的 TCP socket 緩衝區或連線存活機制無關。",
+      "3": "oplogMinRetentionHours 是控制 oplog 最少保留時間的設定，用來避免複寫視窗過小，並不是控制連線重試次數的參數。"
+    },
+    "keywords": [
+      "connectivity",
+      "TCP keepalive",
+      "troubleshooting",
+      "scenario"
+    ],
+    "difficulty": "hard",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/faq/diagnostics/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "DIAG-025",
+    "topic_code": "diag-monitoring",
+    "objective_id": "DBA-PERF-002",
+    "question_type": "single",
+    "question": "Running db.orders.stats() on a large collection returns this fragment:\n{ count: 5000000, avgObjSize: 512, storageSize: 3221225472, totalIndexSize: 1073741824 }\nWhich of the following is the most accurate reading of this output?",
+    "options": [
+      "The collection holds 5 million documents, and its total index size is roughly one-third of its data storage size",
+      "The collection currently has no indexes at all",
+      "Each document in the collection averages roughly 5,000,000 bytes in size",
+      "The collection is currently in the middle of a background re-index operation"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "count 是文件數，avgObjSize 是平均文件大小（bytes），storageSize 是資料實際佔用的儲存空間，totalIndexSize 是所有索引加總的大小；1073741824 大約是 3221225472 的三分之一，代表索引開銷大約是資料儲存空間的三分之一，這是判斷索引是否過度肥大、或評估容量規劃時常用的比例讀法。",
+    "wrong_answer_explanations": {
+      "1": "totalIndexSize 是 1073741824 bytes（約 1GB），大於 0，代表確實存在索引，不是零索引。",
+      "2": "avgObjSize 才是平均文件大小（512 bytes），5000000 是 count（文件數量），兩者是不同的欄位。",
+      "3": "stats() 只回傳目前的靜態統計快照，不會顯示是否正在執行背景重建索引之類的進行中操作。"
+    },
+    "keywords": [
+      "collection stats",
+      "storageSize",
+      "totalIndexSize",
+      "capacity planning"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/method/db.collection.stats/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "DIAG-026",
+    "topic_code": "diag-commands",
+    "objective_id": "DBA-DIAG-001",
+    "question_type": "single",
+    "question": "You want a single command that reports, for the entire current database (not just one collection), the total number of collections, total data size, and total index size. Which command should you run?",
+    "options": [
+      "db.stats()",
+      "db.orders.stats()",
+      "db.getCollectionNames()",
+      "rs.status()"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "db.stats()（不指定 collection）回傳整個資料庫層級的彙總統計，包含 collections 數量、dataSize、indexSize 等；db.<collection>.stats() 則只針對單一 collection 統計，範圍不同。",
+    "wrong_answer_explanations": {
+      "1": "db.orders.stats() 只回傳 orders 這一個 collection 的統計，不是整個資料庫層級的彙總。",
+      "2": "getCollectionNames() 只列出集合名稱清單，不含容量/大小統計。",
+      "3": "rs.status() 是 replica set 成員狀態，跟資料庫容量統計無關。"
+    },
+    "keywords": [
+      "db.stats",
+      "database statistics",
+      "capacity"
+    ],
+    "difficulty": "easy",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/method/db.stats/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  }
+]

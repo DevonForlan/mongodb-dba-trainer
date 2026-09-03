@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice — MongoDB DBA Trainer</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body data-page="practice">
+<div class="app-shell">
+  <aside class="sidebar" id="shell-sidebar"></aside>
+  <div class="app-main">
+    <header class="top-header" id="shell-header"></header>
+    <main class="content content-narrow">
+
+      <section id="setup-view" class="card">
+        <div class="card-header"><h2 class="card-title">1. Choose a Domain</h2></div>
+        <div class="card-body" style="padding-bottom:0;">
+          <div id="random-practice-list" class="domain-grid"></div>
+        </div>
+        <div class="card-body">
+          <div id="domain-list" class="domain-grid"></div>
+        </div>
+        <div class="card-body" style="padding-top:0;">
+          <label for="count-input">Number of questions</label>
+          <input type="number" id="count-input" min="1" value="5">
+        </div>
+        <div class="card-footer">
+          <button class="btn btn-primary" id="start-btn" disabled>Start Practice</button>
+        </div>
+      </section>
+
+      <section id="quiz-view" class="card hidden">
+        <div class="card-body">
+          <div class="question-meta-row">
+            <span class="meta-chip" id="meta-domain">—</span>
+            <span class="meta-chip" id="meta-difficulty">—</span>
+            <span class="text-small" id="progress-label"></span>
+          </div>
+          <div class="question-text" id="question-text"></div>
+          <div id="options-container"></div>
+          <div class="objective-chip" id="objective-chip"></div>
+
+          <div id="answer-actions" style="margin-top: var(--space-4);">
+            <button class="btn btn-primary" id="submit-btn">Submit Answer</button>
+          </div>
+
+          <div id="result-block" class="hidden" style="margin-top: var(--space-4);">
+            <div id="result-banner" class="result-banner"></div>
+            <div class="explanation-block" id="explanation-block"></div>
+            <div class="text-small" id="keywords-block"></div>
+            <div style="margin-top: var(--space-4); display:flex; gap: var(--space-3); flex-wrap: wrap;">
+              <button class="btn btn-primary" id="next-btn">Next Question</button>
+              <button class="btn btn-ghost ask-ai-btn" id="ask-ai-btn" type="button">Ask AI Tutor</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="summary-view" class="card hidden">
+        <div class="card-body" style="text-align:center;">
+          <h2 class="section-heading">Practice Complete</h2>
+          <p class="metric-value" id="summary-score" style="margin-top: var(--space-3);"></p>
+          <p class="text-body text-muted" id="summary-detail"></p>
+          <button class="btn btn-primary" id="restart-btn" style="margin-top: var(--space-4);">Practice Again</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script src="/js/shell.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/tutor.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

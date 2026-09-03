@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Readiness — MongoDB DBA Trainer</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body data-page="readiness">
+<div class="app-shell">
+  <aside class="sidebar" id="shell-sidebar"></aside>
+  <div class="app-main">
+    <header class="top-header" id="shell-header"></header>
+    <main class="content">
+
+      <p class="notice notice-info" id="readiness-disclaimer">
+        Readiness is an internal learning indicator based on your study activity. It is not an official MongoDB exam score or a guarantee of passing.
+      </p>
+
+      <div id="insufficient-state" class="card hidden">
+        <div class="empty-state">
+          <div class="empty-state-title">Build your readiness profile</div>
+          <p class="text-body text-muted">Complete more practice questions across multiple domains, and at least one full Mock Exam, to unlock a readiness assessment.</p>
+          <a href="/index.html"><button class="btn btn-primary" type="button">Start Practice</button></a>
+        </div>
+      </div>
+
+      <div id="readiness-body" class="hidden">
+        <section class="card">
+          <div class="card-body" style="display:flex; align-items:center; gap: var(--space-6); flex-wrap:wrap;">
+            <div>
+              <div class="text-meta">Readiness Level</div>
+              <div class="section-heading" id="readiness-level" style="font-size:1.6rem; margin-top:2px;">—</div>
+            </div>
+            <div>
+              <div class="text-meta">Internal Score</div>
+              <div class="metric-value" id="readiness-score">—</div>
+            </div>
+            <div>
+              <div class="text-meta">Confidence</div>
+              <div class="metric-value" id="readiness-confidence">—</div>
+            </div>
+          </div>
+          <div class="card-footer" id="gate-notes"></div>
+        </section>
+
+        <div class="dashboard-grid">
+          <div>
+            <section class="card">
+              <div class="card-header"><h2 class="card-title">Domain Readiness</h2></div>
+              <div class="card-body">
+                <p class="text-small" style="margin-bottom: var(--space-3);">
+                  <strong>Coverage</strong> = question bank has questions · <strong>Exposure</strong> = you've attempted it · <strong>Mastery</strong> = your accuracy is stable
+                </p>
+                <div id="domain-list"></div>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-header"><h2 class="card-title">Objective Gaps</h2></div>
+              <div class="card-body table-scroll">
+                <table id="objective-table">
+                  <thead><tr><th>Objective</th><th>Topic</th><th>Certification Relevance</th><th class="num">Attempted</th><th class="num">Accuracy</th><th>Status</th></tr></thead>
+                  <tbody id="objective-body"></tbody>
+                </table>
+                <p class="text-small" id="objective-empty" style="display:none; padding: var(--space-3) 0;">No weak or unattempted objectives to show right now.</p>
+              </div>
+            </section>
+          </div>
+
+          <div>
+            <section class="card">
+              <div class="card-header"><h2 class="card-title">Strengths</h2></div>
+              <div class="card-body" id="strengths-list"></div>
+            </section>
+
+            <section class="card">
+              <div class="card-header"><h2 class="card-title">Risks</h2></div>
+              <div class="card-body" id="risks-list"></div>
+            </section>
+
+            <section class="card">
+              <div class="card-header"><h2 class="card-title">Exam Readiness Checklist</h2></div>
+              <div class="card-body" id="checklist"></div>
+            </section>
+
+            <section class="card">
+              <div class="card-header"><h2 class="card-title">Action Plan</h2></div>
+              <div class="card-body">
+                <ol id="recommendation-list" style="margin:0; padding-left: 20px; display:flex; flex-direction:column; gap:10px;"></ol>
+                <div style="display:flex; gap: var(--space-3); margin-top: var(--space-4); flex-wrap:wrap;">
+                  <a href="/weakness.html"><button class="btn btn-secondary btn-sm" type="button">Weakness</button></a>
+                  <a href="/review.html"><button class="btn btn-secondary btn-sm" type="button">Daily Review</button></a>
+                  <a href="/mock-exam.html"><button class="btn btn-secondary btn-sm" type="button">Mock Exam</button></a>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="/js/shell.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/readiness.js"></script>
+</body>
+</html>

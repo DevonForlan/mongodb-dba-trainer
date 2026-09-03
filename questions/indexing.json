@@ -1,0 +1,890 @@
+[
+  {
+    "question_id": "IDX-001",
+    "topic_code": "IDX-1",
+    "question_type": "single",
+    "question": "Which index type should be used to efficiently support queries that match a value contained within an array field?",
+    "options": [
+      "Compound Index",
+      "Multikey Index",
+      "Text Index",
+      "Hashed Index"
+    ],
+    "correct_answer": [
+      1
+    ],
+    "explanation": "MongoDB 對陣列欄位建立索引時會自動建立 Multikey Index，為陣列中每個元素建立獨立的索引項目。",
+    "wrong_answer_explanations": {
+      "0": "Compound index 是多欄位組合索引，不特別針對陣列欄位設計。",
+      "2": "Text index 是專門用於全文搜尋的索引類型。",
+      "3": "Hashed index 常用於雜湊分片鍵等場景，不是為了優化陣列查詢。"
+    },
+    "keywords": [
+      "multikey index",
+      "array"
+    ],
+    "difficulty": "medium",
+    "source": "self-authored",
+    "objective_id": "DBA-IDX-001",
+    "source_type": "self-authored",
+    "source_refs": [],
+    "verification_status": "PROTOTYPE_ONLY"
+  },
+  {
+    "question_id": "IDX-002",
+    "topic_code": "IDX-1",
+    "question_type": "single",
+    "question": "What does the explain() method help a DBA analyze?",
+    "options": [
+      "The replication lag between members",
+      "The query execution plan and performance",
+      "The current disk usage of the database",
+      "The list of currently active connections"
+    ],
+    "correct_answer": [
+      1
+    ],
+    "explanation": "explain() 用來檢視查詢的執行計畫，包含是否使用索引、掃描文件數等，是效能調校的重要工具。",
+    "wrong_answer_explanations": {
+      "0": "複寫延遲需使用 rs.printSecondaryReplicationInfo() 等工具查看。",
+      "2": "磁碟使用量需查看 dbStats／collStats。",
+      "3": "目前連線數需使用 db.currentOp() 或 serverStatus 查看。"
+    },
+    "keywords": [
+      "explain",
+      "query plan"
+    ],
+    "difficulty": "easy",
+    "source": "self-authored",
+    "objective_id": "DBA-IDX-002",
+    "source_type": "self-authored",
+    "source_refs": [],
+    "verification_status": "PROTOTYPE_ONLY"
+  },
+  {
+    "question_id": "IDX-003",
+    "topic_code": "IDX-1",
+    "question_type": "multiple",
+    "question": "Which of the following statements about compound indexes are true?",
+    "options": [
+      "Field order in a compound index matters for which queries can use it",
+      "A compound index can support queries on a prefix of its indexed fields",
+      "Compound indexes can include at most two fields",
+      "MongoDB can use a compound index for equality and range queries together"
+    ],
+    "correct_answer": [
+      0,
+      1,
+      3
+    ],
+    "explanation": "複合索引的欄位順序決定了哪些查詢能有效利用索引（prefix 規則），且能同時支援等值與範圍查詢。",
+    "wrong_answer_explanations": {
+      "2": "複合索引可以包含多個欄位（上限遠高於兩個），並沒有「最多兩個欄位」的限制。"
+    },
+    "keywords": [
+      "compound index",
+      "prefix"
+    ],
+    "difficulty": "hard",
+    "source": "self-authored",
+    "objective_id": "DBA-IDX-003",
+    "source_type": "self-authored",
+    "source_refs": [],
+    "verification_status": "PROTOTYPE_ONLY"
+  },
+  {
+    "question_id": "IDX-004",
+    "topic_code": "IDX-1",
+    "objective_id": "DBA-IDX-001",
+    "question_type": "single",
+    "question": "A collection's documents each have a 'tags' field that stores an array of strings. A DBA runs db.collection.createIndex({ tags: 1 }). What type of index does MongoDB create?",
+    "options": [
+      "A multikey index, automatically detected because 'tags' contains array values",
+      "A text index, because arrays of strings are treated as searchable text",
+      "A hashed index, because MongoDB hashes array fields by default",
+      "The command fails, because array fields cannot be indexed with createIndex()"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "當索引欄位的值是陣列時，MongoDB 會自動將該索引視為 multikey 索引，為陣列中的每個不同元素各自建立一筆索引項目指向同一份文件，不需要額外語法宣告。",
+    "wrong_answer_explanations": {
+      "1": "text 索引需要在建立索引時明確指定型別為 \"text\"（例如 { tags: \"text\" }），單純建立 { tags: 1 } 不會自動變成 text 索引。",
+      "2": "hashed 索引同樣需要明確指定型別為 \"hashed\"，而且 hashed 索引不支援陣列欄位，若欄位含陣列值反而會出錯或受限。",
+      "3": "陣列欄位可以正常建立索引，MongoDB 會將其識別為 multikey 索引，指令不會失敗。"
+    },
+    "keywords": [
+      "multikey index",
+      "array",
+      "index types"
+    ],
+    "difficulty": "easy",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/index-multikey/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "IDX-005",
+    "topic_code": "IDX-1",
+    "objective_id": "DBA-IDX-001",
+    "question_type": "single",
+    "question": "A collection has two array fields, 'tags' and 'categories', plus a scalar field 'status'. Which compound index can MongoDB actually create on this collection?",
+    "options": [
+      "{ tags: 1, status: 1 } — only one field (tags) is an array, the other is scalar",
+      "{ tags: 1, categories: 1 } — indexing both array fields together in one compound index",
+      "Both of the above are equally supported, since MongoDB has no restriction on array fields in compound indexes",
+      "Neither, since array fields cannot appear in any compound index"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "MongoDB 限制一個複合 multikey 索引中最多只能有一個欄位是陣列（會展開成多個索引項目的欄位），因此 { tags: 1, status: 1 } 合法，但 { tags: 1, categories: 1 } 這種兩個陣列欄位同時出現在同一個複合索引中的做法不被允許。",
+    "wrong_answer_explanations": {
+      "1": "官方文件明確規定複合 multikey 索引中最多只能有一個陣列欄位，若已存在這類索引，插入會違反此限制的文件亦會被拒絕。",
+      "2": "MongoDB 對複合索引中的陣列欄位數量有明確限制（最多一個），並非沒有限制。",
+      "3": "只有「同一個複合索引中出現兩個以上陣列欄位」是被禁止的，單一陣列欄位搭配其他純量欄位的複合索引是完全合法且常見的用法。"
+    },
+    "keywords": [
+      "multikey index",
+      "compound index",
+      "array"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/index-multikey/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "IDX-006",
+    "topic_code": "IDX-1",
+    "objective_id": "DBA-IDX-001",
+    "question_type": "single",
+    "question": "A DBA is choosing a shard key for a collection whose candidate shard key field values increase monotonically over time (e.g. an incrementing counter or a recent timestamp). Why might the DBA choose a hashed index on this field instead of a normal ranged index?",
+    "options": [
+      "To distribute writes evenly across shards and avoid concentrating new writes on a single shard (a write hotspot)",
+      "To enable efficient range queries such as 'find all values between X and Y' on that field",
+      "To allow the field to safely store array values",
+      "To enforce a unique constraint directly on the hashed field"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "遞增欄位（如 ObjectId 或時間戳）若直接以範圍分片（ranged sharding），新資料會集中寫入同一個分片區間，造成寫入熱點。改用 hashed 索引作為 shard key，可以將原本連續遞增的值打散成看似隨機的雜湊值，使寫入平均分散到各個 shard。",
+    "wrong_answer_explanations": {
+      "1": "hashed 索引無法支援範圍查詢，因為雜湊後的值不再保有原始數值的順序關係，範圍查詢反而是 hashed 索引的限制而非用途。",
+      "2": "hashed 索引不支援陣列欄位，欄位中若含陣列值甚至無法建立或插入 hashed 索引。",
+      "3": "hashed 索引不能直接搭配 unique 限制，若需要唯一性限制，須額外建立一個非 hashed 的唯一索引。"
+    },
+    "keywords": [
+      "hashed index",
+      "sharding",
+      "scenario"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/index-hashed/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "IDX-007",
+    "topic_code": "IDX-1",
+    "objective_id": "DBA-IDX-001",
+    "question_type": "single",
+    "question": "A collection already has a text index spanning the 'title' and 'description' fields. A developer now asks the DBA to also add full-text search support on a 'comments' field. What must the DBA do?",
+    "options": [
+      "Drop the existing text index and create one new text index that covers all the desired fields together, since a collection can have at most one text index",
+      "Simply create an additional separate text index on 'comments'; MongoDB supports multiple text indexes per collection",
+      "Convert the 'comments' field to a hashed index to support text search",
+      "Add 'comments' as a normal ascending field to the existing compound index without changing its type"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "MongoDB 規定一個集合最多只能有一個 text 索引，但這一個 text 索引可以涵蓋多個欄位。因此要讓 'comments' 也支援全文搜尋，必須先移除既有的 text 索引，再建立一個包含 title、description、comments 三個欄位的新 text 索引。",
+    "wrong_answer_explanations": {
+      "1": "官方文件明確限制每個集合只能有一個 text 索引，嘗試在同一集合建立第二個 text 索引會失敗。",
+      "2": "hashed 索引是針對雜湊值做等值比對與分片使用，並不支援 $text 全文搜尋語法，無法取代 text 索引的功能。",
+      "3": "text 索引欄位必須以 \"text\" 型別加入索引定義，不能直接把欄位以一般升冪（1）方式加進既有索引來取得全文搜尋能力。"
+    },
+    "keywords": [
+      "text index",
+      "index types",
+      "scenario"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/index-text/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "IDX-008",
+    "topic_code": "IDX-1",
+    "objective_id": "DBA-IDX-002",
+    "question_type": "single",
+    "question": "In the output of explain(), what does a winning plan whose stage is 'COLLSCAN' indicate?",
+    "options": [
+      "MongoDB scanned every document in the collection sequentially, without using any index",
+      "MongoDB used an index to locate the matching documents",
+      "The query was fully covered by an index and needed no document lookup",
+      "MongoDB used a hashed index to satisfy the query"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "COLLSCAN 代表 collection scan（全集合掃描），表示 MongoDB 沒有使用任何索引，而是逐一檢視集合中的每一份文件來篩選符合條件的資料，通常是效能不佳的訊號。",
+    "wrong_answer_explanations": {
+      "1": "使用索引掃描的階段名稱是 IXSCAN，不是 COLLSCAN；出現 COLLSCAN 正代表沒有使用索引。",
+      "2": "被索引完全覆蓋（covered query）的查詢，執行計畫中不會出現 FETCH 階段抓取文件本體，更不會是效能較差的 COLLSCAN。",
+      "3": "使用 hashed 索引時，執行計畫會顯示 IXSCAN 並標明索引類型，而不是 COLLSCAN。"
+    },
+    "keywords": [
+      "explain",
+      "COLLSCAN",
+      "query plan"
+    ],
+    "difficulty": "easy",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/tutorial/analyze-query-plan/",
+      "https://www.mongodb.com/docs/manual/reference/explain-results/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "IDX-009",
+    "topic_code": "IDX-1",
+    "objective_id": "DBA-IDX-002",
+    "question_type": "multiple",
+    "question": "For a query to be a 'covered query' — one satisfied entirely by an index without MongoDB examining any documents — which of the following must all be true? (Select all that apply.)",
+    "options": [
+      "All fields used in the query's filter conditions are part of the index",
+      "All fields returned in the query's projection are also part of that same index",
+      "None of the fields involved are equal to null in the matching documents",
+      "The query must use the $text operator on at least one field"
+    ],
+    "correct_answer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "覆蓋查詢（covered query）需要同時滿足：查詢條件用到的欄位都在索引裡、回傳（projection）出去的欄位也都在同一個索引裡，並且相關欄位在文件中都不是 null（因為 null 值在索引鍵與缺少欄位時的表示方式無法區分，MongoDB 仍需存取文件本體確認）。",
+    "wrong_answer_explanations": {
+      "3": "text 索引本身無法覆蓋查詢（text index 不支援 covered query），使用 $text 運算子反而與覆蓋查詢無關，也不是覆蓋查詢的必要條件。"
+    },
+    "keywords": [
+      "covered query",
+      "explain",
+      "index"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/query-optimization/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "IDX-010",
+    "topic_code": "IDX-1",
+    "objective_id": "DBA-IDX-002",
+    "question_type": "single",
+    "question": "A DBA runs explain('executionStats') on a query and sees an IXSCAN stage feeding into a FETCH stage. totalKeysExamined equals nReturned, and totalDocsExamined also equals nReturned but is much smaller than the total collection size. What can the DBA conclude?",
+    "options": [
+      "The index efficiently narrowed down the matching documents (good selectivity), though the query is not a covered query since a FETCH stage still occurred",
+      "The query performed a full collection scan",
+      "The query is a covered query and required no document fetch at all",
+      "The index was ignored and the planner fell back to a natural order scan"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "IXSCAN 接著 FETCH，代表 MongoDB 先用索引找出候選文件的位置，再去抓取實際文件內容，這代表查詢並非完全被索引覆蓋（否則不會有 FETCH 階段）。但因為 totalKeysExamined 與 totalDocsExamined 都等於 nReturned，且遠小於集合總文件數，代表索引的篩選效果很好，沒有浪費檢視大量不相關的索引項或文件。",
+    "wrong_answer_explanations": {
+      "1": "全集合掃描的計畫階段會是 COLLSCAN，而不是 IXSCAN + FETCH；此處出現 IXSCAN 代表確實使用了索引。",
+      "2": "覆蓋查詢（covered query）的執行計畫中不會出現 FETCH 階段，因為所有需要的欄位都能直接從索引取得，不需回頭抓取文件；此處出現 FETCH，代表這不是覆蓋查詢。",
+      "3": "執行計畫中出現 IXSCAN 且 totalKeysExamined 等於 nReturned，代表索引確實被有效使用，並沒有被忽略。"
+    },
+    "keywords": [
+      "explain",
+      "IXSCAN",
+      "FETCH",
+      "scenario"
+    ],
+    "difficulty": "hard",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/tutorial/analyze-query-plan/",
+      "https://www.mongodb.com/docs/manual/reference/explain-results/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "IDX-011",
+    "topic_code": "IDX-1",
+    "objective_id": "DBA-IDX-003",
+    "question_type": "multiple",
+    "question": "Given a compound index { item: 1, location: 1, stock: 1 }, which of the following queries can use this index as an index prefix? (Select all that apply.)",
+    "options": [
+      "A query filtering on 'item' only",
+      "A query filtering on 'item' and 'location'",
+      "A query filtering on 'location' only",
+      "A query filtering on 'item', 'location', and 'stock' together"
+    ],
+    "correct_answer": [
+      0,
+      1,
+      3
+    ],
+    "explanation": "複合索引的「前綴（prefix）」是指從索引最左邊欄位開始、連續取用的欄位子集合。{item}、{item, location}、以及完整的 {item, location, stock} 都是合法的前綴，因此都能用這個索引；但單獨查詢 location（略過最左邊的 item）並不構成前綴，無法有效利用此索引。",
+    "wrong_answer_explanations": {
+      "2": "location 不是索引最左邊的欄位，單獨用 location 查詢並未從索引最左側開始連續取用欄位，因此不構成此索引的前綴，MongoDB 無法有效利用這個複合索引來支援這個查詢。"
+    },
+    "keywords": [
+      "compound index",
+      "index prefix"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/index-compound/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "IDX-012",
+    "topic_code": "IDX-1",
+    "objective_id": "DBA-IDX-003",
+    "question_type": "multiple",
+    "question": "A compound index is defined as { a: 1, b: -1 }. Which sort specifications can this index support directly, without an in-memory sort? (Select all that apply.)",
+    "options": [
+      "sort({ a: 1, b: -1 }) — the same direction as the index was defined",
+      "sort({ a: -1, b: 1 }) — the fully reversed direction of the index",
+      "sort({ a: 1, b: 1 })",
+      "sort({ a: -1, b: -1 })"
+    ],
+    "correct_answer": [
+      0,
+      1
+    ],
+    "explanation": "MongoDB 可以正向或反向掃描整個索引來支援排序。對於索引 {a:1, b:-1}，正向掃描直接支援 sort({a:1, b:-1})，而完全反向掃描則支援 sort({a:-1, b:1})；但只反轉其中一個欄位方向（如 {a:1,b:1} 或 {a:-1,b:-1}）會與索引鍵順序不一致，無法只靠這個索引達成，需要額外的記憶體內排序。",
+    "wrong_answer_explanations": {
+      "2": "此排序只反轉了 b 欄位的方向，與索引 {a:1, b:-1} 的鍵值順序（無論正向或完全反向）都不一致，因此無法只靠此索引完成排序。",
+      "3": "此排序同樣只反轉了 a 欄位的方向，未整體反轉，與索引鍵值順序不一致，需要額外的記憶體內排序。"
+    },
+    "keywords": [
+      "compound index",
+      "sort",
+      "index prefix"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/tutorial/sort-results-with-indexes/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "IDX-013",
+    "topic_code": "IDX-1",
+    "objective_id": "DBA-IDX-003",
+    "question_type": "single",
+    "question": "A DBA is designing a compound index to support the query db.orders.find({ status: \"shipped\", amount: { $gt: 100 } }).sort({ orderDate: -1 }). Following the ESR (Equality, Sort, Range) guideline, what is the best field order for the compound index?",
+    "options": [
+      "{ status: 1, orderDate: -1, amount: 1 } — equality field first, sort field second, range field last",
+      "{ amount: 1, status: 1, orderDate: -1 } — range field first",
+      "{ orderDate: -1, status: 1, amount: 1 } — sort field first",
+      "{ status: 1, amount: 1, orderDate: -1 } — equality then range then sort"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "ESR 原則建議複合索引的欄位順序依序為：等值條件（Equality，此例為 status）、排序欄位（Sort，此例為 orderDate）、範圍條件（Range，此例為 amount）。這樣可以先用等值條件快速縮小範圍，再直接用索引順序完成排序，最後才在已縮小的範圍內套用範圍條件過濾，效率最佳。",
+    "wrong_answer_explanations": {
+      "1": "把範圍條件（amount）放在最前面，會讓索引無法先用等值條件精準縮小範圍，也破壞了後續欄位可用於排序的順序，效率較差。",
+      "2": "把排序欄位放在等值欄位之前，會讓索引無法先利用等值條件過濾，效率不如先等值後排序。",
+      "3": "把範圍欄位放在排序欄位之前，會讓索引在範圍條件之後失去可用於排序的連續鍵順序，導致仍需額外的記憶體內排序。"
+    },
+    "keywords": [
+      "compound index",
+      "ESR",
+      "scenario"
+    ],
+    "difficulty": "hard",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/index-compound/",
+      "https://www.mongodb.com/docs/manual/core/query-optimization/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "IDX-014",
+    "topic_code": "IDX-1",
+    "objective_id": "DBA-IDX-003",
+    "question_type": "single",
+    "question": "An index is defined as { a: 1, b: 1, c: 1, d: 1 }. For which of the following queries can MongoDB use the index to avoid an in-memory sort on { c: 1 }?",
+    "options": [
+      "find({ a: 5, b: 10 }).sort({ c: 1 }) — equality conditions cover the preceding prefix fields a and b",
+      "find({ a: { $gt: 5 } }).sort({ c: 1 })",
+      "find().sort({ c: 1 }) with no filter at all",
+      "find({ c: 5 }).sort({ a: 1 })"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "若要用非前綴欄位（此例為 c）做排序而不需額外記憶體內排序，索引中排在該排序欄位之前的所有欄位（此例為 a、b）都必須在查詢條件中以「等值」比對出現。find({a:5, b:10}).sort({c:1}) 恰好符合這個條件，因此可以直接利用索引完成排序。",
+    "wrong_answer_explanations": {
+      "1": "a 欄位使用的是範圍條件（$gt）而非等值條件，範圍條件出現在排序欄位之前會中斷索引鍵的連續有序性，導致仍需額外的記憶體內排序。",
+      "2": "完全沒有等值條件過濾 a、b 欄位時，排序欄位 c 前面的鍵值並未固定，索引無法直接依 c 的順序連續走訪，需要額外的記憶體內排序。",
+      "3": "查詢條件用在 c 欄位、卻要對 a 欄位排序，順序與索引定義的欄位順序不一致（c 排在 a 之後），無法用這個索引避免記憶體內排序。"
+    },
+    "keywords": [
+      "compound index",
+      "sort",
+      "index prefix"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/tutorial/sort-results-with-indexes/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "IDX-015",
+    "topic_code": "indexing-query-performance",
+    "objective_id": "DBA-PERF-001",
+    "question_type": "single",
+    "question": "In explain('executionStats') output, a query shows totalDocsExamined: 50000 and nReturned: 12. What does this most likely indicate about the query?",
+    "options": [
+      "The query is inefficient — MongoDB examined far more documents than it returned, suggesting a missing index or a poorly selective index",
+      "The query is a covered query that required no document examination",
+      "The query used index intersection between two separate indexes",
+      "The query performed no work because nReturned is small"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "totalDocsExamined 遠大於 nReturned，代表 MongoDB 檢視了大量文件卻只有極少數符合條件並被回傳，這通常代表缺少合適的索引，或現有索引的篩選能力（selectivity）不足，是效能不佳的警訊。",
+    "wrong_answer_explanations": {
+      "1": "覆蓋查詢（covered query）代表 totalDocsExamined 應該是 0（完全不需檢視文件本體），與此處 totalDocsExamined 高達 50000 的情況完全相反。",
+      "2": "explain 輸出中若使用了索引交集，會在執行計畫中出現對應的 AND_SORTED 或 AND_HASH 之類的階段名稱，單看 totalDocsExamined 與 nReturned 的落差本身無法判斷是否使用了索引交集。",
+      "3": "nReturned 小只代表回傳結果少，並不代表查詢沒有做任何工作；totalDocsExamined 高達 50000 正說明背後檢視了大量文件，做了不少工。"
+    },
+    "keywords": [
+      "explain",
+      "totalDocsExamined",
+      "nReturned",
+      "query performance"
+    ],
+    "difficulty": "easy",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/explain-results/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "IDX-016",
+    "topic_code": "indexing-query-performance",
+    "objective_id": "DBA-PERF-001",
+    "question_type": "single",
+    "question": "A DBA examines an explain() plan and sees stages nested as SORT above FETCH above IXSCAN. What does the presence of the SORT stage indicate?",
+    "options": [
+      "MongoDB could not use the index to satisfy the requested sort order, and performed an additional in-memory sort after fetching the documents",
+      "The query was fully covered by the index and required no sorting at all",
+      "MongoDB performed a full collection scan instead of using the index",
+      "The SORT stage means MongoDB used index intersection to satisfy the query"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "當執行計畫中出現獨立的 SORT 階段（而不是排序直接由索引順序提供），代表索引雖然被用來篩選文件（IXSCAN + FETCH），但索引鍵的順序並不符合查詢要求的排序方式，因此 MongoDB 還需要額外做一次記憶體內排序。",
+    "wrong_answer_explanations": {
+      "1": "如果查詢真的完全由索引順序滿足排序需求，執行計畫中不會出現額外的 SORT 階段；出現 SORT 正代表沒有直接用索引完成排序。",
+      "2": "全集合掃描的階段名稱是 COLLSCAN，此處計畫仍包含 IXSCAN，代表確實使用了索引，只是排序順序與索引不完全吻合。",
+      "3": "索引交集會呈現對應的合併掃描階段（如 AND_SORTED），而不是單純的 SORT 階段；SORT 階段代表的是記憶體內排序，與索引交集是不同的概念。"
+    },
+    "keywords": [
+      "explain",
+      "SORT stage",
+      "in-memory sort",
+      "query performance"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/explain-results/",
+      "https://www.mongodb.com/docs/manual/tutorial/sort-results-with-indexes/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "IDX-017",
+    "topic_code": "indexing-query-performance",
+    "objective_id": "DBA-PERF-001",
+    "question_type": "single",
+    "question": "A query has no supporting index for either its filter conditions or its sort. Which combination of explain() stages would a DBA expect to see in the winning plan?",
+    "options": [
+      "A COLLSCAN stage followed by an in-memory SORT stage — MongoDB scans every document and then sorts the results in memory",
+      "An IXSCAN stage followed directly by a FETCH stage, with no SORT",
+      "A covered query with no FETCH stage at all",
+      "An index intersection between two single-field indexes"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "沒有任何索引可用時，MongoDB 必須先做全集合掃描（COLLSCAN）取得所有符合過濾條件的文件，再對這些結果額外做一次記憶體內排序（SORT），這是效能最差的組合情境之一。",
+    "wrong_answer_explanations": {
+      "1": "IXSCAN 代表使用了索引掃描，與題目「沒有任何支援索引」的前提矛盾。",
+      "2": "覆蓋查詢需要有支援查詢欄位與排序的索引存在，題目前提是完全沒有可用索引，因此不可能是覆蓋查詢。",
+      "3": "索引交集需要至少有可用的索引參與掃描；題目前提是沒有任何支援索引，因此不會出現索引交集。"
+    },
+    "keywords": [
+      "COLLSCAN",
+      "SORT",
+      "explain",
+      "query performance"
+    ],
+    "difficulty": "easy",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/explain-results/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "IDX-018",
+    "topic_code": "indexing-query-performance",
+    "objective_id": "DBA-PERF-001",
+    "question_type": "single",
+    "question": "A collection has an index { rated: 1, title: 1 }. A DBA runs db.movies.find({ rated: \"PG\" }, { title: 1, _id: 0 }). Why does this qualify as a covered query?",
+    "options": [
+      "Because the queried field (rated) and the returned field (title) are both present in the index, and _id is explicitly excluded from the projection, so MongoDB never needs to fetch the full document",
+      "Because the query uses a compound index at all, regardless of which fields are projected",
+      "Because the query returns fewer than 100 documents",
+      "Because the index { rated: 1, title: 1 } happens to be a multikey index"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "覆蓋查詢的條件是：查詢條件用到的欄位（rated）與投影（projection）回傳的欄位（title）都必須存在於同一個索引中，且預設會回傳的 _id 欄位（不在此索引中）必須被明確排除（{_id: 0}）。三個條件同時成立，MongoDB 才能只靠索引本身滿足整個查詢，不需要額外抓取文件內容。",
+    "wrong_answer_explanations": {
+      "1": "單純使用複合索引並不保證是覆蓋查詢，如果投影包含索引以外的欄位（例如未排除 _id），仍然需要額外抓取文件，就不是覆蓋查詢。",
+      "2": "覆蓋查詢與回傳文件筆數多寡無關，即使只回傳 1 筆或回傳上千筆，只要投影與過濾欄位都在索引內即可能是覆蓋查詢。",
+      "3": "此索引欄位 rated、title 皆為純量欄位，並非陣列，因此不是 multikey 索引；覆蓋查詢的成立與索引是否為 multikey 無關。"
+    },
+    "keywords": [
+      "covered query",
+      "compound index",
+      "scenario"
+    ],
+    "difficulty": "hard",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/query-optimization/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "IDX-019",
+    "topic_code": "indexing-query-performance",
+    "objective_id": "DBA-PERF-001",
+    "question_type": "single",
+    "question": "A 'status' field has only two possible values, 'active' and 'inactive', roughly evenly split across 10 million documents. A DBA is considering a single-field index on 'status' alone to speed up find({ status: \"active\" }). What is the most likely outcome?",
+    "options": [
+      "The index provides little benefit, because 'status' has low selectivity/cardinality — roughly half the collection still matches, so scanning the index may not be much faster than a collection scan",
+      "The index guarantees the query becomes a covered query",
+      "The index will always outperform a collection scan, regardless of how the values are distributed",
+      "MongoDB automatically converts this index into a hashed index because there are only two values"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "selectivity（選擇性）描述查詢條件相對於集合大小能篩掉多少比例的文件。status 欄位只有兩個值且分布平均，代表任何一個值大約會符合集合中一半的文件，選擇性很低；即使建立索引，仍需檢視大量索引項目與文件，效能提升可能有限，甚至不一定比全集合掃描快多少。",
+    "wrong_answer_explanations": {
+      "1": "是否為覆蓋查詢取決於查詢條件與投影欄位是否都涵蓋在索引內，與該欄位的選擇性高低無關；此題只提到過濾條件，並未確保投影欄位也在索引內。",
+      "2": "官方文件明白指出，選擇性低的查詢即使有索引，效能提升也可能有限，並不保證一定優於全集合掃描，需要實際測量比較。",
+      "3": "索引型別（如 hashed）需要在建立索引時明確指定，不會因為欄位只有兩種值就被 MongoDB 自動轉換型別。"
+    },
+    "keywords": [
+      "selectivity",
+      "cardinality",
+      "single field index",
+      "scenario"
+    ],
+    "difficulty": "hard",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/tutorial/create-queries-that-ensure-selectivity/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "IDX-020",
+    "topic_code": "indexing-query-performance",
+    "objective_id": "DBA-PERF-001",
+    "question_type": "single",
+    "question": "A query without a supporting index needs to sort a result set whose memory footprint exceeds 100 megabytes. With default settings, what happens?",
+    "options": [
+      "MongoDB automatically writes temporary files to disk to complete the sort, unless allowDiskUse(false) is specified, in which case the query fails",
+      "The query silently returns the results unsorted",
+      "MongoDB automatically creates a supporting index to complete the sort",
+      "The result set is automatically truncated to exactly 100 megabytes"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "官方文件說明，若排序操作沒有索引可用，且需要排序的結果集記憶體用量超過 100 MB，MongoDB 預設會自動把暫存資料寫入磁碟以完成排序；只有在明確呼叫 allowDiskUse(false) 停用寫入磁碟的情況下，超過此限制的查詢才會直接失敗。",
+    "wrong_answer_explanations": {
+      "1": "排序要求會被履行（透過寫入磁碟的暫存檔案），而不是放棄排序直接回傳未排序的結果。",
+      "2": "MongoDB 不會因為記憶體內排序超過限制就自動建立索引，索引的建立需要由 DBA 或開發者主動執行 createIndex()。",
+      "3": "超過限制時的預設行為是寫入暫存磁碟檔案以繼續完成排序，而不是把結果集直接截斷或捨棄超出的部分。"
+    },
+    "keywords": [
+      "sort",
+      "memory limit",
+      "allowDiskUse",
+      "query performance"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/method/cursor.sort/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "IDX-021",
+    "topic_code": "indexing-query-performance",
+    "objective_id": "DBA-PERF-001",
+    "question_type": "single",
+    "question": "A query filters on a field that appears in two different indexes. During performance testing, the DBA suspects the query optimizer chose a less efficient index than expected. What tool can the DBA use to force MongoDB to execute the query with a specific index, in order to compare performance?",
+    "options": [
+      "cursor.hint(), specifying the desired index by name or by its key pattern",
+      "cursor.explain() alone, without combining it with anything else",
+      "db.collection.reIndex(), to force a specific index to be chosen",
+      "The $natural operator is the only way to force any particular index, no other index can be forced"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "hint() 可以覆寫查詢優化器預設挑選的索引，讓開發者或 DBA 明確指定要使用哪一個索引（可用索引名稱字串或索引鍵規格文件表示），常搭配 explain() 來比較不同索引的實際執行效能。",
+    "wrong_answer_explanations": {
+      "1": "explain() 本身只會回報目前查詢優化器選擇的（或候選的）執行計畫，並不能強制指定要使用哪個索引；需要搭配 hint() 才能強制指定索引後再用 explain() 觀察結果。",
+      "2": "reIndex() 的作用是重建索引本身（例如修復損毀的索引），並非用來指定查詢要使用哪一個既有索引執行。",
+      "3": "$natural 只是 hint() 的其中一種特殊參數，用來強制進行自然順序的集合掃描（略過索引），並非「唯一」能強制指定索引的方式；一般索引也能透過 hint() 指定。"
+    },
+    "keywords": [
+      "hint",
+      "index selection",
+      "scenario",
+      "query performance"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/method/cursor.hint/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "IDX-022",
+    "topic_code": "indexing-query-performance",
+    "objective_id": "DBA-PERF-001",
+    "question_type": "single",
+    "question": "A DBA wants to know whether MongoDB will combine two separate single-field indexes to satisfy one query that ANDs two conditions together. According to MongoDB's official indexing strategy guidance, what is generally true?",
+    "options": [
+      "MongoDB generally uses only one index to fulfill a query; a notable exception is that each clause of an $or query may use a different index",
+      "MongoDB always combines every available index that matches any field referenced in the query",
+      "MongoDB never uses more than one index for any query, including $or queries",
+      "Combining two indexes for one query is mandatory whenever two single-field indexes exist on the queried fields"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "官方索引策略文件指出：一般情況下，MongoDB 通常只用一個索引來滿足一個查詢；比較特別的例外是 $or 查詢，其中每一個 $or 子句可以各自使用不同的索引。這代表把多個索引結合使用（index intersection）並非一般查詢的常態行為。",
+    "wrong_answer_explanations": {
+      "1": "官方文件強調的是「通常只用一個索引」，而非只要欄位有對應索引就一定會全部合併使用。",
+      "2": "$or 查詢是明確被提及的例外情況，各子句可各自使用不同索引，因此並非「絕不使用超過一個索引」。",
+      "3": "使用多個索引並非強制或保證發生的行為，查詢優化器會依成本評估決定實際採用的執行計畫，是否合併索引並不是「只要存在就一定合併」。"
+    },
+    "keywords": [
+      "index intersection",
+      "query optimizer",
+      "indexing strategy"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/applications/indexes/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "IDX-023",
+    "topic_code": "indexing-query-performance",
+    "objective_id": "DBA-PERF-001",
+    "question_type": "single",
+    "question": "A DBA created one compound index { region: 1, category: 1, price: 1 } to support three different query patterns: (1) filter by region only, (2) filter by region and category, (3) filter by region and category with a sort/range on price. Why is this single compound index sufficient for all three patterns, instead of needing three separate indexes?",
+    "options": [
+      "Because MongoDB can use any leading prefix of a compound index — { region }, { region, category }, and the full { region, category, price } — to support each respective query pattern",
+      "Because MongoDB automatically creates hidden extra indexes behind the scenes for every possible field subset",
+      "Because compound indexes are always treated as multikey indexes internally",
+      "Because the 'price' field is stored as a hashed value inside the index"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "複合索引可以被它的前綴（prefix）子集合共用：{region}、{region, category}、以及完整的 {region, category, price} 都是這個複合索引合法的前綴，因此同一個索引就能同時支援這三種查詢型態，不需要為每種查詢型態各自建立獨立的索引，可節省儲存空間與寫入時的索引維護成本。",
+    "wrong_answer_explanations": {
+      "1": "MongoDB 不會自動幫一個複合索引產生額外的隱藏索引；能支援多種查詢型態，是因為前綴本身就可以被重複使用，而不是背後偷偷建立了更多索引。",
+      "2": "只有當索引鍵對應到的欄位值是陣列時，該索引才會被視為 multikey 索引；此例中 region、category、price 皆為純量欄位，並非因為是複合索引就自動變成 multikey。",
+      "3": "此索引使用一般升冪（1）方式定義每個欄位，並未宣告任何欄位為 hashed 型別；索引前綴能重複使用的原因與是否雜湊無關。"
+    },
+    "keywords": [
+      "compound index",
+      "index prefix",
+      "scenario",
+      "query performance"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/core/index-compound/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "IDX-024",
+    "topic_code": "indexing-query-performance",
+    "objective_id": "DBA-PERF-001",
+    "question_type": "single",
+    "question": "A DBA reviews explain('executionStats') for a range query. The results show totalKeysExamined: 8000, nReturned: 40, and totalDocsExamined: 40 (an IXSCAN feeding a FETCH stage). What does the large gap between totalKeysExamined and nReturned most likely indicate?",
+    "options": [
+      "The index bounds being scanned are too broad relative to the query's actual selectivity — for example, a range condition is not tightly bounded by the compound index's leading fields — even though the subsequent FETCH still filtered correctly to 40 documents",
+      "The query is a covered query, since totalDocsExamined equals nReturned",
+      "The collection has no index at all and is doing a full scan",
+      "MongoDB used index intersection between two separate indexes to satisfy this query"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "totalKeysExamined 遠大於 nReturned，代表索引掃描檢查了大量索引項目（例如某個範圍條件的邊界設定得太寬，或複合索引中排在前面的欄位無法有效收斂範圍），雖然最終透過 FETCH 篩選出正確的 40 筆文件，但索引掃描本身的效率並不理想，值得檢視索引欄位順序或範圍條件是否可以優化。",
+    "wrong_answer_explanations": {
+      "1": "覆蓋查詢的執行計畫中不會出現 FETCH 階段，此題明確有 IXSCAN 接 FETCH，代表仍需額外抓取文件本體，並非覆蓋查詢；totalDocsExamined 等於 nReturned 只代表抓到的文件都符合條件，不代表沒有做 FETCH。",
+      "2": "此題出現 IXSCAN 階段，代表確實使用了索引，並非全集合掃描；若真的沒有索引，計畫階段應為 COLLSCAN。",
+      "3": "索引交集通常會在執行計畫中顯示對應的合併掃描階段名稱；單一 IXSCAN 接 FETCH 的結構，看不出有使用索引交集的跡象。"
+    },
+    "keywords": [
+      "explain",
+      "totalKeysExamined",
+      "index bounds",
+      "scenario"
+    ],
+    "difficulty": "hard",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/explain-results/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "IDX-025",
+    "topic_code": "indexing-query-performance",
+    "objective_id": "DBA-PERF-001",
+    "question_type": "single",
+    "question": "Queries on the orders collection frequently filter by the customerId field. There is currently no index on that field, and these queries are running slowly. Which command directly addresses this?",
+    "options": [
+      "db.orders.createIndex({ customerId: 1 })",
+      "db.orders.getIndexes()",
+      "db.orders.find({ customerId: 123 }).explain('executionStats')",
+      "db.orders.reIndex()"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "createIndex 針對指定欄位建立新索引，是解決「這個欄位查詢很慢、目前沒有索引」問題的直接做法；診斷（explain/getIndexes）可以確認問題存在，但本身不會改善效能，真正的修復動作是建立索引。",
+    "wrong_answer_explanations": {
+      "1": "getIndexes 只是查看現有索引，不會建立新索引，無法改善查詢效能。",
+      "2": "explain() 可以診斷目前查詢有沒有用到索引，但本身不會建立索引，是診斷步驟不是修復步驟。",
+      "3": "reIndex() 是重建「現有」索引（例如索引損毀時），對於「根本沒有這個索引」的情況沒有幫助。"
+    },
+    "keywords": [
+      "createIndex",
+      "query performance",
+      "remediation"
+    ],
+    "difficulty": "easy",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/method/db.collection.createIndex/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  },
+  {
+    "question_id": "IDX-026",
+    "topic_code": "IDX-1",
+    "objective_id": "DBA-IDX-001",
+    "question_type": "single",
+    "question": "An index named customerId_1 on the orders collection has been confirmed to be unused by any query, and its storage overhead is slowing down writes. You need to remove only this one index, without affecting any other index on the collection. Which command should you run?",
+    "options": [
+      "db.orders.dropIndex('customerId_1')",
+      "db.orders.dropIndexes()",
+      "db.orders.getIndexes()",
+      "db.createCollection('orders')"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "dropIndex 加上明確的索引名稱，只會移除指定的那一個索引，不影響其他索引；這跟不指名的 dropIndexes()（會移除該 collection 上除了 _id 以外的所有索引）是完全不同風險等級的操作，混用兩者是常見的實務失誤。",
+    "wrong_answer_explanations": {
+      "1": "dropIndexes()（不指名）會移除這個 collection 上除了 _id 以外的所有索引，範圍遠大於「只移除一個」的需求，風險太高。",
+      "2": "getIndexes() 只是查詢，不會刪除索引。",
+      "3": "createCollection 是建立集合，跟移除索引完全無關。"
+    },
+    "keywords": [
+      "dropIndex",
+      "dropIndexes",
+      "index management risk"
+    ],
+    "difficulty": "medium",
+    "source": "official_documentation",
+    "source_type": "official_documentation",
+    "source_refs": [
+      "https://www.mongodb.com/docs/manual/reference/method/db.collection.dropIndex/",
+      "https://www.mongodb.com/docs/manual/reference/method/db.collection.dropIndexes/"
+    ],
+    "verification_status": "VERIFIED_DOCUMENTATION"
+  }
+]

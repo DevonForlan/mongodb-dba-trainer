@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Review — MongoDB DBA Trainer</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body data-page="review">
+<div class="app-shell">
+  <aside class="sidebar" id="shell-sidebar"></aside>
+  <div class="app-main">
+    <header class="top-header" id="shell-header"></header>
+    <main class="content">
+
+      <section class="card">
+        <div class="card-body" style="display:flex; align-items:center; justify-content:space-between; gap: var(--space-4); flex-wrap:wrap;">
+          <div>
+            <div class="metric-value" id="due-count-value">—</div>
+            <div class="metric-label" id="due-count-label">questions due today</div>
+          </div>
+          <div id="start-block" class="hidden">
+            <button class="btn btn-primary" id="start-review-btn" type="button">Start Review</button>
+          </div>
+        </div>
+        <div class="empty-state" id="empty-block" style="display:none;">
+          <div class="empty-state-title">You're all caught up.</div>
+          <p class="text-body text-muted">No review questions are due today.</p>
+          <a href="/weakness.html"><button class="btn btn-primary" type="button">Practice Weak Areas</button></a>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">Due Items</h2></div>
+        <div class="card-body table-scroll">
+          <table id="review-table">
+            <thead>
+              <tr><th>Domain</th><th>Topic</th><th>Due Date</th><th class="num">Streak</th><th>Status</th></tr>
+            </thead>
+            <tbody id="review-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script src="/js/shell.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/review.js"></script>
+</body>
+</html>

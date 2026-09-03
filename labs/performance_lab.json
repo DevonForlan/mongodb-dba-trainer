@@ -1,0 +1,134 @@
+{
+  "lab_id": "performance-lab",
+  "title": "Query Performance Lab",
+  "domain": "Performance",
+  "difficulty": "medium",
+  "objectives": [
+    "Recognize a full collection scan (COLLSCAN) in an explain() plan",
+    "Create a single-field index and see the plan switch to an index scan (IXSCAN)",
+    "Create a compound index and understand how field order affects which queries it can serve",
+    "See how an index can satisfy a sort as well as a filter",
+    "Read basic operation-counter diagnostics from serverStatus"
+  ],
+  "prerequisites": [
+    "Docker Desktop (or the Docker daemon) running on this machine",
+    "The lab replica set started and initiated (see the Replica Set Operations Lab, or just click Start Lab below)"
+  ],
+  "requires_docker": true,
+  "docker_backend": "replica-set",
+  "steps": [
+    {
+      "step_id": "seed-performance-dataset",
+      "title": "1. Seed a Deterministic Dataset",
+      "instructions": [
+        "Click \"Run This Step\" to insert 500 documents into perfdemo.events — a small, fixed, non-random dataset built just for this lab.",
+        "Each document has a category (\"A\" or \"B\", alternating) and a ts (timestamp-like integer)."
+      ],
+      "hints": [
+        "500 documents is enough to make COLLSCAN vs IXSCAN behavior obvious without making the lab slow to reset or reseed."
+      ],
+      "expected_outcome": "perfdemo.events has exactly 500 documents.",
+      "validation": { "type": "command_check", "check": "success_contains", "expect": "500" },
+      "action": {
+        "kind": "mongosh",
+        "js": "const db2 = db.getSiblingDB('perfdemo'); db2.events.drop(); const docs = []; for (let i = 0; i < 500; i++) { docs.push({ category: i % 2 === 0 ? 'A' : 'B', ts: i, value: i % 100 }); } db2.events.insertMany(docs); print(db2.events.countDocuments({}));"
+      }
+    },
+    {
+      "step_id": "query-without-index",
+      "title": "2. Query Without an Index (COLLSCAN)",
+      "instructions": [
+        "Click \"Run This Step\" to run explain('executionStats') on a query filtering by category, before any index exists on that field."
+      ],
+      "hints": [
+        "stage: 'COLLSCAN' means MongoDB checked every document in the collection one by one — with only 500 documents it's fast, but the same query on a multi-million-document collection would be very slow."
+      ],
+      "expected_outcome": "The winning plan's stage is COLLSCAN — a full collection scan.",
+      "validation": { "type": "command_check", "check": "success_contains", "expect": "COLLSCAN" },
+      "action": {
+        "kind": "mongosh",
+        "js": "printjson(db.getSiblingDB('perfdemo').events.find({ category: 'B' }).explain('executionStats').queryPlanner.winningPlan);"
+      }
+    },
+    {
+      "step_id": "create-index-on-category",
+      "title": "3. Create an Index on category",
+      "instructions": [
+        "Click \"Run This Step\" to create a single-field ascending index on category."
+      ],
+      "hints": [
+        "createIndex returns the name of the index it created — for a single field {category: 1} that name defaults to \"category_1\"."
+      ],
+      "expected_outcome": "A new index named category_1 exists on perfdemo.events.",
+      "validation": { "type": "command_check", "check": "success_contains", "expect": "category_1" },
+      "action": {
+        "kind": "mongosh",
+        "js": "printjson(db.getSiblingDB('perfdemo').events.createIndex({ category: 1 }));"
+      }
+    },
+    {
+      "step_id": "compare-explain-after-index",
+      "title": "4. Compare explain() After Indexing (IXSCAN)",
+      "instructions": [
+        "Click \"Run This Step\" to run the exact same query from step 2 again and compare the winning plan."
+      ],
+      "hints": [
+        "Same query, same data — the only thing that changed is the new index, and that alone flips the plan from COLLSCAN to IXSCAN."
+      ],
+      "expected_outcome": "The winning plan's stage is now IXSCAN — MongoDB used the category_1 index instead of scanning the whole collection.",
+      "validation": { "type": "command_check", "check": "success_contains", "expect": "IXSCAN" },
+      "action": {
+        "kind": "mongosh",
+        "js": "printjson(db.getSiblingDB('perfdemo').events.find({ category: 'B' }).explain('executionStats').queryPlanner.winningPlan);"
+      }
+    },
+    {
+      "step_id": "compound-index-behavior",
+      "title": "5. Compound Index Behavior",
+      "instructions": [
+        "Click \"Run This Step\" to create a compound index on {category: 1, ts: -1} — field order matters: this index can serve queries filtering on category alone, or category + ts together, but not ts alone."
+      ],
+      "hints": [
+        "A compound index's default name concatenates each field and direction, so {category: 1, ts: -1} becomes \"category_1_ts_-1\"."
+      ],
+      "expected_outcome": "A new compound index named category_1_ts_-1 exists on perfdemo.events.",
+      "validation": { "type": "command_check", "check": "success_contains", "expect": "category_1_ts_-1" },
+      "action": {
+        "kind": "mongosh",
+        "js": "printjson(db.getSiblingDB('perfdemo').events.createIndex({ category: 1, ts: -1 }));"
+      }
+    },
+    {
+      "step_id": "sort-index-interaction",
+      "title": "6. Sort/Index Interaction",
+      "instructions": [
+        "Click \"Run This Step\" to run a query that both filters by category AND sorts by ts descending, then check which index the plan uses."
+      ],
+      "hints": [
+        "Because the compound index is already sorted by ts descending within each category, MongoDB can satisfy the filter and the sort from the same index scan — no separate in-memory SORT stage needed."
+      ],
+      "expected_outcome": "The winning plan uses the category_1_ts_-1 compound index to satisfy both the filter and the sort in one pass.",
+      "validation": { "type": "command_check", "check": "success_contains", "expect": "category_1_ts_-1" },
+      "action": {
+        "kind": "mongosh",
+        "js": "printjson(db.getSiblingDB('perfdemo').events.find({ category: 'B' }).sort({ ts: -1 }).explain('executionStats').queryPlanner.winningPlan);"
+      }
+    },
+    {
+      "step_id": "serverstatus-diagnostics",
+      "title": "7. Basic serverStatus Diagnostics",
+      "instructions": [
+        "Click \"Run This Step\" to read the opcounters section of db.adminCommand({serverStatus: 1}) — a running count of queries, inserts, updates, and deletes served since the node started."
+      ],
+      "hints": [
+        "opcounters is cumulative since the node last started, not a live rate — for a rate, you'd sample it twice a known number of seconds apart and divide the difference."
+      ],
+      "expected_outcome": "You can read the current query operation counter from serverStatus.",
+      "validation": { "type": "command_check", "check": "success_contains", "expect": "opcounters.query=" },
+      "action": {
+        "kind": "mongosh",
+        "js": "const s = db.adminCommand({ serverStatus: 1 }); print('opcounters.query=' + s.opcounters.query);"
+      }
+    }
+  ]
+}

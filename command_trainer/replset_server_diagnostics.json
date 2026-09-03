@@ -1,0 +1,384 @@
+[
+  {
+    "scenario_id": "CMD-REPL-001",
+    "category": "Replica Set",
+    "command_type": "command_selection",
+    "difficulty": "easy",
+    "scenario": "You've connected to one member of a 3-node replica set and want to find out who is currently the Primary, who the Secondaries are, and the current health status of each member.",
+    "prompt": "Which command should you run?",
+    "options": [
+      "rs.status()",
+      "rs.conf()",
+      "db.serverStatus()",
+      "rs.printReplicationInfo()"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "rs.status() 回傳每個成員目前的 stateStr（PRIMARY/SECONDARY/...）、health、optime 等即時運作狀態，是查詢「現在誰是 Primary」最直接的指令。",
+    "wrong_answer_explanations": {
+      "1": "rs.conf() 回傳的是設定（members、priority、votes），不是即時運作狀態，看不出目前誰真的是 Primary。",
+      "2": "db.serverStatus() 是單一節點的伺服器層級統計資訊，不會列出整個 replica set 所有成員的角色。",
+      "3": "rs.printReplicationInfo() 印的是 oplog 的大小與時間範圍，不是成員角色。"
+    },
+    "key_parameters": []
+  },
+  {
+    "scenario_id": "CMD-REPL-002",
+    "category": "Replica Set",
+    "command_type": "output_interpretation",
+    "difficulty": "medium",
+    "scenario": "After running rs.status(), one member's output fragment looks like this:\n{ name: 'mongodb2:27017', stateStr: 'SECONDARY', health: 0, ... }",
+    "prompt": "What does this output fragment mean?",
+    "options": [
+      "mongodb2 cannot currently be reached by the querying node (it may be disconnected or down)",
+      "mongodb2 is a read-only backup node, and everything is normal",
+      "mongodb2 is currently performing an initial sync",
+      "mongodb2's priority has been set to 0, so it will never be elected Primary"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "health: 0 表示目前查詢節點無法聯繫上這個成員；stateStr 顯示的是它最後已知的角色，不代表它現在真的還在正常運作。health: 0 通常代表網路中斷或節點下線。",
+    "wrong_answer_explanations": {
+      "1": "如果一切正常，health 應該是 1，不是 0；stateStr 是 SECONDARY 本身沒問題，但 health: 0 才是真正的警訊。",
+      "2": "初始同步中的節點 stateStr 通常會顯示 STARTUP2，而不是 SECONDARY，而且 health 欄位跟同步狀態無關。",
+      "3": "priority 是在 rs.conf() 才看得到的設定值，rs.status() 的 health 欄位跟 priority 無關。"
+    },
+    "key_parameters": [
+      "health",
+      "stateStr"
+    ]
+  },
+  {
+    "scenario_id": "CMD-REPL-003",
+    "category": "Replica Set",
+    "command_type": "command_selection",
+    "difficulty": "medium",
+    "scenario": "You need to perform maintenance on the currently-running Primary (for example, an OS patch), and want to safely demote it to Secondary first so another node can take over, rather than shutting it down directly and causing an unplanned failover.",
+    "prompt": "Which command should you run on the Primary?",
+    "options": [
+      "rs.stepDown()",
+      "rs.reconfig()",
+      "rs.remove()",
+      "db.shutdownServer()"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "rs.stepDown() 讓目前的 Primary 主動放棄 Primary 角色並觸發一次選舉，是計畫性維護前最安全、乾淨的做法，還可以指定凍結時間避免它馬上又被選回 Primary。",
+    "wrong_answer_explanations": {
+      "1": "rs.reconfig() 是用來修改整個 replica set 的成員設定（例如新增/移除成員、調整 priority），不是用來單純降級目前的 Primary。",
+      "2": "rs.remove() 會把一個成員整個踢出 replica set 設定，跟「暫時降級去做維護」的需求不符，維護完後還要重新加回來。",
+      "3": "db.shutdownServer() 直接關閉整個 mongod process，會造成非預期的 failover，不是計畫性降級的做法。"
+    },
+    "key_parameters": []
+  },
+  {
+    "scenario_id": "CMD-REPL-004",
+    "category": "Replica Set",
+    "command_type": "command_selection",
+    "difficulty": "medium",
+    "scenario": "You want to raise the priority of a particular Secondary member so it has a better chance of being elected Primary in future elections compared to the other members.",
+    "prompt": "Which command should you run?",
+    "options": [
+      "cfg = rs.conf(); cfg.members[n].priority = 2; rs.reconfig(cfg)",
+      "rs.stepDown()",
+      "db.adminCommand({ setParameter: 1, priority: 2 })",
+      "rs.add({ host: 'mongodb2:27017', priority: 2 })"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "修改成員的 priority 屬於 replica set 設定變更，標準流程是先用 rs.conf() 取得目前設定物件、修改對應成員的 priority 欄位，再用 rs.reconfig() 套用整份新設定。",
+    "wrong_answer_explanations": {
+      "1": "rs.stepDown() 只是讓目前 Primary 主動讓位一次，並不會永久改變任何成員的 priority 設定。",
+      "2": "setParameter 是用來調整 mongod 的伺服器層級參數（例如 log level），不是用來改 replica set 成員的 priority。",
+      "3": "rs.add() 是用來新增一個全新的成員進 replica set，這個成員已經存在，用 rs.add() 會報錯（成員已存在），正確做法是 reconfig。"
+    },
+    "key_parameters": [
+      "priority"
+    ]
+  },
+  {
+    "scenario_id": "CMD-REPL-005",
+    "category": "Replica Set",
+    "command_type": "output_interpretation",
+    "difficulty": "medium",
+    "scenario": "You run rs.printSecondaryReplicationInfo() on a Secondary node and see the following output for one member:\nsyncedTo: Mon Jan 01 2024 10:00:00 GMT+0000\n... behind the primary 1200 secs",
+    "prompt": "What does this output most directly tell you?",
+    "options": [
+      "This Secondary's replication is currently about 20 minutes behind the Primary",
+      "This Secondary has been offline for 20 minutes",
+      "The total oplog size is 1200 seconds worth of data",
+      "This Secondary will never catch up to the Primary"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "\"behind the primary\" 加上秒數，代表這個 Secondary 的複寫延遲（replication lag）——它目前套用到的最新 op 時間，落後 Primary 目前時間多少秒。1200 秒約等於 20 分鐘的延遲。",
+    "wrong_answer_explanations": {
+      "1": "落後的是複寫進度，不代表節點離線；如果節點真的離線，rs.status() 的 health 會顯示 0，而不是單純顯示延遲秒數。",
+      "2": "這是延遲時間，不是 oplog 大小；oplog 大小要看 rs.printReplicationInfo() 裡的 configured oplog size。",
+      "3": "延遲是可以追上的（只要 Primary 的寫入速度變慢或停止，Secondary 有機會追上），不代表永遠追不上。"
+    },
+    "key_parameters": [
+      "behind the primary"
+    ]
+  },
+  {
+    "scenario_id": "CMD-SRV-001",
+    "category": "Server",
+    "command_type": "command_selection",
+    "difficulty": "easy",
+    "scenario": "Users are reporting that the database feels slow to respond. You first want to check the server's overall connection count, memory usage, and uptime as basic health indicators.",
+    "prompt": "Which command should you run?",
+    "options": [
+      "db.serverStatus()",
+      "db.currentOp()",
+      "db.stats()",
+      "rs.status()"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "db.serverStatus() 回傳單一 mongod 節點的整體運作指標：連線數（connections）、記憶體、uptime、opcounters 等，是排查「伺服器整體健康狀況」的第一步。",
+    "wrong_answer_explanations": {
+      "1": "db.currentOp() 顯示的是目前正在執行中的個別 operation，適合查「哪個查詢卡住了」，不是整體伺服器健康狀態。",
+      "2": "db.stats() 是資料庫層級的儲存空間統計（collection 數量、資料大小），跟伺服器運作狀態無關。",
+      "3": "rs.status() 是 replica set 成員角色狀態，跟單一伺服器的健康指標是不同層面的資訊。"
+    },
+    "key_parameters": []
+  },
+  {
+    "scenario_id": "CMD-SRV-002",
+    "category": "Server",
+    "command_type": "command_selection",
+    "difficulty": "medium",
+    "scenario": "You suspect a query has been running for more than 30 seconds without finishing and is consuming significant resources. You want to first confirm whether such a long-running operation actually exists.",
+    "prompt": "Which command should you run?",
+    "options": [
+      "db.currentOp({ \"secs_running\": { $gte: 30 } })",
+      "db.serverStatus()",
+      "db.killOp()",
+      "explain()"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "db.currentOp() 可以搭配過濾條件（例如 secs_running），直接列出目前執行超過指定秒數的 operation，是找出「卡住的長查詢」最直接的做法。",
+    "wrong_answer_explanations": {
+      "1": "db.serverStatus() 只給整體統計數字，看不到個別 operation 的執行時間。",
+      "2": "db.killOp() 是用來終止一個已知 opid 的 operation，用之前得先靠 currentOp 找出是哪一個，順序不對。",
+      "3": "explain() 是分析一個查詢「預期會怎麼執行」，不是查看目前正在執行中的即時 operation 列表。"
+    },
+    "key_parameters": [
+      "secs_running"
+    ]
+  },
+  {
+    "scenario_id": "CMD-SRV-003",
+    "category": "Server",
+    "command_type": "command_selection",
+    "difficulty": "medium",
+    "scenario": "Using db.currentOp(), you find a query that has been consuming resources for too long and is confirmed safe to terminate; its opid is 12345.",
+    "prompt": "Which command should you run to terminate it?",
+    "options": [
+      "db.killOp(12345)",
+      "db.currentOp({ opid: 12345, kill: true })",
+      "rs.stepDown()",
+      "db.adminCommand({ shutdown: 1 })"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "db.killOp(opid) 是終止指定 operation 的標準指令，直接帶入從 currentOp() 找到的 opid。",
+    "wrong_answer_explanations": {
+      "1": "currentOp() 本身不接受 kill 參數來終止 operation，那是 killOp 的職責，兩個指令不能混用成這種語法。",
+      "2": "rs.stepDown() 是讓 Primary 讓位，跟終止單一個查詢完全無關。",
+      "3": "shutdown 會關閉整個 mongod process，範圍遠大於「終止一個查詢」，屬於過度且危險的操作。"
+    },
+    "key_parameters": [
+      "opid"
+    ]
+  },
+  {
+    "scenario_id": "CMD-SRV-004",
+    "category": "Server",
+    "command_type": "command_selection",
+    "difficulty": "medium",
+    "scenario": "You want to check the current values of the server's authentication-mechanism-related parameters, but you're not sure of the exact parameter name.",
+    "prompt": "Which type of command should you run?",
+    "options": [
+      "db.adminCommand({ getParameter: '*' })",
+      "db.serverStatus()",
+      "db.currentOp()",
+      "rs.conf()"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "getParameter 搭配 '*' 可以列出所有目前可查詢的伺服器參數與其目前值，適合在不確定完整參數名稱時先列出來查看，再視需要用明確參數名稱查詢單一值。",
+    "wrong_answer_explanations": {
+      "1": "serverStatus 回傳的是運作統計指標，不是伺服器啟動參數/設定值。",
+      "2": "currentOp 是查詢執行中的 operation，跟伺服器參數設定無關。",
+      "3": "rs.conf() 是 replica set 成員設定，不是伺服器層級參數。"
+    },
+    "key_parameters": [
+      "getParameter"
+    ]
+  },
+  {
+    "scenario_id": "CMD-SRV-005",
+    "category": "Server",
+    "command_type": "output_interpretation",
+    "difficulty": "medium",
+    "scenario": "The output fragment of db.serverStatus() is as follows:\nconnections: { current: 800, available: 51200, totalCreated: 120000 }",
+    "prompt": "What is this fragment most useful for determining?",
+    "options": [
+      "How many connections are currently in use, and how much connection headroom remains",
+      "How many replica set members are currently online",
+      "How much disk space the database is currently using",
+      "How many indexes are currently in use"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "connections.current 是目前使用中的連線數，available 是還可以再開多少連線，兩者合在一起可以判斷是否接近連線數上限（例如連線池設定或作業系統 file descriptor 限制）。",
+    "wrong_answer_explanations": {
+      "1": "replica set 成員數要看 rs.status()，跟 connections 欄位無關。",
+      "2": "磁碟空間要看 db.stats() 或 dbStats，connections 欄位純粹是連線數統計。",
+      "3": "索引使用情況要看 explain() 或 $indexStats，跟 connections 欄位無關。"
+    },
+    "key_parameters": [
+      "connections.current",
+      "connections.available"
+    ]
+  },
+  {
+    "scenario_id": "CMD-DIAG-001",
+    "category": "Diagnostics",
+    "command_type": "command_selection",
+    "difficulty": "easy",
+    "scenario": "You want to know the current document count, storage size, and index size of a particular collection (for example, orders).",
+    "prompt": "Which command should you run?",
+    "options": [
+      "db.orders.stats()",
+      "db.stats()",
+      "db.serverStatus()",
+      "db.orders.getIndexes()"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "db.<collection>.stats()（等同 collStats）回傳單一 collection 的文件數、平均文件大小、儲存大小、索引大小等詳細統計。",
+    "wrong_answer_explanations": {
+      "1": "db.stats()（dbStats）是整個資料庫層級的彙總統計，不會細分到單一 collection 的詳細數據。",
+      "2": "db.serverStatus() 是伺服器整體運作狀態，不含個別 collection 的儲存細節。",
+      "3": "getIndexes() 只列出索引定義本身，不含每個索引實際佔用的大小。"
+    },
+    "key_parameters": []
+  },
+  {
+    "scenario_id": "CMD-DIAG-002",
+    "category": "Diagnostics",
+    "command_type": "output_interpretation",
+    "difficulty": "medium",
+    "scenario": "The output fragment of db.orders.stats() is as follows:\n{ count: 5000000, avgObjSize: 512, storageSize: 3221225472, totalIndexSize: 1073741824 }",
+    "prompt": "Based on this output, which of the following statements is most accurate?",
+    "options": [
+      "This collection has 5 million documents, and the total index size is roughly one-third of the storage size",
+      "This collection has no indexes at all",
+      "This collection's average document size is 5000000 bytes",
+      "This collection is currently being re-indexed"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "count 是文件數（500 萬），storageSize 約 3GB，totalIndexSize 約 1GB，兩者比例大約 1:3，代表索引確實存在且佔用了相當比例的儲存空間。",
+    "wrong_answer_explanations": {
+      "1": "totalIndexSize 大於 0（約 1GB），代表這個 collection 有索引，並非沒有索引。",
+      "2": "avgObjSize 是平均文件大小（512 bytes），不是文件數量；文件數量是 count 欄位。",
+      "3": "stats() 只是靜態統計快照，不會顯示「目前是否正在重建索引」這種進行式操作狀態。"
+    },
+    "key_parameters": [
+      "count",
+      "storageSize",
+      "totalIndexSize"
+    ]
+  },
+  {
+    "scenario_id": "CMD-DIAG-003",
+    "category": "Diagnostics",
+    "command_type": "command_selection",
+    "difficulty": "medium",
+    "scenario": "You suspect that one Secondary in a replica set is significantly behind on replication, and want to confirm roughly how much time remains in the oplog window (how far back in history it can still recover).",
+    "prompt": "Which command should you run?",
+    "options": [
+      "rs.printReplicationInfo()",
+      "db.orders.stats()",
+      "db.currentOp()",
+      "db.serverStatus().connections"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "rs.printReplicationInfo() 印出 oplog 的設定大小、目前實際涵蓋的時間範圍（從最早到最新的 op 時間），可以用來判斷「如果 Secondary 落後太多，會不會超出 oplog 涵蓋範圍」。",
+    "wrong_answer_explanations": {
+      "1": "collection stats 是儲存空間統計，跟 oplog 時間窗完全無關。",
+      "2": "currentOp 是查看目前執行中的 operation，不是 oplog 涵蓋範圍。",
+      "3": "connections 統計只跟連線數有關，跟複寫、oplog 無關。"
+    },
+    "key_parameters": []
+  },
+  {
+    "scenario_id": "CMD-DIAG-004",
+    "category": "Diagnostics",
+    "command_type": "command_selection",
+    "difficulty": "medium",
+    "scenario": "You want to quickly check, for the entire database (not a single collection), the total number of collections, total data size, and total index size.",
+    "prompt": "Which command should you run?",
+    "options": [
+      "db.stats()",
+      "db.orders.stats()",
+      "db.getCollectionNames()",
+      "rs.status()"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "db.stats()（dbStats）回傳整個資料庫層級的彙總統計：collections 數量、objects 總數、dataSize、indexSize 等。",
+    "wrong_answer_explanations": {
+      "1": "這只會給單一 collection（orders）的統計，不是整個資料庫的彙總。",
+      "2": "getCollectionNames() 只列出 collection 名稱清單，不含任何統計數字。",
+      "3": "rs.status() 是 replica set 成員狀態，跟資料庫儲存統計無關。"
+    },
+    "key_parameters": []
+  },
+  {
+    "scenario_id": "CMD-DIAG-005",
+    "category": "Diagnostics",
+    "command_type": "output_interpretation",
+    "difficulty": "medium",
+    "scenario": "You run rs.status() on one of the Secondaries, and notice that its own optimeDate differs from the Primary's optimeDate by more than 1 hour, and the gap keeps growing.",
+    "prompt": "What problem does this most likely indicate?",
+    "options": [
+      "This Secondary's replication is severely behind, and the lag keeps getting worse",
+      "This Secondary has already been removed from the replica set configuration",
+      "The Primary currently cannot accept any writes",
+      "This Secondary's indexes have become corrupted"
+    ],
+    "correct_answer": [
+      0
+    ],
+    "explanation": "optime 的差距就是複寫延遲（lag）的直接體現，差距持續拉大代表這個 Secondary 追不上 Primary 的寫入速度，需要進一步檢查網路、硬體資源或該節點的負載。",
+    "wrong_answer_explanations": {
+      "1": "如果被移出設定，rs.status() 根本不會列出這個成員；它仍然出現在輸出中，只是落後，不是被移除。",
+      "2": "延遲是 Secondary 端追不上，不代表 Primary 端無法寫入；如果 Primary 真的無法寫入，會有完全不同的錯誤徵狀（例如應用端寫入逾時）。",
+      "3": "optime 差距是時間戳記層面的落後，跟索引是否損毀是完全不同的問題，索引損毀不會反映在 optime 欄位上。"
+    },
+    "key_parameters": [
+      "optimeDate"
+    ]
+  }
+]

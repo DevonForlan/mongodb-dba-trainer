@@ -1,0 +1,73 @@
+{
+  "incident_id": "replset-member-down",
+  "title": "Replica Set Member Down",
+  "domain": "Replication",
+  "difficulty": "medium",
+  "requires_docker": true,
+  "docker_backend": "replica-set",
+  "scenario": "It's the middle of the business day. Monitoring just paged you: one of the three replica set members has gone silent. The application team says the site still seems to work, but they want to know if this is serious and what you're doing about it.",
+  "symptoms": [
+    "Monitoring shows one replica set member unreachable",
+    "The application has NOT reported a full outage — reads and writes still appear to be going through",
+    "No recent deploys or maintenance were scheduled"
+  ],
+  "initial_state": {
+    "description": "The lab replica set is running normally, then one Secondary member's container is stopped to simulate an unexpected outage (e.g. the host rebooted, or the container crashed).",
+    "setup": ["stop_a_secondary"]
+  },
+  "objectives": [
+    "Confirm which member is down and whether a Primary still exists",
+    "Confirm the remaining members still hold a majority",
+    "Restart the down member",
+    "Verify the set is fully healthy again"
+  ],
+  "observations": [
+    {
+      "observation_id": "check-status",
+      "label": "Run rs.status()",
+      "action": { "kind": "mongosh", "js": "printjson(rs.status().members.map(m => ({ name: m.name, stateStr: m.stateStr, health: m.health })));" }
+    },
+    {
+      "observation_id": "check-config",
+      "label": "Run rs.conf()",
+      "action": { "kind": "mongosh", "js": "printjson(rs.conf().members.map(m => ({ host: m.host, priority: m.priority, votes: m.votes })));" }
+    }
+  ],
+  "available_actions": [
+    {
+      "action_id": "restart-member",
+      "label": "Restart the down member's container",
+      "action": "start_node",
+      "risk": "safe",
+      "requires_target": true
+    },
+    {
+      "action_id": "reconfig-remove-member",
+      "label": "Remove the member from the replica set config (rs.remove)",
+      "action": { "kind": "mongosh", "js": "rs.remove('{target_host}');" },
+      "risk": "risky",
+      "requires_target": true
+    }
+  ],
+  "success_conditions": { "type": "status_check", "check": "all_healthy" },
+  "correct_action_ids": ["restart-member"],
+  "risky_action_ids": ["reconfig-remove-member"],
+  "min_observations_before_action": 1,
+  "hints": [
+    "rs.status() shows you which member is down (health: 0) and whether a Primary still exists.",
+    "With 2 of 3 members up, the set still has a majority — it doesn't need reconfiguring, it needs the down member back.",
+    "The down member's Docker volume was never removed, so restarting it lets it rejoin and catch up via the oplog."
+  ],
+  "debrief": {
+    "root_cause": "A Secondary member's container was stopped, simulating an unexpected process or host outage. The remaining 2 members (a majority of 3) kept the set fully functional for reads and writes the entire time.",
+    "correct_approach": [
+      "1. Run rs.status() to see which member is down and confirm the Primary is still up.",
+      "2. Confirm a majority (2 of 3) is still available, so there's no immediate data-loss or write-availability risk.",
+      "3. Restart the down member's container — it keeps its data, so it catches up via the oplog rather than a full resync.",
+      "4. Re-run rs.status() to confirm all 3 members report healthy again."
+    ],
+    "notes": {
+      "reconfig-remove-member": "Removing a temporarily-down member with rs.remove() is unnecessary here and actively counterproductive: it permanently drops that member's vote until someone manually re-adds it, and it does nothing to fix why the node went unreachable in the first place. Reconfiguration is for deliberate, permanent topology changes — not transient outages."
+    }
+  }
+}

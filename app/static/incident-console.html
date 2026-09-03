@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incident Console — MongoDB DBA Trainer</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body data-page="incident-console">
+<div class="app-shell">
+  <aside class="sidebar" id="shell-sidebar"></aside>
+  <div class="app-main">
+    <header class="top-header" id="shell-header"></header>
+    <main class="content">
+
+      <div id="incident-not-found" class="card hidden">
+        <div class="empty-state">
+          <div class="empty-state-title">Incident not found</div>
+          <a href="/incident-simulator.html"><button class="btn btn-secondary" type="button">Back to Incidents</button></a>
+        </div>
+      </div>
+
+      <div id="incident-body" class="hidden">
+
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="incident-title">—</h2>
+            <div>
+              <span class="badge badge-neutral" id="incident-domain">—</span>
+              <span class="badge" id="incident-difficulty">—</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="text-body" id="incident-scenario"></p>
+            <div class="text-meta" style="margin-top: var(--space-4);">Symptoms</div>
+            <ul id="incident-symptoms" style="margin: 6px 0 var(--space-4) 20px;"></ul>
+            <div class="text-meta">Objectives</div>
+            <ul id="incident-objectives" style="margin: 6px 0 0 20px;"></ul>
+          </div>
+          <div class="card-footer" style="display:flex; gap: var(--space-3); flex-wrap:wrap;">
+            <a href="/incident-simulator.html"><button class="btn btn-ghost btn-sm" type="button">Back to Incidents</button></a>
+            <button class="btn btn-primary btn-sm" id="start-incident-btn" type="button">Start Incident</button>
+            <button class="btn btn-secondary btn-sm hidden" id="abandon-incident-btn" type="button">Abandon</button>
+            <button class="btn btn-secondary btn-sm" id="reset-incident-btn" type="button">Reset My Progress</button>
+          </div>
+        </section>
+
+        <section class="card" id="environment-panel">
+          <div class="card-header">
+            <h2 class="card-title">Environment Status</h2>
+            <span class="badge" id="env-available-badge">—</span>
+          </div>
+          <div class="card-body">
+            <div id="env-unavailable-notice" class="notice notice-warning hidden">
+              Docker Desktop (or the Docker daemon) isn't running. Start it, then click "Refresh".
+            </div>
+            <div id="env-status-summary" class="metric-grid" style="margin-bottom: var(--space-4);"></div>
+            <div style="display:flex; gap: var(--space-3); flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" id="env-start-btn" type="button">Start Environment</button>
+              <button class="btn btn-secondary btn-sm" id="env-refresh-btn" type="button">Refresh</button>
+              <button class="btn btn-danger btn-sm" id="env-reset-btn" type="button" style="margin-left:auto;">Reset Docker Environment</button>
+            </div>
+          </div>
+        </section>
+
+        <div id="console-active" class="hidden">
+          <section class="card">
+            <div class="card-header"><h2 class="card-title">Action / Command</h2></div>
+            <div class="card-body">
+              <div id="target-select-row" class="hidden" style="margin-bottom: var(--space-4);">
+                <label for="target-select">Target node</label>
+                <select id="target-select"></select>
+              </div>
+
+              <div class="text-meta">Observations</div>
+              <div id="observations-buttons" style="display:flex; gap: var(--space-2); flex-wrap:wrap; margin: 6px 0 var(--space-4);"></div>
+
+              <div class="text-meta">Available Actions</div>
+              <div id="actions-buttons" style="display:flex; gap: var(--space-2); flex-wrap:wrap; margin: 6px 0;"></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header"><h2 class="card-title">System Response</h2></div>
+            <div class="card-body">
+              <pre id="system-response" class="text-small" style="white-space:pre-wrap; word-break:break-word; margin:0;">Run an observation or action to see its output here.</pre>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header"><h2 class="card-title">Timeline</h2></div>
+            <div class="card-body">
+              <div id="timeline-list"></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header"><h2 class="card-title">Hints</h2></div>
+            <div class="card-body" id="hints-list"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-body" style="display:flex; justify-content:flex-end;">
+              <button class="btn btn-primary" id="resolve-incident-btn" type="button">Resolve Incident</button>
+            </div>
+          </section>
+        </div>
+
+        <section id="review-view" class="card hidden">
+          <div class="card-header"><h2 class="card-title">Post-Incident Review</h2></div>
+          <div class="card-body">
+            <p class="text-small text-muted" id="review-disclaimer"></p>
+
+            <div class="text-meta" style="margin-top: var(--space-4);">Evaluation</div>
+            <div id="review-criteria" style="margin: 6px 0 var(--space-4);"></div>
+
+            <div class="text-meta">What I Observed</div>
+            <ul id="review-observed" style="margin: 6px 0 var(--space-4) 20px;"></ul>
+
+            <div class="text-meta">What I Did</div>
+            <ul id="review-did" style="margin: 6px 0 var(--space-4) 20px;"></ul>
+
+            <div class="text-meta">What Happened</div>
+            <p class="text-body" id="review-happened" style="margin: 6px 0 var(--space-4);"></p>
+
+            <div class="text-meta">What Should Have Been Done</div>
+            <ol id="review-should-have" style="margin: 6px 0 0 20px;"></ol>
+          </div>
+          <div class="card-footer" style="display:flex; gap: var(--space-3);">
+            <a href="/incident-simulator.html"><button class="btn btn-secondary" type="button">Back to Incidents</button></a>
+            <button class="btn btn-secondary" id="review-reset-btn" type="button">Try Again</button>
+          </div>
+        </section>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="/js/shell.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/incident-console.js"></script>
+</body>
+</html>

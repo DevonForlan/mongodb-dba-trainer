@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mistake Book — MongoDB DBA Trainer</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body data-page="mistakes">
+<div class="app-shell">
+  <aside class="sidebar" id="shell-sidebar"></aside>
+  <div class="app-main">
+    <header class="top-header" id="shell-header"></header>
+    <main class="content">
+
+      <section class="metric-grid" style="margin-bottom: var(--space-5);">
+        <div class="metric-card"><div class="metric-value" id="stat-active">—</div><div class="metric-label">Active</div></div>
+        <div class="metric-card"><div class="metric-value" id="stat-learning">—</div><div class="metric-label">Close to Mastery</div></div>
+        <div class="metric-card"><div class="metric-value" id="stat-mastered">—</div><div class="metric-label">Mastered</div></div>
+      </section>
+
+      <section class="card">
+        <div class="card-body table-scroll">
+          <table id="mistakes-table">
+            <thead>
+              <tr>
+                <th>Question</th>
+                <th>Domain</th>
+                <th class="num">Wrong Count</th>
+                <th class="num">Streak</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="mistakes-body"></tbody>
+          </table>
+          <div class="empty-state" id="empty-message" style="display:none;">
+            <div class="empty-state-title">No mistakes yet</div>
+            <p class="text-body text-muted">Complete a practice quiz to start building your review list.</p>
+            <a href="/index.html"><button class="btn btn-primary" type="button">Start Practice</button></a>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script src="/js/shell.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/mistakes.js"></script>
+</body>
+</html>

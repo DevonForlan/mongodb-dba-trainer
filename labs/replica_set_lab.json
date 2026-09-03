@@ -1,0 +1,166 @@
+{
+  "lab_id": "replica-set-lab",
+  "title": "Replica Set Operations Lab",
+  "domain": "Replication",
+  "difficulty": "medium",
+  "objectives": [
+    "Identify the Primary and Secondary members of a live replica set",
+    "Read rs.status() and rs.conf() output correctly",
+    "Understand what happens during a manual failover (rs.stepDown())",
+    "Observe how the set degrades and recovers when a member goes down and comes back"
+  ],
+  "prerequisites": [
+    "Docker Desktop (or the Docker daemon) running on this machine",
+    "The lab replica set started from the Labs page (Start Lab)"
+  ],
+  "requires_docker": true,
+  "steps": [
+    {
+      "step_id": "identify-primary",
+      "title": "1. Identify the Primary",
+      "instructions": [
+        "Make sure the lab replica set is running (use Start Lab if the status shows it isn't).",
+        "Click \"Check Status\" to run the equivalent of rs.status() against the set.",
+        "Look at each member's state — exactly one should report PRIMARY."
+      ],
+      "hints": [
+        "Look at the `state` field for each entry in the member list.",
+        "A healthy 3-node set always has exactly one PRIMARY and two SECONDARY members."
+      ],
+      "expected_outcome": "Exactly one member reports state PRIMARY; the other two report SECONDARY, all with health 1.",
+      "validation": { "type": "status_check", "check": "exactly_one_primary" },
+      "action": null
+    },
+    {
+      "step_id": "inspect-status",
+      "title": "2. Inspect Replica Set Status",
+      "instructions": [
+        "Run \"Check Status\" again and read the full member list.",
+        "Note each member's hostname, state, and health value."
+      ],
+      "hints": [
+        "health: 1 means the node is reachable; health: 0 means the current node lost contact with it.",
+        "stateStr values you'll see in a healthy set: PRIMARY, SECONDARY."
+      ],
+      "expected_outcome": "You can name all three members and their current state.",
+      "validation": { "type": "status_check", "check": "all_members_present" },
+      "action": null
+    },
+    {
+      "step_id": "inspect-config",
+      "title": "3. Inspect Configuration",
+      "instructions": [
+        "Click \"Check Configuration\" to run the equivalent of rs.conf().",
+        "Note the priority, votes, and arbiterOnly value for each member."
+      ],
+      "hints": [
+        "priority affects how likely a member is to be elected Primary — higher priority wins elections when eligible.",
+        "In this lab all three members are configured identically (priority 1, votes 1, not an arbiter)."
+      ],
+      "expected_outcome": "All three members show priority 1, votes 1, arbiterOnly false.",
+      "validation": { "type": "config_check", "check": "uniform_voting_members" },
+      "action": null
+    },
+    {
+      "step_id": "step-down-primary",
+      "title": "4. Step Down the Primary",
+      "instructions": [
+        "Note which member is currently PRIMARY (from step 1/2).",
+        "Click \"Step Down Primary\" — this runs rs.stepDown() on the current Primary.",
+        "This immediately makes the current Primary ineligible to be Primary again for a short freeze period, forcing an election."
+      ],
+      "hints": [
+        "rs.stepDown() takes an optional freeze period (seconds) during which the stepped-down member won't try to become Primary again.",
+        "This is the safe, deliberate way to trigger a planned failover — e.g. before doing maintenance on the current Primary."
+      ],
+      "expected_outcome": "The command is accepted; the connection you were on may briefly drop as the node steps down.",
+      "validation": { "type": "docker_action", "check": "step_down_accepted" },
+      "action": "step_down_primary"
+    },
+    {
+      "step_id": "observe-election",
+      "title": "5. Observe the Election",
+      "instructions": [
+        "Wait a few seconds for the remaining two members to hold an election.",
+        "Click \"Check Status\" to see the set's current state."
+      ],
+      "hints": [
+        "Elections in a small, healthy set are usually fast (a few seconds).",
+        "The member that stepped down will show as SECONDARY once it rejoins."
+      ],
+      "expected_outcome": "A new PRIMARY has been elected among the two members that did not step down.",
+      "validation": { "type": "status_check", "check": "exactly_one_primary" },
+      "action": null
+    },
+    {
+      "step_id": "confirm-new-primary",
+      "title": "6. Confirm the New Primary",
+      "instructions": [
+        "Compare the current Primary's hostname to the one you noted in step 4.",
+        "Confirm it changed."
+      ],
+      "hints": [
+        "If it hasn't changed yet, wait a couple more seconds and check status again — elections aren't instantaneous."
+      ],
+      "expected_outcome": "The Primary hostname is different from the one before step 4.",
+      "validation": { "type": "status_check", "check": "primary_changed" },
+      "action": null
+    },
+    {
+      "step_id": "stop-secondary",
+      "title": "7. Stop a Secondary",
+      "instructions": [
+        "Pick one of the current SECONDARY members.",
+        "Click \"Stop Selected Node\" — this stops that container, simulating a node outage."
+      ],
+      "hints": [
+        "Because this is an isolated Docker lab (not a real production cluster), it's safe to stop a node directly to see how the set reacts."
+      ],
+      "expected_outcome": "The selected container stops; the other two members remain up.",
+      "validation": { "type": "docker_action", "check": "node_stopped" },
+      "action": "stop_node"
+    },
+    {
+      "step_id": "check-degraded-status",
+      "title": "8. Check Degraded Status",
+      "instructions": [
+        "Click \"Check Status\" again.",
+        "Look at the stopped member's health value, and confirm the set as a whole is still functioning."
+      ],
+      "hints": [
+        "With one node down, the remaining two (a majority of 3) can still elect/keep a Primary and accept writes.",
+        "If you had stopped two of the three nodes instead, the set would lose its write majority entirely."
+      ],
+      "expected_outcome": "The stopped member shows health 0 / unreachable; a Primary still exists among the other two.",
+      "validation": { "type": "status_check", "check": "one_node_down_majority_ok" },
+      "action": null
+    },
+    {
+      "step_id": "restart-node",
+      "title": "9. Restart the Node",
+      "instructions": [
+        "Click \"Start Selected Node\" to restart the container you stopped in step 7."
+      ],
+      "hints": [
+        "The node keeps its data (the Docker volume was never removed), so it will catch up via the oplog rather than doing a full initial sync."
+      ],
+      "expected_outcome": "The container starts back up.",
+      "validation": { "type": "docker_action", "check": "node_started" },
+      "action": "start_node"
+    },
+    {
+      "step_id": "verify-recovery",
+      "title": "10. Verify Recovery",
+      "instructions": [
+        "Wait a few seconds for the restarted node to rejoin and catch up.",
+        "Click \"Check Status\" until all three members show health 1 again."
+      ],
+      "hints": [
+        "The restarted member should rejoin as SECONDARY, not re-trigger another election, since a Primary already exists."
+      ],
+      "expected_outcome": "All three members report health 1, with exactly one PRIMARY and two SECONDARY.",
+      "validation": { "type": "status_check", "check": "all_healthy" },
+      "action": null
+    }
+  ]
+}
