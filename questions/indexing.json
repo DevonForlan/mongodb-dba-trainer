@@ -13,11 +13,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "MongoDB 對陣列欄位建立索引時會自動建立 Multikey Index，為陣列中每個元素建立獨立的索引項目。",
+    "explanation": "When MongoDB indexes an array field, it automatically builds a Multikey Index, creating a separate index entry for each element in the array.",
     "wrong_answer_explanations": {
-      "0": "Compound index 是多欄位組合索引，不特別針對陣列欄位設計。",
-      "2": "Text index 是專門用於全文搜尋的索引類型。",
-      "3": "Hashed index 常用於雜湊分片鍵等場景，不是為了優化陣列查詢。"
+      "0": "A compound index is a multi-field combined index, not specifically designed for array fields.",
+      "2": "A text index is a specialized index type for full-text search.",
+      "3": "A hashed index is commonly used for scenarios like hashed shard keys, not for optimizing array queries."
     },
     "keywords": [
       "multikey index",
@@ -44,11 +44,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "explain() 用來檢視查詢的執行計畫，包含是否使用索引、掃描文件數等，是效能調校的重要工具。",
+    "explanation": "explain() is used to inspect a query's execution plan, including whether an index was used and how many documents were scanned — an important tool for performance tuning.",
     "wrong_answer_explanations": {
-      "0": "複寫延遲需使用 rs.printSecondaryReplicationInfo() 等工具查看。",
-      "2": "磁碟使用量需查看 dbStats／collStats。",
-      "3": "目前連線數需使用 db.currentOp() 或 serverStatus 查看。"
+      "0": "Replication lag should be checked with tools like rs.printSecondaryReplicationInfo().",
+      "2": "Disk usage should be checked with dbStats/collStats.",
+      "3": "The current connection count should be checked with db.currentOp() or serverStatus."
     },
     "keywords": [
       "explain",
@@ -77,9 +77,9 @@
       1,
       3
     ],
-    "explanation": "複合索引的欄位順序決定了哪些查詢能有效利用索引（prefix 規則），且能同時支援等值與範圍查詢。",
+    "explanation": "A compound index's field order determines which queries can effectively use it (the prefix rule), and it can support equality and range queries at the same time.",
     "wrong_answer_explanations": {
-      "2": "複合索引可以包含多個欄位（上限遠高於兩個），並沒有「最多兩個欄位」的限制。"
+      "2": "A compound index can include multiple fields (the limit is far higher than two); there's no \"maximum two fields\" restriction."
     },
     "keywords": [
       "compound index",
@@ -107,11 +107,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "當索引欄位的值是陣列時，MongoDB 會自動將該索引視為 multikey 索引，為陣列中的每個不同元素各自建立一筆索引項目指向同一份文件，不需要額外語法宣告。",
+    "explanation": "When an indexed field's value is an array, MongoDB automatically treats that index as a multikey index, creating one index entry for each distinct array element pointing back to the same document — no extra syntax is needed to declare this.",
     "wrong_answer_explanations": {
-      "1": "text 索引需要在建立索引時明確指定型別為 \"text\"（例如 { tags: \"text\" }），單純建立 { tags: 1 } 不會自動變成 text 索引。",
-      "2": "hashed 索引同樣需要明確指定型別為 \"hashed\"，而且 hashed 索引不支援陣列欄位，若欄位含陣列值反而會出錯或受限。",
-      "3": "陣列欄位可以正常建立索引，MongoDB 會將其識別為 multikey 索引，指令不會失敗。"
+      "1": "A text index must explicitly specify the type as \"text\" when creating the index (e.g. { tags: \"text\" }); simply creating { tags: 1 } doesn't automatically become a text index.",
+      "2": "A hashed index likewise must explicitly specify the type as \"hashed\", and a hashed index doesn't support array fields — if the field contains array values, it would instead error out or be restricted.",
+      "3": "Array fields can be indexed normally; MongoDB recognizes it as a multikey index, and the command doesn't fail."
     },
     "keywords": [
       "multikey index",
@@ -141,11 +141,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "MongoDB 限制一個複合 multikey 索引中最多只能有一個欄位是陣列（會展開成多個索引項目的欄位），因此 { tags: 1, status: 1 } 合法，但 { tags: 1, categories: 1 } 這種兩個陣列欄位同時出現在同一個複合索引中的做法不被允許。",
+    "explanation": "MongoDB restricts a compound multikey index to having at most one field be an array (a field that expands into multiple index entries), so { tags: 1, status: 1 } is valid, but having two array fields together in the same compound index like { tags: 1, categories: 1 } is not allowed.",
     "wrong_answer_explanations": {
-      "1": "官方文件明確規定複合 multikey 索引中最多只能有一個陣列欄位，若已存在這類索引，插入會違反此限制的文件亦會被拒絕。",
-      "2": "MongoDB 對複合索引中的陣列欄位數量有明確限制（最多一個），並非沒有限制。",
-      "3": "只有「同一個複合索引中出現兩個以上陣列欄位」是被禁止的，單一陣列欄位搭配其他純量欄位的複合索引是完全合法且常見的用法。"
+      "1": "The official documentation explicitly states a compound multikey index can have at most one array field; if such an index already exists, a document that would violate this restriction on insert is also rejected.",
+      "2": "MongoDB has an explicit limit on the number of array fields in a compound index (at most one) — it isn't unrestricted.",
+      "3": "Only \"two or more array fields appearing in the same compound index\" is prohibited; a compound index with a single array field paired with other scalar fields is entirely valid and a common usage."
     },
     "keywords": [
       "multikey index",
@@ -175,11 +175,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "遞增欄位（如 ObjectId 或時間戳）若直接以範圍分片（ranged sharding），新資料會集中寫入同一個分片區間，造成寫入熱點。改用 hashed 索引作為 shard key，可以將原本連續遞增的值打散成看似隨機的雜湊值，使寫入平均分散到各個 shard。",
+    "explanation": "If a monotonically increasing field (like an ObjectId or a timestamp) is used directly with ranged sharding, new data concentrates writes into the same shard range, creating a write hotspot. Using a hashed index as the shard key instead scatters the originally sequential, increasing values into seemingly random hash values, distributing writes evenly across shards.",
     "wrong_answer_explanations": {
-      "1": "hashed 索引無法支援範圍查詢，因為雜湊後的值不再保有原始數值的順序關係，範圍查詢反而是 hashed 索引的限制而非用途。",
-      "2": "hashed 索引不支援陣列欄位，欄位中若含陣列值甚至無法建立或插入 hashed 索引。",
-      "3": "hashed 索引不能直接搭配 unique 限制，若需要唯一性限制，須額外建立一個非 hashed 的唯一索引。"
+      "1": "A hashed index can't support range queries, because the hashed values no longer preserve the original values' ordering relationship — range queries are actually a limitation of a hashed index, not a use case for it.",
+      "2": "A hashed index doesn't support array fields; if the field contains array values, it may not even be possible to build or insert into a hashed index.",
+      "3": "A hashed index can't be directly combined with a unique constraint; if uniqueness is required, a separate, non-hashed unique index must be created."
     },
     "keywords": [
       "hashed index",
@@ -209,11 +209,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "MongoDB 規定一個集合最多只能有一個 text 索引，但這一個 text 索引可以涵蓋多個欄位。因此要讓 'comments' 也支援全文搜尋，必須先移除既有的 text 索引，再建立一個包含 title、description、comments 三個欄位的新 text 索引。",
+    "explanation": "MongoDB restricts a collection to at most one text index, but that single text index can span multiple fields. So to also support full-text search on 'comments', the existing text index must first be dropped, then a new text index covering all three fields — title, description, and comments — created.",
     "wrong_answer_explanations": {
-      "1": "官方文件明確限制每個集合只能有一個 text 索引，嘗試在同一集合建立第二個 text 索引會失敗。",
-      "2": "hashed 索引是針對雜湊值做等值比對與分片使用，並不支援 $text 全文搜尋語法，無法取代 text 索引的功能。",
-      "3": "text 索引欄位必須以 \"text\" 型別加入索引定義，不能直接把欄位以一般升冪（1）方式加進既有索引來取得全文搜尋能力。"
+      "1": "The official documentation explicitly limits each collection to one text index; attempting to create a second text index on the same collection will fail.",
+      "2": "A hashed index is for equality comparisons on hash values and use as a shard key — it doesn't support $text full-text search syntax and can't replace a text index's function.",
+      "3": "Text index fields must be added to the index definition with the \"text\" type; you can't get full-text search capability just by adding the field to an existing index with an ordinary ascending (1) direction."
     },
     "keywords": [
       "text index",
@@ -243,11 +243,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "COLLSCAN 代表 collection scan（全集合掃描），表示 MongoDB 沒有使用任何索引，而是逐一檢視集合中的每一份文件來篩選符合條件的資料，通常是效能不佳的訊號。",
+    "explanation": "COLLSCAN stands for collection scan, meaning MongoDB didn't use any index, but instead examined every document in the collection one by one to filter for matches — typically a sign of poor performance.",
     "wrong_answer_explanations": {
-      "1": "使用索引掃描的階段名稱是 IXSCAN，不是 COLLSCAN；出現 COLLSCAN 正代表沒有使用索引。",
-      "2": "被索引完全覆蓋（covered query）的查詢，執行計畫中不會出現 FETCH 階段抓取文件本體，更不會是效能較差的 COLLSCAN。",
-      "3": "使用 hashed 索引時，執行計畫會顯示 IXSCAN 並標明索引類型，而不是 COLLSCAN。"
+      "1": "The stage name for using an index scan is IXSCAN, not COLLSCAN; seeing COLLSCAN specifically indicates no index was used.",
+      "2": "A query fully covered by an index (a covered query) won't have a FETCH stage retrieving the actual document — and it certainly isn't the poorly-performing COLLSCAN.",
+      "3": "When a hashed index is used, the execution plan shows IXSCAN with the index type noted, not COLLSCAN."
     },
     "keywords": [
       "explain",
@@ -280,9 +280,9 @@
       1,
       2
     ],
-    "explanation": "覆蓋查詢（covered query）需要同時滿足：查詢條件用到的欄位都在索引裡、回傳（projection）出去的欄位也都在同一個索引裡，並且相關欄位在文件中都不是 null（因為 null 值在索引鍵與缺少欄位時的表示方式無法區分，MongoDB 仍需存取文件本體確認）。",
+    "explanation": "A covered query requires all of the following at once: all fields used in the query's filter conditions are part of the index, all fields returned in the projection are also part of that same index, and none of the relevant fields are null in the matching documents (because a null value can't be distinguished in the index key from a missing field, so MongoDB still needs to access the document itself to confirm).",
     "wrong_answer_explanations": {
-      "3": "text 索引本身無法覆蓋查詢（text index 不支援 covered query），使用 $text 運算子反而與覆蓋查詢無關，也不是覆蓋查詢的必要條件。"
+      "3": "A text index itself cannot cover a query (text indexes don't support covered queries); using the $text operator is actually unrelated to covered queries and isn't a requirement for one."
     },
     "keywords": [
       "covered query",
@@ -312,11 +312,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "IXSCAN 接著 FETCH，代表 MongoDB 先用索引找出候選文件的位置，再去抓取實際文件內容，這代表查詢並非完全被索引覆蓋（否則不會有 FETCH 階段）。但因為 totalKeysExamined 與 totalDocsExamined 都等於 nReturned，且遠小於集合總文件數，代表索引的篩選效果很好，沒有浪費檢視大量不相關的索引項或文件。",
+    "explanation": "IXSCAN followed by FETCH means MongoDB first used the index to locate candidate document positions, then retrieved the actual document contents — meaning the query wasn't fully covered by the index (otherwise there'd be no FETCH stage). But since totalKeysExamined and totalDocsExamined both equal nReturned, and are far smaller than the total document count, the index's filtering was very effective, without wasting effort examining a large number of irrelevant index entries or documents.",
     "wrong_answer_explanations": {
-      "1": "全集合掃描的計畫階段會是 COLLSCAN，而不是 IXSCAN + FETCH；此處出現 IXSCAN 代表確實使用了索引。",
-      "2": "覆蓋查詢（covered query）的執行計畫中不會出現 FETCH 階段，因為所有需要的欄位都能直接從索引取得，不需回頭抓取文件；此處出現 FETCH，代表這不是覆蓋查詢。",
-      "3": "執行計畫中出現 IXSCAN 且 totalKeysExamined 等於 nReturned，代表索引確實被有效使用，並沒有被忽略。"
+      "1": "A full collection scan's plan stage would be COLLSCAN, not IXSCAN + FETCH; seeing IXSCAN here means an index was indeed used.",
+      "2": "A covered query's execution plan has no FETCH stage, since all needed fields can be obtained directly from the index without going back to fetch the document; the presence of FETCH here means this isn't a covered query.",
+      "3": "The execution plan shows IXSCAN with totalKeysExamined equal to nReturned, meaning the index was indeed used effectively and wasn't ignored."
     },
     "keywords": [
       "explain",
@@ -350,9 +350,9 @@
       1,
       3
     ],
-    "explanation": "複合索引的「前綴（prefix）」是指從索引最左邊欄位開始、連續取用的欄位子集合。{item}、{item, location}、以及完整的 {item, location, stock} 都是合法的前綴，因此都能用這個索引；但單獨查詢 location（略過最左邊的 item）並不構成前綴，無法有效利用此索引。",
+    "explanation": "A compound index's \"prefix\" refers to a contiguous subset of fields starting from the leftmost field of the index. {item}, {item, location}, and the full {item, location, stock} are all valid prefixes and can all use this index; but querying location alone (skipping the leftmost item) doesn't form a prefix and can't effectively use this index.",
     "wrong_answer_explanations": {
-      "2": "location 不是索引最左邊的欄位，單獨用 location 查詢並未從索引最左側開始連續取用欄位，因此不構成此索引的前綴，MongoDB 無法有效利用這個複合索引來支援這個查詢。"
+      "2": "location isn't the leftmost field of the index; querying on location alone doesn't start a contiguous sequence from the leftmost field, so it doesn't form a prefix of this index, and MongoDB can't effectively use this compound index to support the query."
     },
     "keywords": [
       "compound index",
@@ -382,10 +382,10 @@
       0,
       1
     ],
-    "explanation": "MongoDB 可以正向或反向掃描整個索引來支援排序。對於索引 {a:1, b:-1}，正向掃描直接支援 sort({a:1, b:-1})，而完全反向掃描則支援 sort({a:-1, b:1})；但只反轉其中一個欄位方向（如 {a:1,b:1} 或 {a:-1,b:-1}）會與索引鍵順序不一致，無法只靠這個索引達成，需要額外的記憶體內排序。",
+    "explanation": "MongoDB can scan an entire index forward or backward to support sorting. For the index {a:1, b:-1}, a forward scan directly supports sort({a:1, b:-1}), and a fully reversed scan supports sort({a:-1, b:1}); but reversing only one field's direction (like {a:1,b:1} or {a:-1,b:-1}) doesn't match the index key ordering and can't be satisfied by this index alone — it requires an additional in-memory sort.",
     "wrong_answer_explanations": {
-      "2": "此排序只反轉了 b 欄位的方向，與索引 {a:1, b:-1} 的鍵值順序（無論正向或完全反向）都不一致，因此無法只靠此索引完成排序。",
-      "3": "此排序同樣只反轉了 a 欄位的方向，未整體反轉，與索引鍵值順序不一致，需要額外的記憶體內排序。"
+      "2": "This sort only reverses the direction of field b, which doesn't match the key order of index {a:1, b:-1} in either the forward or fully-reversed direction, so this index alone can't satisfy the sort.",
+      "3": "This sort likewise only reverses field a's direction rather than reversing overall, so it doesn't match the index key order and requires an additional in-memory sort."
     },
     "keywords": [
       "compound index",
@@ -415,11 +415,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "ESR 原則建議複合索引的欄位順序依序為：等值條件（Equality，此例為 status）、排序欄位（Sort，此例為 orderDate）、範圍條件（Range，此例為 amount）。這樣可以先用等值條件快速縮小範圍，再直接用索引順序完成排序，最後才在已縮小的範圍內套用範圍條件過濾，效率最佳。",
+    "explanation": "The ESR guideline recommends compound index field order be: Equality condition first (here, status), Sort field second (here, orderDate), Range condition last (here, amount). This lets the equality condition quickly narrow the range first, then uses the index order directly to satisfy sorting, and finally applies the range condition to filter within the already-narrowed range — the most efficient arrangement.",
     "wrong_answer_explanations": {
-      "1": "把範圍條件（amount）放在最前面，會讓索引無法先用等值條件精準縮小範圍，也破壞了後續欄位可用於排序的順序，效率較差。",
-      "2": "把排序欄位放在等值欄位之前，會讓索引無法先利用等值條件過濾，效率不如先等值後排序。",
-      "3": "把範圍欄位放在排序欄位之前，會讓索引在範圍條件之後失去可用於排序的連續鍵順序，導致仍需額外的記憶體內排序。"
+      "1": "Putting the range condition (amount) first prevents the index from first narrowing the range with the equality condition, and also breaks the ordering the subsequent field would need for sorting — less efficient.",
+      "2": "Putting the sort field before the equality field prevents the index from filtering with the equality condition first, and is less efficient than equality-then-sort.",
+      "3": "Putting the range field before the sort field causes the index to lose its contiguous key ordering usable for sorting after the range condition, still requiring an additional in-memory sort."
     },
     "keywords": [
       "compound index",
@@ -450,11 +450,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "若要用非前綴欄位（此例為 c）做排序而不需額外記憶體內排序，索引中排在該排序欄位之前的所有欄位（此例為 a、b）都必須在查詢條件中以「等值」比對出現。find({a:5, b:10}).sort({c:1}) 恰好符合這個條件，因此可以直接利用索引完成排序。",
+    "explanation": "To sort on a non-prefix field (here, c) without requiring an additional in-memory sort, every field in the index preceding that sort field (here, a and b) must appear with an \"equality\" comparison in the query condition. find({a:5, b:10}).sort({c:1}) matches this condition exactly, so the sort can be completed directly using the index.",
     "wrong_answer_explanations": {
-      "1": "a 欄位使用的是範圍條件（$gt）而非等值條件，範圍條件出現在排序欄位之前會中斷索引鍵的連續有序性，導致仍需額外的記憶體內排序。",
-      "2": "完全沒有等值條件過濾 a、b 欄位時，排序欄位 c 前面的鍵值並未固定，索引無法直接依 c 的順序連續走訪，需要額外的記憶體內排序。",
-      "3": "查詢條件用在 c 欄位、卻要對 a 欄位排序，順序與索引定義的欄位順序不一致（c 排在 a 之後），無法用這個索引避免記憶體內排序。"
+      "1": "Field a uses a range condition ($gt) rather than an equality condition; a range condition appearing before the sort field breaks the contiguous ordering of index keys, so an additional in-memory sort would still be needed.",
+      "2": "With no equality condition filtering a and b at all, the keys preceding sort field c aren't fixed, so the index can't be traversed contiguously in c's order, and an additional in-memory sort is required.",
+      "3": "The query filters on field c but sorts on field a, an order inconsistent with how the index is defined (c comes after a) — this index can't be used to avoid an in-memory sort."
     },
     "keywords": [
       "compound index",
@@ -484,11 +484,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "totalDocsExamined 遠大於 nReturned，代表 MongoDB 檢視了大量文件卻只有極少數符合條件並被回傳，這通常代表缺少合適的索引，或現有索引的篩選能力（selectivity）不足，是效能不佳的警訊。",
+    "explanation": "totalDocsExamined being far larger than nReturned means MongoDB examined a large number of documents but only a small number matched the condition and were returned — this usually indicates a missing index, or that the existing index's filtering ability (selectivity) is insufficient — a warning sign of poor performance.",
     "wrong_answer_explanations": {
-      "1": "覆蓋查詢（covered query）代表 totalDocsExamined 應該是 0（完全不需檢視文件本體），與此處 totalDocsExamined 高達 50000 的情況完全相反。",
-      "2": "explain 輸出中若使用了索引交集，會在執行計畫中出現對應的 AND_SORTED 或 AND_HASH 之類的階段名稱，單看 totalDocsExamined 與 nReturned 的落差本身無法判斷是否使用了索引交集。",
-      "3": "nReturned 小只代表回傳結果少，並不代表查詢沒有做任何工作；totalDocsExamined 高達 50000 正說明背後檢視了大量文件，做了不少工。"
+      "1": "A covered query would have totalDocsExamined of 0 (no need to examine the document body at all), the complete opposite of the totalDocsExamined of 50000 seen here.",
+      "2": "If index intersection were used, the explain output's execution plan would show corresponding stage names like AND_SORTED or AND_HASH; the gap between totalDocsExamined and nReturned alone can't determine whether index intersection was used.",
+      "3": "A small nReturned only means few results were returned; it doesn't mean the query did no work — totalDocsExamined at 50000 clearly shows a large number of documents were examined behind the scenes, meaning significant work was done."
     },
     "keywords": [
       "explain",
@@ -519,11 +519,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "當執行計畫中出現獨立的 SORT 階段（而不是排序直接由索引順序提供），代表索引雖然被用來篩選文件（IXSCAN + FETCH），但索引鍵的順序並不符合查詢要求的排序方式，因此 MongoDB 還需要額外做一次記憶體內排序。",
+    "explanation": "When an independent SORT stage appears in the execution plan (rather than sorting being provided directly by the index order), it means the index was used to filter documents (IXSCAN + FETCH), but the index key order doesn't match the query's requested sort order, so MongoDB still needs to perform an additional in-memory sort.",
     "wrong_answer_explanations": {
-      "1": "如果查詢真的完全由索引順序滿足排序需求，執行計畫中不會出現額外的 SORT 階段；出現 SORT 正代表沒有直接用索引完成排序。",
-      "2": "全集合掃描的階段名稱是 COLLSCAN，此處計畫仍包含 IXSCAN，代表確實使用了索引，只是排序順序與索引不完全吻合。",
-      "3": "索引交集會呈現對應的合併掃描階段（如 AND_SORTED），而不是單純的 SORT 階段；SORT 階段代表的是記憶體內排序，與索引交集是不同的概念。"
+      "1": "If the query's sort requirement were truly satisfied entirely by the index order, there would be no additional SORT stage in the execution plan; the presence of SORT specifically indicates the index didn't directly complete the sort.",
+      "2": "A full collection scan's stage name is COLLSCAN; the plan here still includes IXSCAN, meaning an index was indeed used — the sort order just doesn't fully match the index.",
+      "3": "Index intersection presents its own merging scan stage (like AND_SORTED), not a plain SORT stage; the SORT stage represents an in-memory sort, a different concept from index intersection."
     },
     "keywords": [
       "explain",
@@ -555,11 +555,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "沒有任何索引可用時，MongoDB 必須先做全集合掃描（COLLSCAN）取得所有符合過濾條件的文件，再對這些結果額外做一次記憶體內排序（SORT），這是效能最差的組合情境之一。",
+    "explanation": "With no index available at all, MongoDB must first perform a full collection scan (COLLSCAN) to get all documents matching the filter conditions, then perform an additional in-memory sort (SORT) on those results — one of the worst-performing combinations possible.",
     "wrong_answer_explanations": {
-      "1": "IXSCAN 代表使用了索引掃描，與題目「沒有任何支援索引」的前提矛盾。",
-      "2": "覆蓋查詢需要有支援查詢欄位與排序的索引存在，題目前提是完全沒有可用索引，因此不可能是覆蓋查詢。",
-      "3": "索引交集需要至少有可用的索引參與掃描；題目前提是沒有任何支援索引，因此不會出現索引交集。"
+      "1": "IXSCAN means an index scan was used, which contradicts the question's premise of \"no supporting index at all\".",
+      "2": "A covered query requires an index that supports both the queried fields and the sort; the question's premise is that no usable index exists at all, so it couldn't possibly be a covered query.",
+      "3": "Index intersection requires at least usable indexes participating in the scan; the question's premise is that no supporting index exists at all, so index intersection wouldn't occur."
     },
     "keywords": [
       "COLLSCAN",
@@ -590,11 +590,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "覆蓋查詢的條件是：查詢條件用到的欄位（rated）與投影（projection）回傳的欄位（title）都必須存在於同一個索引中，且預設會回傳的 _id 欄位（不在此索引中）必須被明確排除（{_id: 0}）。三個條件同時成立，MongoDB 才能只靠索引本身滿足整個查詢，不需要額外抓取文件內容。",
+    "explanation": "The requirements for a covered query are: the queried field (rated) and the returned field (title) must both be present in the same index, and the _id field, which is returned by default (and isn't in this index), must be explicitly excluded ({_id: 0}). Only when all three conditions hold can MongoDB satisfy the entire query using just the index itself, without needing to fetch the document contents.",
     "wrong_answer_explanations": {
-      "1": "單純使用複合索引並不保證是覆蓋查詢，如果投影包含索引以外的欄位（例如未排除 _id），仍然需要額外抓取文件，就不是覆蓋查詢。",
-      "2": "覆蓋查詢與回傳文件筆數多寡無關，即使只回傳 1 筆或回傳上千筆，只要投影與過濾欄位都在索引內即可能是覆蓋查詢。",
-      "3": "此索引欄位 rated、title 皆為純量欄位，並非陣列，因此不是 multikey 索引；覆蓋查詢的成立與索引是否為 multikey 無關。"
+      "1": "Simply using a compound index doesn't guarantee a covered query; if the projection includes a field outside the index (e.g. not excluding _id), the document would still need to be fetched, and it wouldn't be a covered query.",
+      "2": "A covered query is unrelated to how many documents are returned — whether returning just 1 document or thousands, as long as the projected and filtered fields are all within the index, it can be a covered query.",
+      "3": "This index's fields, rated and title, are both scalar fields, not arrays, so it isn't a multikey index; whether a covered query holds is unrelated to whether the index is multikey."
     },
     "keywords": [
       "covered query",
@@ -624,11 +624,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "selectivity（選擇性）描述查詢條件相對於集合大小能篩掉多少比例的文件。status 欄位只有兩個值且分布平均，代表任何一個值大約會符合集合中一半的文件，選擇性很低；即使建立索引，仍需檢視大量索引項目與文件，效能提升可能有限，甚至不一定比全集合掃描快多少。",
+    "explanation": "Selectivity describes how much of a collection a query condition can filter out relative to the collection's size. The status field has only two values, evenly distributed, meaning any single value matches roughly half the documents in the collection — very low selectivity. Even with an index built, a large number of index entries and documents would still need to be examined, so the performance gain may be limited, and it might not even be much faster than a collection scan.",
     "wrong_answer_explanations": {
-      "1": "是否為覆蓋查詢取決於查詢條件與投影欄位是否都涵蓋在索引內，與該欄位的選擇性高低無關；此題只提到過濾條件，並未確保投影欄位也在索引內。",
-      "2": "官方文件明白指出，選擇性低的查詢即使有索引，效能提升也可能有限，並不保證一定優於全集合掃描，需要實際測量比較。",
-      "3": "索引型別（如 hashed）需要在建立索引時明確指定，不會因為欄位只有兩種值就被 MongoDB 自動轉換型別。"
+      "1": "Whether a query is covered depends on whether the query condition and projected fields are all covered by the index, unrelated to that field's selectivity; this question only mentions the filter condition, without ensuring the projected fields are also in the index.",
+      "2": "The official documentation clearly states that a low-selectivity query, even with an index, may see limited performance improvement — it isn't guaranteed to outperform a full collection scan and needs to be measured and compared in practice.",
+      "3": "An index type (like hashed) must be explicitly specified when creating the index — MongoDB doesn't automatically convert the type just because a field only has two possible values."
     },
     "keywords": [
       "selectivity",
@@ -659,11 +659,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "官方文件說明，若排序操作沒有索引可用，且需要排序的結果集記憶體用量超過 100 MB，MongoDB 預設會自動把暫存資料寫入磁碟以完成排序；只有在明確呼叫 allowDiskUse(false) 停用寫入磁碟的情況下，超過此限制的查詢才會直接失敗。",
+    "explanation": "The official documentation explains that if a sort operation has no supporting index, and the result set requiring sorting exceeds 100 MB in memory footprint, MongoDB by default automatically writes temporary data to disk to complete the sort; only when allowDiskUse(false) is explicitly called to disable writing to disk does a query exceeding this limit fail outright.",
     "wrong_answer_explanations": {
-      "1": "排序要求會被履行（透過寫入磁碟的暫存檔案），而不是放棄排序直接回傳未排序的結果。",
-      "2": "MongoDB 不會因為記憶體內排序超過限制就自動建立索引，索引的建立需要由 DBA 或開發者主動執行 createIndex()。",
-      "3": "超過限制時的預設行為是寫入暫存磁碟檔案以繼續完成排序，而不是把結果集直接截斷或捨棄超出的部分。"
+      "1": "The sort requirement is still fulfilled (via temporary files written to disk), rather than giving up sorting and simply returning unsorted results.",
+      "2": "MongoDB doesn't automatically create an index just because an in-memory sort exceeds the limit — creating an index requires the DBA or developer to proactively run createIndex().",
+      "3": "The default behavior when exceeding the limit is to write temporary disk files to continue completing the sort, rather than truncating the result set or discarding the excess directly."
     },
     "keywords": [
       "sort",
@@ -694,11 +694,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "hint() 可以覆寫查詢優化器預設挑選的索引，讓開發者或 DBA 明確指定要使用哪一個索引（可用索引名稱字串或索引鍵規格文件表示），常搭配 explain() 來比較不同索引的實際執行效能。",
+    "explanation": "hint() can override the index the query optimizer would choose by default, letting the developer or DBA explicitly specify which index to use (either by index name string or by an index key pattern document) — often paired with explain() to compare the actual execution performance of different indexes.",
     "wrong_answer_explanations": {
-      "1": "explain() 本身只會回報目前查詢優化器選擇的（或候選的）執行計畫，並不能強制指定要使用哪個索引；需要搭配 hint() 才能強制指定索引後再用 explain() 觀察結果。",
-      "2": "reIndex() 的作用是重建索引本身（例如修復損毀的索引），並非用來指定查詢要使用哪一個既有索引執行。",
-      "3": "$natural 只是 hint() 的其中一種特殊參數，用來強制進行自然順序的集合掃描（略過索引），並非「唯一」能強制指定索引的方式；一般索引也能透過 hint() 指定。"
+      "1": "explain() by itself only reports the execution plan the query optimizer currently chose (or is considering); it can't force which index to use — hint() is needed to force a specific index before observing results with explain().",
+      "2": "reIndex()'s role is to rebuild an index itself (e.g. to repair a corrupted index), not to specify which existing index a query should use.",
+      "3": "$natural is just one special parameter of hint(), used to force a natural-order collection scan (bypassing indexes) — it isn't the \"only\" way to force an index; a regular index can also be specified via hint()."
     },
     "keywords": [
       "hint",
@@ -729,11 +729,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "官方索引策略文件指出：一般情況下，MongoDB 通常只用一個索引來滿足一個查詢；比較特別的例外是 $or 查詢，其中每一個 $or 子句可以各自使用不同的索引。這代表把多個索引結合使用（index intersection）並非一般查詢的常態行為。",
+    "explanation": "The official indexing strategy documentation states: in general, MongoDB typically uses only one index to satisfy a query; a notable exception is an $or query, where each $or clause may use a different index. This means combining multiple indexes (index intersection) isn't the norm for typical queries.",
     "wrong_answer_explanations": {
-      "1": "官方文件強調的是「通常只用一個索引」，而非只要欄位有對應索引就一定會全部合併使用。",
-      "2": "$or 查詢是明確被提及的例外情況，各子句可各自使用不同索引，因此並非「絕不使用超過一個索引」。",
-      "3": "使用多個索引並非強制或保證發生的行為，查詢優化器會依成本評估決定實際採用的執行計畫，是否合併索引並不是「只要存在就一定合併」。"
+      "1": "The official documentation emphasizes \"typically only one index\", not that every field with a matching index will necessarily all be combined and used together.",
+      "2": "$or queries are the explicitly mentioned exception, where each clause can use a different index, so it's not accurate that \"more than one index is never used\".",
+      "3": "Using multiple indexes isn't mandatory or guaranteed behavior; the query optimizer decides the actual execution plan based on cost evaluation — whether indexes are combined isn't a simple \"combine whenever possible\" rule."
     },
     "keywords": [
       "index intersection",
@@ -763,11 +763,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "複合索引可以被它的前綴（prefix）子集合共用：{region}、{region, category}、以及完整的 {region, category, price} 都是這個複合索引合法的前綴，因此同一個索引就能同時支援這三種查詢型態，不需要為每種查詢型態各自建立獨立的索引，可節省儲存空間與寫入時的索引維護成本。",
+    "explanation": "A compound index can be shared via its prefix subsets: {region}, {region, category}, and the full {region, category, price} are all valid prefixes of this compound index, so the same index can support all three query patterns at once, without needing a separate index built for each pattern — saving storage space and index-maintenance cost on writes.",
     "wrong_answer_explanations": {
-      "1": "MongoDB 不會自動幫一個複合索引產生額外的隱藏索引；能支援多種查詢型態，是因為前綴本身就可以被重複使用，而不是背後偷偷建立了更多索引。",
-      "2": "只有當索引鍵對應到的欄位值是陣列時，該索引才會被視為 multikey 索引；此例中 region、category、price 皆為純量欄位，並非因為是複合索引就自動變成 multikey。",
-      "3": "此索引使用一般升冪（1）方式定義每個欄位，並未宣告任何欄位為 hashed 型別；索引前綴能重複使用的原因與是否雜湊無關。"
+      "1": "MongoDB doesn't automatically generate extra hidden indexes for a compound index; it can support multiple query patterns because the prefix itself can be reused, not because extra indexes are secretly created behind the scenes.",
+      "2": "An index is only treated as multikey when the field values it corresponds to are arrays; in this example region, category, and price are all scalar fields — it doesn't automatically become multikey just because it's a compound index.",
+      "3": "This index defines each field using a normal ascending (1) direction and doesn't declare any field as hashed type; the reusability of index prefixes has nothing to do with hashing."
     },
     "keywords": [
       "compound index",
@@ -798,11 +798,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "totalKeysExamined 遠大於 nReturned，代表索引掃描檢查了大量索引項目（例如某個範圍條件的邊界設定得太寬，或複合索引中排在前面的欄位無法有效收斂範圍），雖然最終透過 FETCH 篩選出正確的 40 筆文件，但索引掃描本身的效率並不理想，值得檢視索引欄位順序或範圍條件是否可以優化。",
+    "explanation": "totalKeysExamined being far larger than nReturned indicates the index scan examined a large number of index entries (for example, a range condition's bounds were set too broadly, or the leading fields of the compound index couldn't effectively narrow the range) — even though the subsequent FETCH ultimately filtered down to the correct 40 documents, the index scan itself wasn't efficient, and it's worth reviewing whether the index field order or range condition can be optimized.",
     "wrong_answer_explanations": {
-      "1": "覆蓋查詢的執行計畫中不會出現 FETCH 階段，此題明確有 IXSCAN 接 FETCH，代表仍需額外抓取文件本體，並非覆蓋查詢；totalDocsExamined 等於 nReturned 只代表抓到的文件都符合條件，不代表沒有做 FETCH。",
-      "2": "此題出現 IXSCAN 階段，代表確實使用了索引，並非全集合掃描；若真的沒有索引，計畫階段應為 COLLSCAN。",
-      "3": "索引交集通常會在執行計畫中顯示對應的合併掃描階段名稱；單一 IXSCAN 接 FETCH 的結構，看不出有使用索引交集的跡象。"
+      "1": "A covered query's execution plan has no FETCH stage; this question clearly has IXSCAN feeding FETCH, meaning the document body still needed to be fetched — not a covered query. totalDocsExamined equaling nReturned only means the documents fetched all matched the condition, not that no FETCH occurred.",
+      "2": "This question shows an IXSCAN stage, meaning an index was indeed used, not a full collection scan; if there truly were no index, the plan stage would be COLLSCAN.",
+      "3": "Index intersection usually shows a corresponding merging scan stage name in the execution plan; a single IXSCAN feeding FETCH structure shows no sign of index intersection being used."
     },
     "keywords": [
       "explain",
@@ -833,11 +833,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "createIndex 針對指定欄位建立新索引，是解決「這個欄位查詢很慢、目前沒有索引」問題的直接做法；診斷（explain/getIndexes）可以確認問題存在，但本身不會改善效能，真正的修復動作是建立索引。",
+    "explanation": "createIndex builds a new index on the specified field — the direct way to solve the problem of \"this field's queries are slow, and there's currently no index\". Diagnosis (explain/getIndexes) can confirm the problem exists, but doesn't itself improve performance — the real fix is creating the index.",
     "wrong_answer_explanations": {
-      "1": "getIndexes 只是查看現有索引，不會建立新索引，無法改善查詢效能。",
-      "2": "explain() 可以診斷目前查詢有沒有用到索引，但本身不會建立索引，是診斷步驟不是修復步驟。",
-      "3": "reIndex() 是重建「現有」索引（例如索引損毀時），對於「根本沒有這個索引」的情況沒有幫助。"
+      "1": "getIndexes only views existing indexes; it doesn't create a new one and can't improve query performance.",
+      "2": "explain() can diagnose whether a current query used an index, but doesn't itself create an index — it's a diagnostic step, not a fix.",
+      "3": "reIndex() rebuilds an \"existing\" index (e.g. when an index is corrupted); it doesn't help when the index simply doesn't exist at all."
     },
     "keywords": [
       "createIndex",
@@ -867,11 +867,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "dropIndex 加上明確的索引名稱，只會移除指定的那一個索引，不影響其他索引；這跟不指名的 dropIndexes()（會移除該 collection 上除了 _id 以外的所有索引）是完全不同風險等級的操作，混用兩者是常見的實務失誤。",
+    "explanation": "dropIndex with an explicit index name only removes that one specified index, without affecting any other indexes — a completely different risk level from the unnamed dropIndexes() (which removes every index on the collection except _id); confusing the two is a common practical mistake.",
     "wrong_answer_explanations": {
-      "1": "dropIndexes()（不指名）會移除這個 collection 上除了 _id 以外的所有索引，範圍遠大於「只移除一個」的需求，風險太高。",
-      "2": "getIndexes() 只是查詢，不會刪除索引。",
-      "3": "createCollection 是建立集合，跟移除索引完全無關。"
+      "1": "dropIndexes() (without naming one) removes every index on this collection except _id, a scope far larger than \"remove just one\" and too risky.",
+      "2": "getIndexes() is only a query; it doesn't delete any index.",
+      "3": "createCollection creates a collection, completely unrelated to removing an index."
     },
     "keywords": [
       "dropIndex",

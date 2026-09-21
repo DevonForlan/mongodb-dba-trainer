@@ -1,8 +1,9 @@
-"""M6 Daily Review 排程邏輯測試。
+"""M6 Daily Review scheduling logic tests.
 
-只測 app.services.review_schedule 的純函式，不碰 DB —— 排程規則跟 DB 查詢邏輯
-分開測試，符合 tests/README.md 的原則，也符合這次要求的「優先用純函式 + 不污染
-真實 trainer.db」的測試策略。
+Only tests the pure functions in app.services.review_schedule, never touches the
+DB — scheduling rules are tested separately from DB query logic, following the
+principle in tests/README.md, and matching the required test strategy of
+"prefer pure functions + never pollute the real trainer.db".
 """
 
 from datetime import date
@@ -46,7 +47,7 @@ def test_case5_higher_streak_is_plus_thirty_days():
     assert next_due == date(2026, 9, 24)
     assert streak == 4
 
-    # streak 再往上，間隔仍然固定 30 天，不會無限拉長。
+    # As streak keeps climbing, the interval stays fixed at 30 days and never keeps growing indefinitely.
     next_due_2, streak_2 = compute_next_review(TODAY, previous_consecutive_correct=10, is_correct=True)
     assert next_due_2 == date(2026, 9, 24)
     assert streak_2 == 11
@@ -65,7 +66,7 @@ def test_case7_future_due_date_should_not_enter_daily_review():
 def test_case8_due_today_or_earlier_must_enter_daily_review():
     assert is_due(TODAY, date(2026, 8, 25)) is True
     assert is_due(TODAY, date(2026, 8, 24)) is True
-    assert is_due(TODAY, None) is True  # 從未排程過，視為到期
+    assert is_due(TODAY, None) is True  # never scheduled before, treated as due
 
 
 def test_case9_mastered_classification():
@@ -76,12 +77,12 @@ def test_case9_mastered_classification():
     assert classify_mistake_status(mastered=False, consecutive_correct=1) == "Learning"
     assert classify_mistake_status(mastered=False, consecutive_correct=2) == "Learning"
     assert classify_mistake_status(mastered=False, consecutive_correct=3) == "Mastered"
-    # 手動標記 mastered 的題目，即使 streak 還沒到門檻，也要顯示 Mastered。
+    # A question manually marked mastered must show Mastered even if its streak hasn't reached the threshold yet.
     assert classify_mistake_status(mastered=True, consecutive_correct=0) == "Mastered"
 
 
 def test_wrong_answer_always_resets_regardless_of_prior_streak():
-    """答錯後不管先前 streak 多高，一律歸零，且間隔固定是 +1 天，不會被拉長。"""
+    """After a wrong answer, no matter how high the prior streak was, it always resets to zero, and the interval is always fixed at +1 day, never extended."""
     for prior_streak in (0, 1, 2, 3, 10):
         next_due, streak = compute_next_review(TODAY, previous_consecutive_correct=prior_streak, is_correct=False)
         assert streak == 0

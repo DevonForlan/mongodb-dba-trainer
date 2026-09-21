@@ -1,8 +1,10 @@
-"""M19A/M19C Unified Practical DBA Readiness + Recommendation Engine 測試。
+"""M19A/M19C Unified Practical DBA Readiness + Recommendation Engine tests.
 
-刻意不重算 Certification Readiness/Command Trainer/Lab/Incident 各自的邏輯
-（那些各自已經有自己的測試檔），這裡只測「整合」本身：權重組合對不對、
-gate 邏輯對不對、evidence gap 判斷對不對、建議是否可解釋且對應實際數字。
+Deliberately does not recompute the individual logic of Certification
+Readiness/Command Trainer/Lab/Incident (each already has its own test file) —
+this only tests the "integration" itself: whether the weight combination is
+correct, whether the gate logic is correct, whether evidence gap detection is
+correct, and whether recommendations are explainable and match the real numbers.
 """
 
 import json
@@ -109,8 +111,9 @@ def test_weakness_recurrence_with_no_mistakes_is_neutral_not_penalized(temp_db):
 
 
 def test_low_confidence_caps_level_below_nearly_ready(temp_db, monkeypatch):
-    """就算加權分數算出來很高，confidence 太低（證據太少/太集中）不應該讓
-    level 直接跳到 Nearly Ready/Ready。"""
+    """Even if the weighted score comes out very high, too-low confidence (too
+    little/too concentrated evidence) should not let the level jump straight to
+    Nearly Ready/Ready."""
     monkeypatch.setattr(
         practical_readiness, "_certification_knowledge_dimension",
         lambda conn: {"name": "Certification Knowledge", "score": 95.0, "confidence": 0.1, "detail": "x"},
@@ -120,14 +123,15 @@ def test_low_confidence_caps_level_below_nearly_ready(temp_db, monkeypatch):
         report = practical_readiness.compute_practical_readiness(conn)
     finally:
         conn.close()
-    # evidence 仍然是 0（沒有其他活動），所以會先被 Insufficient Evidence gate 擋下，
-    # 這裡驗證的是即使 evidence gate 通過的情況也不會直接給高 level——改用夠高的
-    # evidence 底線來測試 confidence gate 本身。
+    # evidence is still 0 (no other activity), so it will first be blocked by the
+    # Insufficient Evidence gate. What's verified here is that even when the
+    # evidence gate is passed, a high level is still not given directly — a high
+    # enough evidence floor is used to test the confidence gate itself.
     assert report["level"] in ("Insufficient Evidence", "Developing", "Beginner")
 
 
 # ---------------------------------------------------------------------------
-# M19C 建議引擎
+# M19C recommendation engine
 # ---------------------------------------------------------------------------
 
 def test_recommendations_are_explainable_and_reference_real_numbers(temp_db):
@@ -145,7 +149,7 @@ def test_recommendations_are_explainable_and_reference_real_numbers(temp_db):
 
 
 def test_recommendations_suggest_mock_exam_when_everything_strong(temp_db):
-    """全部維度都給高分高信心時，建議應該落到 Mock Exam（沒有明顯弱點才會這樣）。"""
+    """When every dimension gets a high score and high confidence, the recommendation should land on Mock Exam (this only happens when there's no obvious weakness)."""
     strong = {
         "name": "placeholder", "score": 90.0, "confidence": 1.0, "detail": "strong",
     }
@@ -181,7 +185,7 @@ def test_recommendations_target_command_trainer_when_fluency_weak(temp_db):
 
 
 # ---------------------------------------------------------------------------
-# M19B Dashboard 整合
+# M19B Dashboard integration
 # ---------------------------------------------------------------------------
 
 def test_dashboard_summary_includes_practical_readiness_and_recommendations(temp_db):

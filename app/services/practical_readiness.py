@@ -1,17 +1,20 @@
-"""M19A Unified Practical DBA Readiness：把 Certification Readiness（M15）、
-Command Trainer（M16A）、Practical Labs（M16B/M17）、Incident Simulator（M18）、
-Mistake Book（M4/M5）的既有資料整合成一個「這個人現在的 DBA 實作能力」指標。
+"""M19A Unified Practical DBA Readiness: combines existing data from
+Certification Readiness (M15), Command Trainer (M16A), Practical Labs
+(M16B/M17), Incident Simulator (M18), and the Mistake Book (M4/M5) into a
+single "how capable is this person at hands-on DBA work right now" indicator.
 
-**不重新計算任何來源系統已經算好的東西**——這裡只是讀取既有服務的輸出
-（`readiness.compute_readiness()`/`command_trainer.get_stats()`/
-`lab_engine.list_labs()`/`incident_attempts` 表/`mistake_book` 表），依權重
-組合出一個綜合分數。跟 `readiness.py` 的 Certification Readiness 是兩個不同
-概念，不合併、不共用權重邏輯：Certification Readiness 只看題庫/Mock Exam，
-Practical DBA Readiness 額外整合「有沒有真的動手做過」（Command Trainer/Lab/
-Incident）。
+**Never recomputes anything a source system has already calculated** — this
+module only reads the outputs of existing services (`readiness.compute_readiness()`/
+`command_trainer.get_stats()`/`lab_engine.list_labs()`/the `incident_attempts`
+table/the `mistake_book` table) and combines them into one weighted score. This
+is a separate concept from `readiness.py`'s Certification Readiness, and the
+two are never merged or share weighting logic: Certification Readiness only
+looks at the question bank/Mock Exam, while Practical DBA Readiness additionally
+factors in whether the user has actually done hands-on work (Command Trainer/
+Lab/Incident).
 
-**明確標示：這是這個訓練工具自己的內部學習指標，不是 MongoDB 官方認證，
-也不是官方的 DBA 能力評分。**
+**Explicitly labeled: this is this trainer's own internal learning indicator —
+it is not an official MongoDB certification, nor an official assessment of DBA ability.**
 """
 
 from __future__ import annotations
@@ -31,8 +34,9 @@ DISCLAIMER = (
     "official assessment of your DBA ability."
 )
 
-# 7 個計分維度的權重，總和為 1.0。Certification Knowledge 權重最高（跟考試
-# 本身最直接相關），其餘 6 個平分剩下的權重。
+# Weights for the 7 scoring dimensions, summing to 1.0. Certification Knowledge
+# carries the highest weight (most directly tied to the exam itself); the
+# remaining 6 dimensions split the rest of the weight evenly.
 WEIGHTS = {
     "Certification Knowledge": 0.25,
     "Command Fluency": 0.125,
@@ -236,7 +240,8 @@ def compute_practical_readiness(conn: sqlite3.Connection) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# M19C Personalized Next Action Engine — 每個建議都附「為什麼」，不是通用建議。
+# M19C Personalized Next Action Engine — every recommendation comes with a
+# specific "why", not a generic suggestion.
 # ---------------------------------------------------------------------------
 
 def build_recommendations(practical: dict) -> list[dict]:

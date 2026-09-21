@@ -1,10 +1,12 @@
-"""Mock Exam：接近正式 MongoDB Associate DBA 考試的完整模擬考流程。
+"""Mock Exam: a full simulated exam flow modeled closely on the real MongoDB
+Associate DBA exam.
 
-考試期間不能立即看到正解（見 app/routers/quiz.py 的 submit_answer 對
-mode == "mock_exam" 的特殊處理）；所有計分與 domain breakdown 都只在交卷
-（finish）之後、只根據「這一次 session」的作答計算，不會混進歷史的
-weakness_score。抽題、作答、修改答案全部重用 quiz.py 既有的 Quiz Engine，
-這裡沒有另外做一套答題邏輯。
+The correct answer isn't shown immediately during the exam (see the special
+handling for mode == "mock_exam" in submit_answer in app/routers/quiz.py); all
+scoring and domain breakdown are only computed after the exam is finished, based
+solely on this session's answers, and never leak into the historical
+weakness_score. Question selection, answering, and changing answers all reuse
+the existing Quiz Engine in quiz.py — there's no separate answering logic here.
 """
 
 import json
@@ -32,7 +34,8 @@ def _available_question_count(conn) -> int:
 
 @router.get("/config")
 def get_config():
-    """考試規格 + 目前題庫實際可以抽出多少題，不把 75 題這種數字寫死在前端。"""
+    """Exam profile plus how many questions the question bank can actually supply
+    right now — so a number like 75 questions isn't hardcoded in the frontend."""
     profile = load_exam_profile()
     conn = get_connection()
     try:
@@ -52,7 +55,8 @@ def get_config():
 
 @router.post("/start")
 def start_mock_exam():
-    """開始一場 Mock Exam：抽全部可用題目、不重複、隨機排序，重用 quiz.py 的 start_quiz。"""
+    """Start a mock exam: draw from all available questions with no repeats, shuffled,
+    reusing start_quiz from quiz.py."""
     profile = load_exam_profile()
     conn = get_connection()
     try:
@@ -63,7 +67,7 @@ def start_mock_exam():
         conn.close()
 
     if not available_ids:
-        raise HTTPException(status_code=404, detail="目前沒有可用的題目")
+        raise HTTPException(status_code=404, detail="No questions are currently available")
 
     actual_count = min(profile["question_count"], len(available_ids))
     time_limit_seconds = profile["time_limit_minutes"] * 60
@@ -107,14 +111,15 @@ def _load_session_or_404(conn, session_id: int):
         (session_id,),
     ).fetchone()
     if session is None:
-        raise HTTPException(status_code=404, detail="mock exam session 不存在")
+        raise HTTPException(status_code=404, detail="Mock exam session does not exist")
     if session["mode"] != "mock_exam":
-        raise HTTPException(status_code=400, detail="這不是一場 mock exam session")
+        raise HTTPException(status_code=400, detail="This is not a mock exam session")
     return session
 
 
 def _finalize_if_timed_out(conn, session) -> bool:
-    """檢查是否已超時；超時的話自動標記 finished_at（時間到就視同自動交卷偵測到了）。"""
+    """Check whether the time limit has been exceeded; if so, auto-mark finished_at
+    (once time is up, this counts as detecting an automatic submission)."""
     if session["finished_at"] is not None:
         return False
     timed_out = is_timed_out(
@@ -131,7 +136,8 @@ def _finalize_if_timed_out(conn, session) -> bool:
 
 @router.get("/{session_id}/status")
 def get_mock_exam_status(session_id: int):
-    """提供前端 reload 後重新計算剩餘時間，權威時間一律以 server 端的 started_at 為準。"""
+    """Lets the frontend recompute remaining time after a reload; the authoritative
+    time is always the server-side started_at."""
     conn = get_connection()
     try:
         session = _load_session_or_404(conn, session_id)
@@ -161,8 +167,10 @@ def get_mock_exam_status(session_id: int):
 
 @router.post("/{session_id}/finish")
 def finish_mock_exam(session_id: int):
-    """交卷：計分、算 domain breakdown。可以提前交卷（允許有未作答題目）；
-    再次呼叫（例如使用者重複點交卷）是安全的——不會重複更新錯題本，只是重新回傳同樣的結果。
+    """Finish the exam: score it and compute the domain breakdown. Submitting early
+    is allowed (unanswered questions are fine); calling this again (e.g. the user
+    double-clicks submit) is safe — it won't re-update the mistake book, it just
+    returns the same result again.
     """
     conn = get_connection()
     try:
@@ -244,12 +252,13 @@ def finish_mock_exam(session_id: int):
 
 @router.get("/{session_id}/review")
 def get_mock_exam_review(session_id: int):
-    """交卷後才能看的逐題詳解：User Answer / Correct Answer / Correct-Incorrect / 解析。"""
+    """Per-question review, only viewable after submission: user answer / correct
+    answer / correct-incorrect / explanation."""
     conn = get_connection()
     try:
         session = _load_session_or_404(conn, session_id)
         if session["finished_at"] is None and not _finalize_if_timed_out(conn, session):
-            raise HTTPException(status_code=409, detail="考試尚未交卷，不能查看詳解")
+            raise HTTPException(status_code=409, detail="The exam has not been submitted yet, so the review is not available")
 
         rows = conn.execute(
             """
@@ -267,9 +276,10 @@ def get_mock_exam_review(session_id: int):
             (session_id,),
         ).fetchall()
 
-        # 重現使用者交卷當下實際看到的呈現（wording variant / option 順序），而不是
-        # 直接顯示 DB 的 canonical 內容——同一個 session 的 variation_seed 永遠算出
-        # 同一個結果，所以這裡不需要另外存一份 presentation，直接重算就完全一致。
+        # Reconstruct exactly what the user saw at submission time (wording variant /
+        # option order) rather than showing the DB's canonical content directly — the
+        # same session's variation_seed always produces the same result, so there's no
+        # need to store a separate presentation copy; recomputing it is fully consistent.
         variants = question_variation.load_variants()
         items = []
         for row in rows:
@@ -303,8 +313,9 @@ def get_mock_exam_review(session_id: int):
 
 
 def build_mock_history(conn) -> list[dict]:
-    """已交卷的 Mock Exam 歷史紀錄（最新在前）。接受呼叫端已開好的 connection，
-    讓 M15 readiness engine 可以跟其他查詢共用同一個 conn，不必另外開一條連線。
+    """History of submitted mock exams (newest first). Accepts an already-open
+    connection from the caller, so the M15 readiness engine can share the same
+    conn with other queries instead of opening a new one.
     """
     rows = conn.execute(
         """
@@ -332,7 +343,7 @@ def build_mock_history(conn) -> list[dict]:
 
 @router.get("/history")
 def get_mock_exam_history():
-    """已交卷的 Mock Exam 歷史紀錄，V1 不做趨勢圖，只回傳清單。"""
+    """History of submitted mock exams; V1 has no trend chart, just returns the list."""
     conn = get_connection()
     try:
         return build_mock_history(conn)

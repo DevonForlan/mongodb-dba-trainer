@@ -1,10 +1,12 @@
-"""M7 Mock Exam 的 DB 整合測試。
+"""DB integration tests for the M7 Mock Exam.
 
-`temp_db` fixture 定義在 tests/conftest.py（跟 test_dashboard.py 共用），在 tmp_path
-建立一份全新的暫時 SQLite 檔案，monkeypatch app.db.connection.DB_PATH 指過去，全部
-測試都不會碰到真實的 database/trainer.db。Router 函式當一般 Python function 直接
-呼叫（FastAPI 路由本來就是可直接呼叫的 callable），不需要 TestClient/httpx，維持
-requirements.txt 最小化。
+The `temp_db` fixture is defined in tests/conftest.py (shared with
+test_dashboard.py) — it creates a brand-new temporary SQLite file under
+tmp_path and monkeypatches app.db.connection.DB_PATH to point at it, so none
+of these tests ever touch the real database/trainer.db. Router functions are
+called directly as plain Python functions (a FastAPI route is already a
+directly callable callable), so no TestClient/httpx is needed, keeping
+requirements.txt minimal.
 """
 
 import sqlite3
@@ -39,7 +41,7 @@ def set_exam_profile(monkeypatch, question_count, time_limit_minutes=90):
 
 
 def force_timed_out(db_path, session_id):
-    """把某場 session 的 time_limit_seconds 改成負數，讓它的 deadline 落在過去，模擬已超時。"""
+    """Change a session's time_limit_seconds to a negative number so its deadline falls in the past, simulating a timeout."""
     conn = sqlite3.connect(db_path)
     conn.execute("UPDATE quiz_sessions SET time_limit_seconds = -3600 WHERE id = ?", (session_id,))
     conn.commit()
@@ -54,7 +56,7 @@ def test_case1_mock_exam_does_not_draw_duplicate_questions(temp_db, monkeypatch)
 
 
 def test_case2_fewer_than_configured_only_draws_available(temp_db, monkeypatch):
-    set_exam_profile(monkeypatch, question_count=100)  # 遠超過題庫的 5 題
+    set_exam_profile(monkeypatch, question_count=100)  # far more than the question bank's 5 questions
     config = get_config()
     assert config["configured_question_count"] == 100
     assert config["available_question_count"] == 5
@@ -107,7 +109,7 @@ def test_case5_mock_exam_can_change_an_already_answered_question(temp_db, monkey
     ).fetchall()
     conn.close()
 
-    assert len(rows) == 1  # 沒有變成兩列
+    assert len(rows) == 1  # did not turn into two rows
     assert rows[0]["selected_answer_json"] == "[1]"
 
 
@@ -127,8 +129,10 @@ def test_case6_finish_scores_correctly(temp_db, monkeypatch):
     import json
 
     qids = list(questions.keys())
-    # 前 3 題答對，第 4 題答錯，第 5 題不答。M12 起 options 已經洗牌，
-    # 要用 map_canonical_to_display 反查「這次呈現」裡正確答案實際落在第幾個位置。
+    # The first 3 questions are answered correctly, the 4th is answered wrong, and
+    # the 5th is left unanswered. Since M12 the options have been shuffled, so
+    # map_canonical_to_display must be used to look up which position the correct
+    # answer actually falls at "in this presentation".
     for qid in qids[:3]:
         canonical_correct = json.loads(correct_answers[qid])
         display_correct = map_canonical_to_display(conn, qid, questions[qid]["options"], canonical_correct)
@@ -184,8 +188,10 @@ def test_case8_domain_breakdown_is_correct(temp_db, monkeypatch):
         qid = q["question_id"]
         canonical_correct = json.loads(correct_by_question[qid])
         display_correct = map_canonical_to_display(conn, qid, q["options"], canonical_correct)
-        # Architecture 全對，Security 全錯（故意選一個一定錯的選項）。M12 起要用
-        # display_correct（這次呈現裡正確答案的實際位置）而不是 DB 原始 canonical index。
+        # Architecture is answered all correct, Security all wrong (deliberately
+        # picking an option guaranteed to be wrong). Since M12, display_correct
+        # (the correct answer's actual position in this presentation) must be used
+        # instead of the DB's original canonical index.
         if domain_by_question[qid] == "Architecture":
             selected = display_correct
         else:
@@ -209,7 +215,7 @@ def test_case9_reload_does_not_reset_the_timer(temp_db, monkeypatch):
     session_id = result["session_id"]
 
     status_first = get_mock_exam_status(session_id)
-    status_second = get_mock_exam_status(session_id)  # 模擬使用者重新整理頁面
+    status_second = get_mock_exam_status(session_id)  # simulate the user refreshing the page
 
     assert status_first["deadline"] == status_second["deadline"]
     assert status_second["remaining_seconds"] <= status_first["remaining_seconds"]
@@ -287,7 +293,7 @@ def test_mock_exam_history_lists_finished_exams(temp_db, monkeypatch):
 
 
 def test_finish_is_idempotent_and_does_not_double_count_mistake_book(temp_db, monkeypatch):
-    """呼叫兩次 finish 不會讓答錯題的 wrong_count 被重複累加。"""
+    """Calling finish twice must not cause a wrong answer's wrong_count to be double-counted."""
     set_exam_profile(monkeypatch, question_count=5)
     result = start_mock_exam()
     session_id = result["session_id"]

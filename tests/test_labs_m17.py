@@ -1,6 +1,7 @@
-"""M17A/M17B/M17C 測試：三個新 Lab 的結構完整性、跨 Docker 環境的 action 派發
-（replica-set backend vs security backend）、command_check 的 success/failure
-兩種語意、manual_confirm 引導式步驟、以及 Primary 動態解析。
+"""M17A/M17B/M17C tests: structural integrity of the three new Labs, action
+dispatch across Docker environments (replica-set backend vs security backend),
+the two command_check semantics of success/failure, guided manual_confirm
+steps, and dynamic Primary resolution.
 """
 
 import pytest
@@ -52,7 +53,7 @@ def test_command_check_actions_reference_valid_kinds():
 
 
 # ---------------------------------------------------------------------------
-# command_check 語意
+# command_check semantics
 # ---------------------------------------------------------------------------
 
 def test_check_command_success_contains_pass():
@@ -118,7 +119,7 @@ def test_manual_confirm_step_passes_without_any_docker_call(temp_db, monkeypatch
 
 
 # ---------------------------------------------------------------------------
-# Primary 動態解析（M17A/M17C 用 "primary" sentinel，不寫死 container）
+# Dynamic Primary resolution (M17A/M17C use a "primary" sentinel, never a hardcoded container)
 # ---------------------------------------------------------------------------
 
 def test_seed_step_resolves_primary_container_dynamically(temp_db, monkeypatch):
@@ -152,7 +153,7 @@ def test_docker_lab_get_primary_container(monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# Security backend 派發
+# Security backend dispatch
 # ---------------------------------------------------------------------------
 
 def test_security_lab_step_calls_mongosh_as_root(temp_db, monkeypatch):
@@ -204,7 +205,7 @@ def test_security_lab_docker_router_smoke(monkeypatch):
     assert available() == {"docker_available": False}
     assert status() == {"docker_available": False, "running": False}
 
-    # 路由層負責把 DockerUnavailableError 接住、轉成結構化回應——不會讓 HTTP 層拿到 500。
+    # The router layer is responsible for catching DockerUnavailableError and turning it into a structured response — the HTTP layer never gets a 500.
     assert start()["ok"] is False
     assert stop()["ok"] is False
     assert reset()["ok"] is False

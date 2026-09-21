@@ -13,11 +13,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "db.createUser() 自 MongoDB 2.6 起是建立使用者的標準方法。",
+    "explanation": "db.createUser() has been the standard method for creating users since MongoDB 2.6.",
     "wrong_answer_explanations": {
-      "1": "db.addUser() 是舊版已棄用（deprecated）的方法。",
-      "2": "db.newUser() 不是 MongoDB 提供的指令。",
-      "3": "db.grantUser() 不是 MongoDB 提供的指令，授予角色應使用 db.grantRolesToUser()。"
+      "1": "db.addUser() is the old, deprecated method.",
+      "2": "db.newUser() is not a command MongoDB provides.",
+      "3": "db.grantUser() is not a command MongoDB provides; granting roles should use db.grantRolesToUser()."
     },
     "keywords": [
       "createUser",
@@ -44,11 +44,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "readWrite 角色允許對指定資料庫內所有非系統集合進行讀寫操作。",
+    "explanation": "The readWrite role allows read and write operations on all non-system collections within the specified database.",
     "wrong_answer_explanations": {
-      "0": "read 角色只能讀取資料，不能寫入。",
-      "2": "dbAdmin 是管理性角色，負責索引、統計等管理操作，不包含一般資料的讀寫權限。",
-      "3": "clusterAdmin 作用於叢集層級的管理，不是針對單一資料庫的資料存取權限。"
+      "0": "The read role can only read data, not write.",
+      "2": "dbAdmin is an administrative role handling index, statistics, and similar management operations — it doesn't include general data read/write privileges.",
+      "3": "clusterAdmin operates at the cluster-management level, not data access privileges for a single database."
     },
     "keywords": [
       "RBAC",
@@ -78,9 +78,9 @@
       1,
       2
     ],
-    "explanation": "SCRAM、x.509 憑證、LDAP（企業版）都是 MongoDB 支援的驗證機制。",
+    "explanation": "SCRAM, x.509 certificates, and LDAP (Enterprise) are all authentication mechanisms MongoDB supports.",
     "wrong_answer_explanations": {
-      "3": "FTP credentials 不是 MongoDB 支援的驗證機制。"
+      "3": "FTP credentials is not an authentication mechanism MongoDB supports."
     },
     "keywords": [
       "authentication",
@@ -109,11 +109,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "TLS/SSL 保護的是網路傳輸中的資料，避免被竊聽或竄改；保護硬碟上靜態資料的機制是 encryption at rest。",
+    "explanation": "TLS/SSL protects data in transit over the network, preventing it from being intercepted or tampered with; the mechanism protecting data at rest on disk is encryption at rest.",
     "wrong_answer_explanations": {
-      "0": "保護硬碟上靜態資料是 encryption at rest 的責任，不是傳輸加密。",
-      "2": "是否能建立集合屬於 RBAC 授權範疇，與傳輸加密無關。",
-      "3": "TLS 與查詢效能沒有直接關聯（僅可能有些微額外開銷，但不是其目的）。"
+      "0": "Protecting data at rest on disk is encryption at rest's job, not transport encryption.",
+      "2": "Whether collections can be created falls under RBAC authorization, unrelated to transport encryption.",
+      "3": "TLS has no direct relationship to query performance (there may be slight additional overhead, but that isn't its purpose)."
     },
     "keywords": [
       "TLS",
@@ -142,11 +142,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "SCRAM 全名為 Salted Challenge Response Authentication Mechanism,是 MongoDB 的預設身分驗證機制,以帳號密碼為基礎並採用加鹽雜湊挑戰-回應方式驗證身分。",
+    "explanation": "SCRAM stands for Salted Challenge Response Authentication Mechanism, and is MongoDB's default authentication mechanism, based on username/password with a salted hash challenge-response scheme to verify identity.",
     "wrong_answer_explanations": {
-      "1": "這不是 SCRAM 的全名,SCRAM 主要用於一般帳號密碼驗證,而非僅限內部叢集驗證。",
-      "2": "SCRAM 並非已棄用的機制,反而是目前的預設驗證方式。",
-      "3": "SCRAM 在 Community 與 Enterprise 版本都可以使用,並非 Enterprise 專屬功能。"
+      "1": "This isn't SCRAM's full name; SCRAM is mainly used for general username/password authentication, not limited to internal cluster authentication.",
+      "2": "SCRAM isn't a deprecated mechanism — it's the current default authentication method.",
+      "3": "SCRAM is available in both Community and Enterprise editions; it isn't an Enterprise-only feature."
     },
     "keywords": [
       "SCRAM",
@@ -175,11 +175,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "根據官方文件,SCRAM 與 x.509 憑證驗證在 Community 與 Enterprise 版本都可使用;Kerberos、LDAP proxy 與 OIDC 都僅限 MongoDB Enterprise(或 Atlas)才提供。",
+    "explanation": "According to the official documentation, SCRAM and x.509 certificate authentication are available in both Community and Enterprise editions; Kerberos, LDAP proxy, and OIDC are all available only in MongoDB Enterprise (or Atlas).",
     "wrong_answer_explanations": {
-      "1": "Kerberos 與 LDAP 都屬於 Enterprise 專屬功能,Community 版無法使用。",
-      "2": "LDAP 與 OIDC 同樣是 Enterprise 專屬功能。",
-      "3": "Kerberos 確實是 Enterprise 專屬,但題目問的是 Community 版可用的完整驗證機制組合,單一選項不完整。"
+      "1": "Both Kerberos and LDAP are Enterprise-only features unavailable in Community Edition.",
+      "2": "LDAP and OIDC are likewise Enterprise-only features.",
+      "3": "Kerberos is indeed Enterprise-only, but the question asks for the complete set of mechanisms available in Community — a single option is incomplete."
     },
     "keywords": [
       "authentication",
@@ -209,11 +209,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "官方文件指出,client 憑證的 subject 必須與內部成員憑證在 O、OU 或 DC 至少一項屬性上不同;如果完全相同,連線會被視為叢集成員並取得完整權限,屬於安全風險。",
+    "explanation": "The official documentation states that a client certificate's subject must differ from internal member certificates in at least one of O, OU, or DC; if they're identical, the connection would be treated as a cluster member and gain full privileges — a security risk.",
     "wrong_answer_explanations": {
-      "0": "刻意讓 client 與 member 憑證的 DN 相同,會導致該連線被誤判為叢集成員並取得過高權限,是應避免的設定錯誤。",
-      "2": "MongoDB 除了驗證 CA 簽章外,也會檢查憑證 DN 中的屬性以判斷角色與權限,不是只看 CA。",
-      "3": "x.509 驗證正是以憑證 subject(其中包含 DN)作為使用者身分,因此必須包含 DN。"
+      "0": "Deliberately making the client and member certificates' DN identical would cause that connection to be mistakenly treated as a cluster member and gain excessive privileges — a misconfiguration that should be avoided.",
+      "2": "Besides verifying the CA signature, MongoDB also checks attributes in the certificate's DN to determine role and privileges — it isn't just about the CA.",
+      "3": "x.509 authentication uses the certificate subject (which includes the DN) as the user's identity, so it must include a DN."
     },
     "keywords": [
       "x.509",
@@ -245,9 +245,9 @@
       1,
       3
     ],
-    "explanation": "SCRAM 為每個使用者產生獨立的隨機鹽值以防止 rainbow table 攻擊,並提供雙向驗證(client 與 server 互相驗證),且 SCRAM-SHA-256 的疊代次數(work factor)可透過 scramSHA256IterationCount 參數調整。",
+    "explanation": "SCRAM generates a unique, random salt per user to protect against rainbow table attacks, and provides mutual authentication (client and server verify each other); SCRAM-SHA-256's iteration count (work factor) is configurable via the scramSHA256IterationCount parameter.",
     "wrong_answer_explanations": {
-      "2": "官方文件明確指出,同一個使用者不能同時使用 SCRAM 與其他驗證機制,兩者互斥。"
+      "2": "The official documentation explicitly states a single user can't authenticate using SCRAM and another mechanism simultaneously — the two are mutually exclusive."
     },
     "keywords": [
       "SCRAM",
@@ -277,11 +277,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "官方文件明確指出,若使用者沒有被賦予任何角色,則完全沒有系統存取權限。MongoDB 的 RBAC 模型預設拒絕(deny by default),必須明確授予角色才有存取權。",
+    "explanation": "The official documentation explicitly states that a user with no assigned roles has absolutely no system access. MongoDB's RBAC model denies by default — access must be explicitly granted via a role.",
     "wrong_answer_explanations": {
-      "1": "MongoDB 不會給予任何預設讀取權限,未授權即無存取權。",
-      "2": "系統不會自動指派任何角色作為後備,包含 dbOwner。",
-      "3": "沒有角色的使用者無法執行任何管理指令。"
+      "1": "MongoDB grants no default read access at all — without authorization, there's no access.",
+      "2": "The system doesn't automatically assign any role as a fallback, including dbOwner.",
+      "3": "A user with no roles can't execute any administrative commands."
     },
     "keywords": [
       "RBAC",
@@ -311,11 +311,11 @@
     "correct_answer": [
       2
     ],
-    "explanation": "MongoDB 的角色設計原則是「角色只會疊加授予的權限,不會相互限制」。當使用者同時擁有多個角色時,實際生效的是所有角色權限的聯集,因此擁有較大權限範圍的 readWriteAnyDatabase 會生效,使用者仍具備寫入能力。",
+    "explanation": "MongoDB's role design principle is that \"roles only add granted privileges, never restrict each other.\" When a user holds multiple roles simultaneously, the effective result is the union of all the roles' privileges, so the broader readWriteAnyDatabase takes effect and the user retains write capability.",
     "wrong_answer_explanations": {
-      "0": "角色之間不會互相限制,較嚴格的角色不會壓過較寬鬆的角色。",
-      "1": "MongoDB 允許同一使用者同時擁有多個角色,不會因權限範圍不同而拒絕指派。",
-      "3": "使用者的角色權限是同時全部生效的,並不需要,也無法在連線時選擇啟用哪一個角色。"
+      "0": "Roles don't restrict each other — a stricter role doesn't override a looser one.",
+      "1": "MongoDB allows the same user to hold multiple roles simultaneously; it won't reject the assignment just because the privilege scopes differ.",
+      "3": "A user's role privileges all take effect at once — there's no need to, nor any way to, choose which role to activate per session."
     },
     "keywords": [
       "RBAC",
@@ -345,11 +345,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "MongoDB 的內建角色是以資料庫層級授權(僅系統集合才有到 collection 層級的細緻控管),無法單靠內建角色把寫入權限精確限縮在單一 collection 上。要真正落實最小權限原則,應該用 read 角色限定在 catalog 資料庫,再額外建立一個自訂角色(user-defined role),只針對 logs.appEvents 這個 collection 授予 insert 動作,避免給予超出實際需求的權限。",
+    "explanation": "MongoDB's built-in roles grant authorization at the database level (only system collections get collection-level granularity), so built-in roles alone can't precisely restrict write access to a single collection. To truly implement least privilege, you should use the read role scoped to the catalog database, plus a separate user-defined role granting only the insert action on the logs.appEvents collection, avoiding granting privileges beyond what's actually needed.",
     "wrong_answer_explanations": {
-      "0": "readWriteAnyDatabase 會讓應用程式對叢集中幾乎所有資料庫都有讀寫權限,遠超過實際需求,違反最小權限原則。",
-      "2": "dbOwner 包含完整的讀寫、schema 管理與使用者/角色管理權限,對只需要讀取與少量寫入的應用程式而言權限過大。",
-      "3": "root 是叢集層級的超級使用者角色,授予一般應用程式帳號會造成極大的安全風險,完全不符合最小權限原則。"
+      "0": "readWriteAnyDatabase would give the application read/write access to nearly every database in the cluster, far exceeding actual needs, violating least privilege.",
+      "2": "dbOwner includes full read/write, schema management, and user/role management privileges — excessive for an application that only needs reading and a small amount of writing.",
+      "3": "root is a cluster-level superuser role; granting it to a regular application account would create enormous security risk, completely at odds with least privilege."
     },
     "keywords": [
       "scenario",
@@ -383,9 +383,9 @@
       2,
       3
     ],
-    "explanation": "此應用程式只需要對兩個特定資料庫做唯讀查詢,因此只授予這兩個資料庫的 read 角色(選項 0)剛好符合實際需求,不算違反最小權限。readWriteAnyDatabase 與 readAnyDatabase 會把權限擴大到叢集中幾乎所有資料庫(且前者還包含寫入權限),dbOwner 則額外賦予了 schema 管理與使用者管理等遠超讀取查詢所需的權限,三者都明顯超過該應用程式的實際需求,屬於違反最小權限原則的設定。",
+    "explanation": "This application only needs read-only queries against two specific databases, so granting just the read role scoped to those two databases (option 0) exactly matches the actual need and isn't a violation of least privilege. readWriteAnyDatabase and readAnyDatabase both expand privileges to nearly every database in the cluster (with the former also including write access), and dbOwner additionally grants schema management and user management privileges far beyond what read-only queries need — all three clearly exceed this application's actual requirements and violate least privilege.",
     "wrong_answer_explanations": {
-      "0": "只針對 sales 與 inventory 兩個資料庫授予唯讀的 read 角色,恰好對應應用程式的實際需求,並未給予多餘權限,因此不違反最小權限原則,不應被選為『違反』的選項。"
+      "0": "Granting the read-only read role scoped just to sales and inventory exactly matches the application's actual needs without granting extra privileges, so it doesn't violate least privilege and shouldn't be selected as a \"violation\"."
     },
     "keywords": [
       "scenario",
@@ -416,11 +416,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "TLS/SSL 保護的是網路傳輸中的資料(data in transit),確保 client 與伺服器之間、以及叢集成員之間的網路流量只有預期的對象才能讀取,不會被中途攔截解讀。",
+    "explanation": "TLS/SSL protects data in transit over the network, ensuring that network traffic between clients and the server, and between cluster members, can only be read by the intended parties and can't be intercepted and decoded along the way.",
     "wrong_answer_explanations": {
-      "1": "資料落地後的加密(data at rest)是由 Encryption at Rest / WiredTiger 加密儲存引擎負責,與 TLS 傳輸加密是不同機制。",
-      "2": "TLS 不涉及記憶體內快取資料的保護。",
-      "3": "備份檔案的加密需要另外處理(例如加密備份工具或加密儲存媒介),不屬於 TLS 傳輸加密的範疇。"
+      "1": "Encryption of data once it's stored (data at rest) is handled by Encryption at Rest / the WiredTiger encrypted storage engine — a different mechanism from TLS transport encryption.",
+      "2": "TLS doesn't involve protecting data cached in memory.",
+      "3": "Encrypting backup files requires separate handling (e.g. an encrypting backup tool or encrypted storage medium) — not part of TLS transport encryption's scope."
     },
     "keywords": [
       "TLS",
@@ -449,11 +449,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "官方文件指出,原生的加密儲存引擎(encrypted storage engine)是 MongoDB Enterprise 專屬功能,且只支援 WiredTiger 儲存引擎,Community Edition 並不提供此功能。",
+    "explanation": "The official documentation states that the native encrypted storage engine is an Enterprise-only feature, and only supports the WiredTiger storage engine — Community Edition doesn't provide this feature.",
     "wrong_answer_explanations": {
-      "0": "此功能是 Enterprise 專屬,Community Edition 無法使用。",
-      "2": "此功能只支援 WiredTiger,不支援 MMAPv1。",
-      "3": "此功能雖然確實只支援 WiredTiger,但屬於 Enterprise 專屬,Community Edition 無法使用。"
+      "0": "This feature is Enterprise-only; Community Edition can't use it.",
+      "2": "This feature only supports WiredTiger, not MMAPv1.",
+      "3": "This feature does indeed only support WiredTiger, but it's Enterprise-only, so Community Edition can't use it."
     },
     "keywords": [
       "encryption at rest",
@@ -485,9 +485,9 @@
       2,
       3
     ],
-    "explanation": "Master key 永遠不會落地到磁碟,必須透過外部機制(如 KMIP)管理;database key 只會以加密後的形式寫入磁碟;而加密儲存搭配傳輸加密與存取控制,有助於符合 HIPAA、PCI-DSS 等法規要求。但官方文件也特別強調,加密儲存並不屬於複寫機制的一部分,資料在節點間複寫傳輸時並不會因為啟用了加密儲存就自動獲得保護,仍需要另外啟用 TLS 才能保護傳輸中的資料。",
+    "explanation": "The master key is never written to disk and must be managed via an external mechanism (like KMIP); the database key is only ever written to disk in its encrypted form; and encrypted storage combined with transport encryption and access controls helps meet regulatory requirements like HIPAA and PCI-DSS. However, the official documentation also specifically notes that encrypted storage isn't part of the replication mechanism — data replicating between nodes doesn't automatically get protected just because encrypted storage is enabled; TLS must still be enabled separately to protect data in transit.",
     "wrong_answer_explanations": {
-      "1": "加密儲存(encryption at rest)只保護落地在磁碟上的資料檔案,並不會保護節點間複寫的網路流量,官方文件明確建議仍要搭配 TLS 才能保護傳輸中的資料。"
+      "1": "Encryption at rest only protects data files stored on disk; it doesn't protect network traffic replicating between nodes — the official documentation explicitly recommends still pairing it with TLS to protect data in transit."
     },
     "keywords": [
       "encryption at rest",
@@ -517,11 +517,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "MongoDB 的加密儲存引擎支援透過 KMIP 這個標準協定與外部金鑰管理服務整合,由外部系統集中管理主金鑰,取代僅使用本機金鑰檔案的方式,符合集中化金鑰治理的需求。",
+    "explanation": "MongoDB's encrypted storage engine supports integrating with an external key management service via the KMIP standard protocol, letting an external system centrally manage the master key instead of relying solely on a local key file — matching the need for centralized key governance.",
     "wrong_answer_explanations": {
-      "1": "TLS 憑證輪替是用來管理傳輸加密的憑證,與資料落地加密的金鑰管理無關。",
-      "2": "調整 SCRAM 的疊代次數只會影響密碼雜湊的運算成本,與加密儲存的金鑰管理無關。",
-      "3": "x.509 內部驗證是用來驗證叢集成員身分,與資料加密的金鑰管理是不同機制。"
+      "1": "TLS certificate rotation manages certificates for transport encryption, unrelated to key management for data-at-rest encryption.",
+      "2": "Adjusting SCRAM's iteration count only affects the computational cost of password hashing, unrelated to encrypted storage's key management.",
+      "3": "x.509 internal authentication verifies cluster member identity — a different mechanism from data encryption key management."
     },
     "keywords": [
       "encryption at rest",
@@ -551,11 +551,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "Client-Side Field Level Encryption 是在應用程式/驅動程式端，把指定欄位在送到 mongod 之前就先加密，代表 mongod 本身與有機會存取資料檔案的人都看不到明文；相對地，encryption at rest 是加密整個資料檔案，但 mongod 運作時仍然會把資料解密到記憶體中處理，因此 mongod 本身仍能看到明文內容。兩者防護的威脅模型不同，可以搭配使用。",
+    "explanation": "Client-Side Field Level Encryption encrypts specified fields on the application/driver side before sending them to mongod, meaning mongod itself and anyone with access to the data files never see the plaintext; encryption at rest, by contrast, encrypts the entire data file, but mongod still decrypts data into memory to process it while running, so mongod itself can still see the plaintext contents. The two protect against different threat models and can be used together.",
     "wrong_answer_explanations": {
-      "1": "兩者是不同層級的加密機制（應用端欄位加密 vs 伺服器端整檔加密），不是同一件事的兩個名稱。",
-      "2": "CSFLE 在 Community Edition 也可以使用，跟這裡描述的授權限制不吻合。",
-      "3": "描述反了：整個檔案加密的是 encryption at rest，只加密特定欄位的是 CSFLE。"
+      "1": "The two are different levels of encryption mechanism (application-side field encryption vs. server-side whole-file encryption) — not two names for the same thing.",
+      "2": "CSFLE is also available in Community Edition, which doesn't match the licensing restriction described here.",
+      "3": "This description is backwards: encryption at rest encrypts the whole file, while CSFLE only encrypts specific fields."
     },
     "keywords": [
       "Client-Side Field Level Encryption",
@@ -585,11 +585,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "Encryption at rest 保護的威脅情境是「有人拿到實體磁碟或備份媒介，但沒有加密金鑰」——這種情況下無法直接讀出資料檔案內容。但它不能取代驗證與角色型存取控制：一個透過正常管道、用合法帳密連線查詢的使用者，只要有對應的權限，看到的查詢結果仍然是解密後的明文。",
+    "explanation": "The threat scenario encryption at rest protects against is \"someone obtaining a physical disk or backup medium without the encryption key\" — in that case, the data file's contents can't be read directly. But it doesn't replace authentication and role-based access control: a user connecting and querying normally through legitimate channels with valid credentials, if they have the corresponding privileges, still sees the decrypted plaintext in the query results.",
     "wrong_answer_explanations": {
-      "1": "Encryption at rest 是保護靜態資料檔案，不是取代驗證/授權機制，兩者要一起搭配才能提供完整的防護。",
-      "2": "有正當查詢權限的使用者透過 mongod 查詢時，看到的仍然是解密後的明文結果，encryption at rest 不會擋住這種正常存取。",
-      "3": "保護網路傳輸中資料的是 TLS/SSL（transport encryption），不是 encryption at rest；這題描述的是保護靜態資料檔案。"
+      "1": "Encryption at rest protects data files at rest — it doesn't replace authentication/authorization mechanisms; the two must be combined for complete protection.",
+      "2": "A user with legitimate query privileges querying through mongod still sees decrypted plaintext results — encryption at rest doesn't block this kind of normal access.",
+      "3": "Protecting data in transit over the network is TLS/SSL's (transport encryption's) job, not encryption at rest's; this question describes protecting data files at rest."
     },
     "keywords": [
       "encryption at rest",
@@ -619,11 +619,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "MongoDB 的加密儲存引擎實際上是用一把內部的 keystore key 加密各資料庫的資料，而 master key 只是用來包住（wrap）這把 keystore key。--kmipRotateMasterKey 做的是換一把新的 master key 重新包住 keystore，並不需要把底層資料檔案整個解密再重新加密一次，這讓金鑰輪替可以快速完成，不必承受重新加密全部資料的成本。",
+    "explanation": "MongoDB's encrypted storage engine actually encrypts each database's data with an internal keystore key, and the master key is only used to wrap that keystore key. --kmipRotateMasterKey re-wraps the keystore with a new master key, without needing to decrypt and re-encrypt the underlying data files themselves — letting key rotation complete quickly without the cost of re-encrypting all the data.",
     "wrong_answer_explanations": {
-      "1": "重新加密全部資料檔案的成本很高，這不是 --kmipRotateMasterKey 的做法，它只是換掉包住 keystore key 的 master key。",
-      "2": "輪替 master key 不需要暫時關閉 encryption at rest，資料檔案本身持續維持加密狀態。",
-      "3": "不需要先關閉 --enableEncryption 再重新設定，--kmipRotateMasterKey 是設計成在啟用加密的狀態下就能執行的維運操作。"
+      "1": "Re-encrypting all the data files would be very costly — that isn't what --kmipRotateMasterKey does; it just swaps out the master key wrapping the keystore key.",
+      "2": "Rotating the master key doesn't require temporarily turning off encryption at rest — the data files remain encrypted throughout.",
+      "3": "There's no need to disable --enableEncryption and reconfigure from scratch first — --kmipRotateMasterKey is designed as an operation that can be run while encryption remains enabled."
     },
     "keywords": [
       "kmipRotateMasterKey",
@@ -654,10 +654,10 @@
       0,
       1
     ],
-    "explanation": "grantRolesToUser 是「疊加」新角色到既有角色清單上；revokeRolesFromUser 是「移除」指定角色但保留帳號本身，兩者都不需要重建整個使用者帳號。這是實務上管理使用者權限最常用、也最安全（影響範圍最小）的做法。",
+    "explanation": "db.grantRolesToUser() \"adds\" new roles on top of a user's existing role list; db.revokeRolesFromUser() \"removes\" specified roles while keeping the account itself intact — neither requires rebuilding the entire user account. This is the most commonly used and safest (smallest blast radius) approach for managing user privileges in practice.",
     "wrong_answer_explanations": {
-      "2": "grantRolesToUser/revokeRolesFromUser 就是為了避免整個重建帳號而存在的指令，不需要 drop+recreate。",
-      "3": "updateUser 確實也可以用來覆蓋整個 roles 陣列，但那不是唯一方式，grantRolesToUser/revokeRolesFromUser 是更精準、風險更低的替代做法。"
+      "2": "grantRolesToUser/revokeRolesFromUser exist precisely to avoid rebuilding the entire account — there's no need to drop and recreate.",
+      "3": "updateUser can indeed also be used to overwrite the entire roles array, but that isn't the only way — grantRolesToUser/revokeRolesFromUser are a more precise, lower-risk alternative."
     },
     "keywords": [
       "grantRolesToUser",
@@ -688,11 +688,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "db.getUsers() 列出目前資料庫底下所有使用者帳號及其角色清單，是稽核使用者權限最直接的指令。",
+    "explanation": "db.getUsers() lists all user accounts currently under the database along with their role lists — the most direct command for auditing user permissions.",
     "wrong_answer_explanations": {
-      "1": "getRoles() 列出的是角色「定義」本身，不是「哪些使用者擁有哪些角色」。",
-      "2": "system.users 是內部集合，不建議直接查詢，stats() 只給儲存統計，不是使用者清單內容。",
-      "3": "db.auth() 是登入驗證，不是查詢使用者清單。"
+      "1": "getRoles() lists role \"definitions\" themselves, not \"which users have which roles\".",
+      "2": "system.users is an internal collection that shouldn't be queried directly, and stats() only gives storage statistics, not the contents of the user list.",
+      "3": "db.auth() is login authentication, not querying the user list."
     },
     "keywords": [
       "getUsers",
@@ -722,11 +722,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "roles 陣列裡每個角色都各自標明了 db 欄位，代表這個角色只作用在該資料庫上；readWrite 只作用在 billing，read 只作用在 app，兩者範圍互不影響對方資料庫——這跟「同一個資料庫上疊加多個角色、取最寬鬆者」（角色疊加）是不同的情境，這裡是角色分別作用在不同資料庫上。",
+    "explanation": "Each role in the roles array separately specifies a db field, meaning that role only applies to that database; readWrite applies only to billing and read applies only to app, and neither scope affects the other database — this is a different scenario from \"stacking multiple roles on the same database and taking the broadest one\" (role accumulation); here the roles apply separately to different databases.",
     "wrong_answer_explanations": {
-      "1": "每個角色都限定在自己的 db 欄位範圍內，不是套用到所有資料庫。",
-      "2": "readWrite/read 都是內建的資料庫層級角色，不具備使用者管理（userAdmin 類）權限。",
-      "3": "roles 陣列裡明確列出了兩個角色，不是空的，帳號確實擁有對應權限。"
+      "1": "Each role is scoped to its own db field; it doesn't apply to every database.",
+      "2": "readWrite/read are both built-in database-level roles without user-management (userAdmin-type) privileges.",
+      "3": "The roles array clearly lists two roles — it isn't empty; the account does have the corresponding permissions."
     },
     "keywords": [
       "roles",

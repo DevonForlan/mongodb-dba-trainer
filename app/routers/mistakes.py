@@ -1,4 +1,4 @@
-"""錯題本 API。"""
+"""Mistake book API."""
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
@@ -39,8 +39,9 @@ def list_mistakes():
         result = []
         for row in rows:
             entry = dict(row)
-            # M14：status 只是把既有的 classify_mistake_status()（M6/M8 已經在用）
-            # 也套用到錯題本列表，不是新的排程/判定邏輯。
+            # M14: status just applies the existing classify_mistake_status()
+            # (already used by M6/M8) to the mistake book list too — not a new
+            # scheduling/classification logic.
             entry["status"] = classify_mistake_status(bool(row["mastered"]), row["consecutive_correct"])
             result.append(entry)
         return result
@@ -56,7 +57,7 @@ def update_mistake(question_id: int, req: UpdateMistakeRequest):
             "SELECT question_id FROM mistake_book WHERE question_id = ?", (question_id,)
         ).fetchone()
         if existing is None:
-            raise HTTPException(status_code=404, detail="這一題不在錯題本中")
+            raise HTTPException(status_code=404, detail="This question is not in the mistake book")
 
         conn.execute(
             "UPDATE mistake_book SET mastered = ?, last_reviewed_at = datetime('now') WHERE question_id = ?",

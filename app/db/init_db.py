@@ -1,6 +1,6 @@
-"""建立 database/trainer.db，依 database/schema.sql 定義資料表。
+"""Create database/trainer.db, with tables defined by database/schema.sql.
 
-執行：python -m app.db.init_db
+Run: python -m app.db.init_db
 """
 
 from pathlib import Path
@@ -23,4 +23,4 @@ def init_db() -> None:
 
 if __name__ == "__main__":
     init_db()
-    print(f"資料庫已初始化：{DB_PATH}")
+    print(f"Database initialized: {DB_PATH}")

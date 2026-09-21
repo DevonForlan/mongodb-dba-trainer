@@ -13,11 +13,11 @@
     "correct_answer": [
       2
     ],
-    "explanation": "建議至少要有 3 個具投票權的成員（奇數），以避免選舉時因票數平手而無法選出 Primary。",
+    "explanation": "It's recommended to have at least 3 voting members (an odd number) to avoid a tied vote count during an election that would prevent a Primary from being elected.",
     "wrong_answer_explanations": {
-      "0": "單一節點沒有容錯能力，也無法進行選舉。",
-      "1": "2 個節點時，只要其中一個失效，剩下的節點就無法達成多數決（majority）。",
-      "3": "4 是偶數，仍有可能出現票數平手，因此不建議使用偶數個投票成員。"
+      "0": "A single node has no fault tolerance and can't hold an election.",
+      "1": "With 2 nodes, if either one fails, the remaining node can't achieve a majority.",
+      "3": "4 is an even number, which can still result in a tied vote, so using an even number of voting members isn't recommended."
     },
     "keywords": [
       "replica set",
@@ -45,11 +45,11 @@
     "correct_answer": [
       2
     ],
-    "explanation": "primary 模式只會從 Primary 節點讀取資料，若目前沒有可用的 Primary，讀取就會失敗；其餘模式都允許 fallback 到其他成員。",
+    "explanation": "primary mode only reads data from the Primary node; if no Primary is currently available, the read fails. All other modes allow falling back to other members.",
     "wrong_answer_explanations": {
-      "0": "primaryPreferred 會優先讀 Primary，但在 Primary 無法使用時會 fallback 到 secondary。",
-      "1": "secondary 模式只會從次要節點讀取，與題目描述的行為相反。",
-      "3": "nearest 依網路延遲挑選最近的節點，不限定節點角色。"
+      "0": "primaryPreferred prefers reading from the Primary, but falls back to a secondary if the Primary is unavailable.",
+      "1": "secondary mode only reads from secondary nodes — the opposite of the behavior described in the question.",
+      "3": "nearest picks the closest node based on network latency, without restricting the node's role."
     },
     "keywords": [
       "read preference",
@@ -78,9 +78,9 @@
       1,
       2
     ],
-    "explanation": "Primary 失聯、有更高 priority 且符合資格的節點加入、或手動執行 rs.stepDown()，都會觸發新一輪選舉。",
+    "explanation": "The Primary becoming unreachable, a new member with higher priority joining and becoming eligible, or manually running rs.stepDown() can all trigger a new round of elections.",
     "wrong_answer_explanations": {
-      "3": "在 secondary 上建立索引屬於一般維運操作，不會觸發選舉。"
+      "3": "Creating an index on a secondary is a normal operational action and doesn't trigger an election."
     },
     "keywords": [
       "election",
@@ -108,11 +108,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "Arbiter 只負責參與投票以協助達成多數決，不儲存資料副本，也不能被選為 Primary。",
+    "explanation": "An arbiter is only responsible for casting a vote to help achieve a majority; it doesn't store a copy of the data and can't be elected Primary.",
     "wrong_answer_explanations": {
-      "0": "arbiter 不儲存資料，也不具備成為 Primary 的資格。",
-      "2": "備份不是 arbiter 的功能。",
-      "3": "傳輸加密需另外設定 TLS，與 arbiter 的角色無關。"
+      "0": "An arbiter doesn't store data and isn't eligible to become Primary.",
+      "2": "Backup isn't a function of an arbiter.",
+      "3": "Encryption in transit requires separately configuring TLS, unrelated to an arbiter's role."
     },
     "keywords": [
       "arbiter",
@@ -140,11 +140,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "根據官方文件,一個 replica set 最多允許 50 個成員,但其中最多只能有 7 個具投票權的成員(voting members)。",
+    "explanation": "According to the official documentation, a replica set allows at most 50 members, but at most only 7 of them can be voting members.",
     "wrong_answer_explanations": {
-      "1": "50 是 replica set 允許的總成員數上限,並非投票成員上限。",
-      "2": "3 只是官方建議的最小資料節點配置(1 Primary + 2 Secondary),不是投票成員上限。",
-      "3": "12 並非官方文件定義的任何限制數值。"
+      "1": "50 is the upper limit on the total number of members a replica set allows, not the voting-member limit.",
+      "2": "3 is just the officially recommended minimum data-node configuration (1 Primary + 2 Secondary), not the voting-member limit.",
+      "3": "12 isn't any limit defined in the official documentation."
     },
     "keywords": [
       "voting members",
@@ -173,11 +173,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "Arbiter 只參與選舉投票,不儲存資料副本,預設 priority 為 0,因此不會被選為 Primary。",
+    "explanation": "An arbiter only participates in election voting, doesn't store a copy of the data, and has a default priority of 0, so it's never elected Primary.",
     "wrong_answer_explanations": {
-      "0": "Arbiter 不能成為 Primary,且其預設 priority 是 0,不是 1。",
-      "2": "Arbiter 不儲存資料,因此完全無法提供資料備援或冗餘。",
-      "3": "官方文件建議不要把 arbiter 部署在已經承載 primary 或 secondary 的主機上,以避免資源競爭與單點故障風險。"
+      "0": "An arbiter can't become Primary, and its default priority is 0, not 1.",
+      "2": "An arbiter doesn't store data, so it can't provide data redundancy or backup at all.",
+      "3": "The official documentation recommends not deploying an arbiter on a host that already hosts a primary or secondary, to avoid resource contention and single-point-of-failure risk."
     },
     "keywords": [
       "arbiter",
@@ -208,10 +208,10 @@
       0,
       3
     ],
-    "explanation": "votes: 0 且 priority: 0 的成員仍會保留完整資料副本並可服務讀取請求,但不參與選舉投票,也不計入 majority 的多數決計算。這種設定常用來讓 replica set 在不超過 7 個投票成員上限的前提下,擴充更多用於讀取的成員。",
+    "explanation": "A member with votes: 0 and priority: 0 still keeps a full copy of the data set and can serve read operations, but doesn't participate in election voting and doesn't count toward the majority calculation. This configuration is commonly used to add more read-scaling members to a replica set without exceeding the 7-voting-member limit.",
     "wrong_answer_explanations": {
-      "1": "votes 為 0 代表該成員完全不參與選舉投票。",
-      "2": "只有具投票權(votes > 0)的成員才能被計入 w: \"majority\" 的多數決確認,non-voting 成員無法確認 majority 寫入。"
+      "1": "votes of 0 means the member doesn't participate in election voting at all.",
+      "2": "Only members with voting rights (votes > 0) count toward confirming a w: \"majority\" write; a non-voting member can't help confirm a majority write."
     },
     "keywords": [
       "non-voting member",
@@ -241,11 +241,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "官方文件明確警告,sharded cluster 中若採用 PSA 架構,一旦資料節點(data-bearing secondary)離線,只剩 primary 一個資料節點加上不持有資料的 arbiter,便無法湊足 majority 所需的資料節點數量,導致 w: \"majority\" 寫入被阻塞或逾時失敗,造成可用性下降。",
+    "explanation": "The official documentation explicitly warns that if a sharded cluster's shards use a PSA architecture, once the data-bearing secondary goes offline, only the primary remains as a data-bearing member alongside the data-less arbiter — insufficient data-bearing members to reach a majority — causing w: \"majority\" writes to block or time out, degrading availability.",
     "wrong_answer_explanations": {
-      "0": "Arbiter 雖然有投票權,但它不持有資料,無法確認資料已寫入,因此不能滿足 majority 寫入所需的資料節點確認。",
-      "2": "MongoDB 不會自動把 arbiter 轉換成資料節點,這需要人工介入(例如新增或修復資料節點)。",
-      "3": "MongoDB 不會自動更改使用者設定的寫入關注等級,write concern 是由客戶端/驅動程式指定,不會因節點狀態自動調整。"
+      "0": "Although the arbiter has a vote, it holds no data and can't confirm that data has been written, so it can't satisfy the data-bearing-member confirmation a majority write requires.",
+      "2": "MongoDB doesn't automatically convert an arbiter into a data-bearing member — that requires manual intervention (e.g. adding or repairing a data-bearing node).",
+      "3": "MongoDB doesn't automatically change a user-configured write concern level; write concern is specified by the client/driver and doesn't automatically adjust based on node status."
     },
     "keywords": [
       "scenario",
@@ -277,11 +277,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "MongoDB replica set 成員預設每 2 秒互相發送一次心跳(heartbeat),若心跳在 10 秒內沒有回應,該成員就會被標記為無法連線(inaccessible),進而可能觸發選舉。",
+    "explanation": "By default, MongoDB replica set members send heartbeats to each other every 2 seconds; if a heartbeat gets no response within 10 seconds, that member is marked inaccessible, which can then trigger an election.",
     "wrong_answer_explanations": {
-      "1": "數值相反,實際上是每 2 秒送出心跳、10 秒逾時,而非每 10 秒送出、2 秒逾時。",
-      "2": "30 秒與 60 秒都不是預設值。",
-      "3": "1 秒與 5 秒都不是官方文件記載的預設值。"
+      "1": "The numbers are reversed — it's actually every 2 seconds for heartbeats with a 10-second timeout, not every 10 seconds with a 2-second timeout.",
+      "2": "Neither 30 seconds nor 60 seconds is the default.",
+      "3": "Neither 1 second nor 5 seconds is the default recorded in the official documentation."
     },
     "keywords": [
       "heartbeat",
@@ -310,11 +310,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "rs.stepDown() 會先等待最多 secondaryCatchUpPeriodSecs(預設 10 秒)讓某個具備選舉資格的 secondary 追上 primary 的資料。如果在時限內沒有任何 secondary 達到條件,指令會回傳錯誤,primary 不會下台,以避免造成資料回滾(rollback)風險。",
+    "explanation": "rs.stepDown() first waits up to secondaryCatchUpPeriodSecs (default 10 seconds) for an election-eligible secondary to catch up to the primary's data. If no secondary meets the condition within that time, the command returns an error and the primary doesn't step down, to avoid a rollback risk.",
     "wrong_answer_explanations": {
-      "0": "如果沒有夠格的 secondary,stepDown 不會強制執行,而是回傳錯誤讓 primary 繼續留任,避免資料遺失風險。",
-      "2": "MongoDB 不會強迫一個資料落後的 secondary 成為 primary,這樣做會造成資料不一致與潛在的 rollback。",
-      "3": "rs.stepDown() 不會觸發完整的重新同步(resync),它只是短暫等待既有的複製追上進度。"
+      "0": "If no qualifying secondary exists, stepDown doesn't force the step-down through — instead it returns an error, letting the primary remain in place to avoid a data loss risk.",
+      "2": "MongoDB doesn't force a data-lagging secondary to become primary — doing so would cause data inconsistency and a potential rollback.",
+      "3": "rs.stepDown() doesn't trigger a full resync — it only briefly waits for existing replication to catch up."
     },
     "keywords": [
       "rs.stepDown",
@@ -344,11 +344,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "由於 DC1 持有多數(2/3)投票成員,原本的 primary 仍可維持多數決,replica set 可繼續在 DC1 正常處理讀寫。只有屬於少數方(minority)的成員才會因為無法達成多數決而無法選出/維持 primary,DC2 中孤立的 secondary 無法自行成為 primary。",
+    "explanation": "Since DC1 holds a majority (2/3) of voting members, the original primary can maintain its majority, and the replica set can continue processing reads and writes normally in DC1. Only the minority side loses the ability to elect/maintain a primary due to lacking a majority — the isolated secondary in DC2 can't become primary on its own.",
     "wrong_answer_explanations": {
-      "1": "DC2 的 secondary 屬於少數方(1/3 投票數),沒有多數決支持,無法當選為 primary。",
-      "2": "MongoDB 的選舉機制以多數決為基礎,只有持有多數投票權的一方才能選出 primary,因此不會出現兩個同時存在的 primary(除非發生協定漏洞或人為錯誤配置)。",
-      "3": "持有多數投票權的 DC1 仍可正常運作、選舉及處理寫入,不會因為少數方失聯而整體停止服務。"
+      "1": "The secondary in DC2 belongs to the minority side (1/3 of the votes) without majority support, so it can't be elected primary.",
+      "2": "MongoDB's election mechanism is majority-based; only the side holding a majority of votes can elect a primary, so two simultaneous primaries wouldn't occur (barring a protocol bug or human misconfiguration).",
+      "3": "DC1, holding a majority of votes, can still operate, elect, and process writes normally — service isn't halted overall just because the minority side lost contact."
     },
     "keywords": [
       "scenario",
@@ -379,11 +379,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "在 5 票的 replica set 中,多數決需要至少 3 票。擁有 3 個 secondary 的那一方持有多數投票權,可以選出新的 primary;而原本的 primary 因為只剩下 2 票、無法確認自己仍持有多數支持,依照 replica set 的安全機制會自動下台轉為 secondary,藉此避免出現兩個 primary(split-brain)。",
+    "explanation": "In a 5-vote replica set, a majority requires at least 3 votes. The side with 3 secondaries holds a majority of votes and can elect a new primary; the original primary, left with only 2 votes, can't confirm it still has majority support, and per the replica set's safety mechanism automatically steps down to secondary, avoiding two simultaneous primaries (split-brain).",
     "wrong_answer_explanations": {
-      "0": "原本的 primary 那一側只剩 2 票,不足多數(需要 3 票),即使有既有 primary 也會因偵測不到多數支持而自動下台。",
-      "2": "只要有一方持有多數投票權,就可以繼續選舉並處理寫入,不需要等待 partition 完全恢復。",
-      "3": "MongoDB 的多數決機制正是為了避免 split-brain(兩個同時存在的 primary),只有持有多數票的一方能選出並維持 primary。"
+      "0": "The side with the original primary has only 2 votes left, short of the required majority of 3 — even with an existing primary, it automatically steps down upon detecting it lacks majority support.",
+      "2": "As long as one side holds a majority of votes, it can continue to elect and process writes without waiting for the partition to fully resolve.",
+      "3": "MongoDB's majority mechanism exists precisely to avoid split-brain (two simultaneous primaries); only the side holding a majority of votes can elect and maintain a primary."
     },
     "keywords": [
       "scenario",
@@ -414,11 +414,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "MongoDB 的預設 read preference 模式是 primary,也就是所有讀取要求預設都會導向 primary 節點。",
+    "explanation": "MongoDB's default read preference mode is primary — meaning all read requests are directed to the primary node by default.",
     "wrong_answer_explanations": {
-      "1": "primaryPreferred 需要明確指定,不是預設值。",
-      "2": "secondaryPreferred 需要明確指定,不是預設值。",
-      "3": "nearest 需要明確指定,不是預設值。"
+      "1": "primaryPreferred must be explicitly specified; it isn't the default.",
+      "2": "secondaryPreferred must be explicitly specified; it isn't the default.",
+      "3": "nearest must be explicitly specified; it isn't the default."
     },
     "keywords": [
       "read preference",
@@ -448,11 +448,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "官方文件指出,交易(transaction)中的所有操作都必須使用 primary read preference,並且路由到同一個成員上執行,以確保交易內讀寫的一致性。",
+    "explanation": "The official documentation states that every operation within a transaction must use the primary read preference, and must be routed to the same member, to ensure consistency between reads and writes within the transaction.",
     "wrong_answer_explanations": {
-      "0": "nearest 可能讀到 secondary 的資料,不符合交易一致性要求,且交易不支援此模式。",
-      "2": "secondaryPreferred 可能讀到 secondary,不符合交易要求。",
-      "3": "secondary 只會讀取 secondary 節點,不符合交易對一致性與可用性的要求。"
+      "0": "nearest might read from a secondary, which doesn't meet the transaction consistency requirement, and transactions don't support this mode.",
+      "2": "secondaryPreferred might read from a secondary, which doesn't meet the transaction requirement.",
+      "3": "secondary only reads from secondary nodes, which doesn't meet the transaction's consistency and availability requirements."
     },
     "keywords": [
       "read preference",
@@ -484,10 +484,10 @@
       0,
       2
     ],
-    "explanation": "nearest 模式會忽略成員是否為 primary 或 secondary,單純依網路延遲挑選最近(latency 最低)的成員,因此讀到的資料可能是稍有落後的 secondary 資料。它可以搭配 maxStalenessSeconds 過濾掉落後太多的 secondary,也可以搭配 tag sets 使用。",
+    "explanation": "nearest mode ignores whether a member is primary or secondary, and simply picks the member with the lowest latency, so the data read might be a slightly stale secondary's data. It can be combined with maxStalenessSeconds to filter out secondaries that have fallen too far behind, and it can also be used together with tag sets.",
     "wrong_answer_explanations": {
-      "1": "nearest 模式完全不保證資料新鮮度,實際上可能讀到有複寫延遲的 secondary 資料。",
-      "3": "nearest 模式可以與 tag sets 搭配使用,並不互斥。"
+      "1": "nearest mode makes no guarantee of data freshness at all — it may actually read a secondary's data that has replication lag.",
+      "3": "nearest mode can be used together with tag sets — the two aren't mutually exclusive."
     },
     "keywords": [
       "read preference",
@@ -518,11 +518,11 @@
     "correct_answer": [
       2
     ],
-    "explanation": "官方文件建議分析/報表類工作負載使用 secondary read preference,將讀取完全導向 secondary 節點,避免影響 primary 的效能,並可接受些微複寫延遲。",
+    "explanation": "The official documentation recommends analytical/reporting workloads use the secondary read preference, directing reads entirely to secondary nodes, avoiding impact on the primary's performance, while accepting a small amount of replication lag.",
     "wrong_answer_explanations": {
-      "0": "primary 模式會將所有讀取導回 primary,正是要避免的情況。",
-      "1": "primaryPreferred 平時仍優先讀取 primary,無法確保報表查詢不影響 primary。",
-      "3": "nearest 仍可能選中 primary(以延遲最低為準),無法保證報表查詢不會落在 primary 上。"
+      "0": "primary mode routes all reads back to the primary — exactly the situation to avoid.",
+      "1": "primaryPreferred still prefers reading from the primary under normal conditions, so it can't guarantee the reporting queries won't affect the primary.",
+      "3": "nearest could still select the primary (based on lowest latency), so it can't guarantee the reporting queries won't land on the primary."
     },
     "keywords": [
       "scenario",
@@ -554,11 +554,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "j: true 要求 MongoDB 在確認(acknowledge)寫入之前,必須先把該筆寫入持久化寫入 on-disk journal,以確保即使節點立即當機也不會遺失資料。",
+    "explanation": "j: true requires MongoDB to durably record the write to the on-disk journal before acknowledging it, ensuring the data isn't lost even if the node crashes immediately afterward.",
     "wrong_answer_explanations": {
-      "1": "j 選項與是否複寫到其他成員無關,那是 w 選項要處理的事。",
-      "2": "journal 的目的是持久化紀錄以便當機後重建資料,並非加密機制。",
-      "3": "arbiter 不持有資料,不會、也不能確認資料寫入。"
+      "1": "The j option is unrelated to whether the write is replicated to other members — that's what the w option handles.",
+      "2": "The journal's purpose is durable recording for rebuilding data after a crash — it isn't an encryption mechanism.",
+      "3": "An arbiter holds no data, so it neither does nor can acknowledge a data write."
     },
     "keywords": [
       "write concern",
@@ -589,11 +589,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "w: \"majority\" 需要達到具投票權資料節點的多數決確認。在 3 個成員(P-S-S)的 replica set 中,多數是 2,因此需要 primary 加上至少 1 個 secondary 確認寫入。",
+    "explanation": "w: \"majority\" requires reaching a majority acknowledgment among voting, data-bearing members. In a 3-member replica set (P-S-S), a majority is 2, so it requires the primary plus at least 1 secondary to acknowledge the write.",
     "wrong_answer_explanations": {
-      "0": "w: \"majority\" 不需要全部 3 個成員都確認,只需要多數(2 個)即可。",
-      "2": "只有 primary 確認等同於 w: 1,不是 w: \"majority\"。",
-      "3": "此範例中沒有 arbiter,而且 arbiter 本來就不持有資料,無法用來滿足 majority 的資料確認。"
+      "0": "w: \"majority\" doesn't require all 3 members to acknowledge — only a majority (2) is needed.",
+      "2": "Only the primary acknowledging is equivalent to w: 1, not w: \"majority\".",
+      "3": "There's no arbiter in this example, and an arbiter holds no data anyway, so it can't be used to satisfy a majority data acknowledgment."
     },
     "keywords": [
       "write concern",
@@ -624,10 +624,10 @@
       0,
       3
     ],
-    "explanation": "w: \"majority\" 是多數 replica set 部署的預設寫入關注等級,並可透過 setDefaultRWConcern 指令調整叢集層級的預設值。不過官方文件也提醒,write concern 逾時(wtimeout)只代表在時限內沒有收到足夠確認,不代表寫入完全沒有套用到任何節點;而多數決寫入雖大幅降低回滾風險,但文件的用語是「越多成員確認、回滾機率越低」,並非絕對零回滾的保證。",
+    "explanation": "w: \"majority\" is the default write concern for most replica set deployments, and the cluster-wide default can be adjusted using the setDefaultRWConcern command. However, the official documentation also notes that a write concern timeout (wtimeout) only means enough acknowledgments weren't received within the time limit — it doesn't mean the write was never applied anywhere at all; and while majority writes greatly reduce rollback risk, the documentation's wording is \"the more members that acknowledge, the lower the chance of rollback\" — not an absolute guarantee of zero rollback.",
     "wrong_answer_explanations": {
-      "1": "官方說法是「確認的成員越多,資料被回滾的可能性越低」,而不是保證絕對不會回滾。",
-      "2": "wtimeout 逾時只代表在時限內沒有收到足夠的成員確認,寫入仍可能已經套用在部分節點上並持續複寫,並不等於寫入全面失敗。"
+      "1": "The official wording is \"the more members that acknowledge, the lower the likelihood data gets rolled back\" — not a guarantee it can never be rolled back.",
+      "2": "A wtimeout timeout only means enough member acknowledgments weren't received within the time limit; the write may still have been applied on some nodes and continue replicating — it doesn't mean the write failed everywhere."
     },
     "keywords": [
       "write concern",
@@ -658,11 +658,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "w: 1 只要求 primary 本身確認寫入即可回應客戶端,並不等待任何複寫完成。若 primary 在複寫出去之前就當機,這筆寫入只存在於單一節點上;當另一個 secondary 被選為新 primary 後,舊 primary 重新加入時會依 rollback 機制捨棄這筆從未被複寫的寫入,因此該筆已回應成功的寫入實際上會遺失,不具備持久性(durability)。",
+    "explanation": "w: 1 only requires the primary itself to acknowledge the write before responding to the client, without waiting for any replication to complete. If the primary crashes before replicating the write out, that write exists on only a single node; once another secondary is elected the new primary, the old primary — upon rejoining — discards this never-replicated write via the rollback mechanism, so that already-acknowledged write is actually lost and had no durability.",
     "wrong_answer_explanations": {
-      "0": "w: 1 不會在背景自動等待多數決確認,它一收到 primary 的套用結果就立即回應客戶端,因此不具備 majority 等級的耐久性保證。",
-      "2": "MongoDB 沒有這種自動從舊 primary 拉回遺失寫入的機制,新 primary 上不存在的資料就是遺失了。",
-      "3": "寫入是否為 majority-committed 取決於當下的複寫狀態,不會因為節點事後重新加入而追溯性地變成已達成多數確認。"
+      "0": "w: 1 doesn't wait in the background for majority acknowledgment automatically — it responds to the client as soon as the primary applies the write, so it doesn't carry majority-level durability guarantees.",
+      "2": "MongoDB has no such mechanism to automatically pull a lost write back from the old primary's disk — data that doesn't exist on the new primary is simply lost.",
+      "3": "Whether a write is majority-committed depends on the replication state at that time — it doesn't retroactively become majority-acknowledged just because a node rejoins later."
     },
     "keywords": [
       "scenario",
@@ -693,11 +693,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "金融交易類的資料需要最高的耐久性保證,適合使用 {w: \"majority\", j: true},確保寫入已被多數節點確認且落入 journal,即使發生 primary 當機或選舉也不易遺失或回滾。高流量、低價值的日誌資料則可接受偶爾遺失,以換取較低延遲與較高吞吐量,適合使用較輕量的 w: 1。",
+    "explanation": "Financial transaction data needs the highest durability guarantee, suited to {w: \"majority\", j: true}, ensuring the write has been acknowledged by a majority of nodes and persisted to the journal, making it unlikely to be lost or rolled back even if the primary crashes or an election occurs. High-volume, low-value log data can tolerate occasional loss in exchange for lower latency and higher throughput, suited to the lighter-weight w: 1.",
     "wrong_answer_explanations": {
-      "0": "把兩種工作負載的策略對調,金融交易若只用 w: 1 會有資料遺失/回滾風險,而日誌資料用最高等級的 write concern 反而犧牲了原本追求的高吞吐量,並無必要。",
-      "2": "w: 0 完全不等待任何確認,金融交易若採用此設定風險過高,不符合資料正確性要求。",
-      "3": "write concern 的等級愈高,通常需要等待愈多節點確認與磁碟落地,對延遲與吞吐量確實有實質影響,並非沒有代價。"
+      "0": "This swaps the strategies for the two workloads — financial transactions using only w: 1 would risk data loss/rollback, while logging data using the highest write concern level sacrifices the high throughput it was meant to achieve, unnecessarily.",
+      "2": "w: 0 doesn't wait for any acknowledgment at all; using this for financial transactions carries too much risk and doesn't meet data-correctness requirements.",
+      "3": "A higher write concern level typically requires waiting for more nodes to acknowledge and for data to be flushed to disk, which does have a real impact on latency and throughput — it isn't cost-free."
     },
     "keywords": [
       "scenario",
@@ -728,11 +728,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "rs.status() 裡每個成員的 health 欄位代表「執行 rs.status() 的這個節點目前是否能連上該成員」，1 代表可連線，0 代表無法連線（可能是網路問題、程序當機，或該成員本身正在啟動中）。stateStr: 'SECONDARY' 只是它最後一次被觀察到的角色，不代表現在還連得上——這正是這一題要測的關鍵混淆點：健康狀態（連線性）跟角色狀態（stateStr）是兩件不同的事。",
+    "explanation": "In rs.status(), each member's health field indicates \"whether the node that ran rs.status() can currently reach that member\" — 1 means reachable, 0 means unreachable (possibly due to a network issue, a crashed process, or that member still starting up). stateStr: 'SECONDARY' is just its last observed role and doesn't mean it's still reachable now — this is exactly the key point of confusion the question tests: health status (reachability) and role status (stateStr) are two different things.",
     "wrong_answer_explanations": {
-      "1": "health 欄位代表連線性，不是投票數；votes 是另一個獨立欄位，不會直接反映在 health 上。",
-      "2": "初始同步中的成員通常 health 仍為 1（連線正常），stateStr 會顯示 STARTUP2，而不是 health:0。",
-      "3": "如果成員已經被移除，它根本不會出現在 rs.status() 的 members 陣列裡；出現在陣列中但 health:0，代表它仍在設定裡，只是目前連不上。"
+      "1": "The health field represents reachability, not vote count; votes is a separate field and isn't directly reflected in health.",
+      "2": "A member performing initial sync usually still shows health as 1 (reachable normally), with stateStr showing STARTUP2, not health:0.",
+      "3": "If a member had actually been removed, it wouldn't appear in rs.status()'s members array at all; appearing in the array with health:0 means it's still in the configuration, just currently unreachable."
     },
     "keywords": [
       "rs.status",

@@ -1,14 +1,15 @@
-"""M12 Question Variation：對既有 `database/trainer.db` 新增兩個 nullable 欄位。
+"""M12 Question Variation: adds two nullable columns to the existing `database/trainer.db`.
 
-- `quiz_sessions.variation_seed`：這場 session 的 Presentation Variation 種子，NULL 代表
-  M12 之前建立的舊 session，讀取時 fallback 成 canonical 呈現（不洗牌、不換 wording）。
-- `mistake_book.last_variant_index`：Daily Review 用來避免連續兩次呈現同一題時用同一個
-  wording variant。
+- `quiz_sessions.variation_seed`: the Presentation Variation seed for this session. NULL means
+  the session was created before M12, so on read we fall back to the canonical presentation
+  (no shuffling, no wording swap).
+- `mistake_book.last_variant_index`: used by Daily Review to avoid showing the same wording
+  variant twice in a row for the same question.
 
-Idempotent：執行前用 `PRAGMA table_info` 檢查欄位是否已存在，已存在就跳過，可以重複執行。
-不刪除、不修改任何既有資料列。
+Idempotent: checks with `PRAGMA table_info` before adding a column and skips it if it already
+exists, so this can be run more than once safely. Never deletes or modifies existing rows.
 
-執行：python -m app.db.migrations.m12_add_variation_columns
+Run: python -m app.db.migrations.m12_add_variation_columns
 """
 
 from app.db.connection import get_connection
@@ -19,7 +20,7 @@ def _has_column(conn, table: str, column: str) -> bool:
 
 
 def migrate() -> list[str]:
-    """回傳實際執行過的異動描述（方便呼叫端印出 log）；已存在就不會出現在清單裡。"""
+    """Returns descriptions of the changes actually applied (so callers can log them); anything already present is left out of the list."""
     applied = []
     conn = get_connection()
     try:

@@ -1,39 +1,51 @@
-# Incident Simulator（M18）架構、評分模型、疑難排解
+# Incident Simulator (M18): Architecture, Scoring Model, Troubleshooting
 
-延續 [`docs/practical-labs.md`](practical-labs.md) 的 M16/M17 Docker Lab 基礎建設。
-這份文件只涵蓋 M18 新增的部分——Incident Engine、4 個情境、Practical DBA
-Evaluation——不重複 M16/M17 已經寫過的 Docker 環境設定/reset/疑難排解，那些
-對 Incident Simulator 完全適用（見下方「跟 Lab Framework 共用什麼」）。
+Builds on the M16/M17 Docker Lab infrastructure described in
+[`docs/practical-labs.md`](practical-labs.md).
+This document covers only what M18 adds — the Incident Engine, 4 scenarios,
+and the Practical DBA Evaluation — and does not repeat the Docker
+environment setup/reset/troubleshooting already covered under M16/M17,
+which applies to the Incident Simulator as-is (see "What's shared with the
+Lab Framework" below).
 
-## 1. 這是什麼、跟 Lab Framework 有什麼不同
+## 1. What this is, and how it differs from the Lab Framework
 
-Lab Framework（M16B）是**固定步驟**的引導式練習：每個 Lab 有一串預先排好的
-step，使用者照順序做。Incident Simulator 是**投查式**的：使用者面對一個故障
-情境，自己決定要先做哪個 observation（唯讀診斷）、要不要採取某個 action
-（會改變系統狀態），順序不限、可以重複做同一個 observation，系統完整記錄下
-使用者做了什麼、以什麼順序，結束時產生 Post-Incident Review。
+The Lab Framework (M16B) is a **fixed-step**, guided exercise: each lab has a
+predetermined sequence of steps that the user works through in order. The
+Incident Simulator is **investigation-driven**: the user is presented with
+a failure scenario and decides for themselves which observation (a
+read-only diagnostic) to perform first, and whether to take a given action
+(one that changes system state). There's no fixed order, the same
+observation can be repeated, and the system records everything the user
+did and in what order, producing a Post-Incident Review at the end.
 
-兩者刻意共用同一套 Docker 執行層——**沒有蓋第二套架構**：
+The two deliberately share the same underlying Docker execution layer —
+**there's no second architecture stacked on top**:
 
 | | Lab Framework | Incident Simulator |
 |---|---|---|
-| 定義來源 | `labs/*.json` | `incidents/*.json` |
-| 互動模式 | 固定一步一步 | 自由選 observation/action |
-| 執行層 | `app/services/lab_engine.py` | 直接 import 並重用 `lab_engine._perform_action`/`_check_status`/`_check_config`/`_check_command` |
-| Docker 控制 | `docker_lab.py` / `security_lab_docker.py` | 同一組模組，同一組 Docker 環境 |
-| 進度資料表 | `lab_progress`（只存目前狀態） | `incident_attempts`（每次嘗試各自一筆，含完整時間軸） |
-| 評分 | 無 | Practical DBA Evaluation（`app/services/incident_evaluation.py`） |
+| Definition source | `labs/*.json` | `incidents/*.json` |
+| Interaction model | Fixed, step-by-step | Free choice of observation/action |
+| Execution layer | `app/services/lab_engine.py` | Directly imports and reuses `lab_engine._perform_action`/`_check_status`/`_check_config`/`_check_command` |
+| Docker control | `docker_lab.py` / `security_lab_docker.py` | The same modules, the same Docker environments |
+| Progress table | `lab_progress` (stores only current state) | `incident_attempts` (one row per attempt, with a full timeline) |
+| Scoring | None | Practical DBA Evaluation (`app/services/incident_evaluation.py`) |
 
-`app/services/incident_engine.py` 只新增兩件 Lab Framework 真的不需要的邏輯：
-- `initial_state.setup` 的動態目標 sentinel（例如「系統自動挑一個 Secondary
-  停掉」，Lab 的固定步驟不需要這種「自動選目標」）。
-- action 的 `js` 裡 `{target_host}` 佔位字串代入——給「使用者自己選一個目標
-  節點」的 action 用（例如 `rs.remove('{target_host}')`）。**這個代入只影響
-  js 內容，不影響指令實際在哪個 container 裡執行**——`rs.remove()`/
-  `rs.reconfig()` 一定是對 Primary 下，不是對著使用者選的（可能已經下線的）
-  目標節點自己下，這是 M18 live Docker 驗證時修過的一個真實 bug（見下方）。
+`app/services/incident_engine.py` adds only two pieces of logic that the
+Lab Framework genuinely doesn't need:
+- A dynamic-target sentinel for `initial_state.setup` (e.g. "the system
+  automatically picks a Secondary to stop" — the Lab Framework's fixed
+  steps never need this kind of "auto-pick a target" behavior).
+- Substitution of the `{target_host}` placeholder in an action's `js` —
+  used by actions where "the user picks a target node themselves" (e.g.
+  `rs.remove('{target_host}')`). **This substitution only affects the `js`
+  content, not which container the command actually runs in** — commands
+  like `rs.remove()`/`rs.reconfig()` must always run against the Primary,
+  never against the (possibly already-down) target node the user picked.
+  This is a real bug that was caught and fixed during M18's live Docker
+  validation (see below).
 
-## 2. Incident 定義 Schema（`incidents/*.json`）
+## 2. Incident definition schema (`incidents/*.json`)
 
 ```json
 {
@@ -49,62 +61,78 @@ step，使用者照順序做。Incident Simulator 是**投查式**的：使用�
   "correct_action_ids": ["..."], "risky_action_ids": ["..."],
   "min_observations_before_action": 1,
   "hints": ["..."],
-  "debrief": { "root_cause": "...", "correct_approach": ["1. ...", "2. ..."], "notes": { "<action_id>": "為什麼這個 action 不對/沒必要" } }
+  "debrief": { "root_cause": "...", "correct_approach": ["1. ...", "2. ..."], "notes": { "<action_id>": "why this action was wrong/unnecessary" } }
 }
 ```
 
-`observations`/`available_actions` 的 `action` 欄位形狀跟 Lab 的 `action` 完全
-一樣（見 `practical-labs.md` 第 4 節），可以直接照抄 Lab 已經在用的 kind/js/
-container 寫法。`correct_action_ids`/`risky_action_ids`/`debrief`/
-`success_conditions` 這些「答案」不會回傳給前端（`incident_engine.public_incident()`
-會過濾掉），避免使用者一進頁面就看到劇透。
+The shape of the `action` field under `observations`/`available_actions`
+is identical to the Lab Framework's `action` field (see section 4 of
+`practical-labs.md`), so the existing kind/js/container conventions used
+by Labs can be reused as-is. The "answer key" fields —
+`correct_action_ids`/`risky_action_ids`/`debrief`/`success_conditions` —
+are never sent to the frontend (`incident_engine.public_incident()`
+filters them out), so the user isn't spoiled the moment the page loads.
 
-## 3. Practical DBA Evaluation（M18C）
+## 3. Practical DBA Evaluation (M18C)
 
-`app/services/incident_evaluation.py` 對一次嘗試的完整時間軸算出 6 項評估，
-**每一項都附文字說明「為什麼通過/沒通過」，不是黑箱分數**：
+`app/services/incident_evaluation.py` computes 6 assessments from the full
+timeline of an attempt, **each with a written explanation of why it did or
+didn't pass — never just a black-box score**:
 
-1. **Diagnosis**——第一個 action 之前有沒有先做過至少一次 observation
-2. **Evidence Gathering**——observation 數量有沒有達到 `min_observations_before_action`
-3. **Correct Action**——有沒有做過 incident 標記為正解的 action
-4. **Avoided Unnecessary Risk**——有沒有做過標記為 risky 的 action
-5. **Verification**——最後一個 action 之後有沒有再 observe 一次確認結果
-6. **Recovery**——`success_conditions` 最終有沒有真的達成
+1. **Diagnosis** — was at least one observation performed before the first action?
+2. **Evidence Gathering** — did the number of observations reach `min_observations_before_action`?
+3. **Correct Action** — was the action marked as correct for this incident performed?
+4. **Avoided Unnecessary Risk** — was any action marked as risky performed?
+5. **Verification** — was there an observation after the last action to confirm the result?
+6. **Recovery** — were the `success_conditions` ultimately met?
 
-**明確不宣稱這是 MongoDB 官方的 DBA 能力評分**（`incident_evaluation.DISCLAIMER`
-會原樣顯示在 Post-Incident Review 上），跟 Certification Readiness
-（M15，`app/services/readiness.py`）的考試分數模型完全獨立、不共用任何計算
-邏輯或資料表。
+This **explicitly does not claim to be an official MongoDB DBA competency
+score** (`incident_evaluation.DISCLAIMER` is displayed verbatim on the
+Post-Incident Review), and is entirely independent of the Certification
+Readiness exam-score model (M15, `app/services/readiness.py`) — they share
+no computation logic or tables.
 
-## 4. 跟 Lab Framework 共用什麼（不要重複查）
+## 4. What's shared with the Lab Framework (don't re-document this)
 
-Docker 環境設定（replica-set lab 3 節點/port 27117-27119、security lab 獨立
-`--auth` 環境/port 27217）、`docker_lab.py`/`security_lab_docker.py` 的
-Docker-unavailable 優雅降級、三種 reset（Reset My Progress / Reset Docker
-Environment / trainer.db 完全獨立）、疑難排解（Docker 沒開、port 衝突、
-replica set 選不出 Primary）——全部照 [`docs/practical-labs.md`](practical-labs.md)
-第 3、5、6、7 節，Incident Simulator 直接沿用，沒有另外一套。
+Docker environment setup (the replica-set lab's 3 nodes on ports
+27117–27119, the security lab's separate `--auth` environment on port
+27217), the graceful degradation in `docker_lab.py`/`security_lab_docker.py`
+when Docker is unavailable, the three kinds of reset (Reset My Progress /
+Reset Docker Environment / trainer.db being fully independent), and
+troubleshooting (Docker not running, port conflicts, replica set unable to
+elect a Primary) — all of this is covered in sections 3, 5, 6, and 7 of
+[`docs/practical-labs.md`](practical-labs.md). The Incident Simulator
+reuses it directly; there's no separate version of any of it.
 
-## 5. Incident 專屬的 reset 順序建議
+## 5. Recommended reset order specific to Incidents
 
-Incident 的 `initial_state.setup` 會**主動破壞環境**（停一個節點、加一個
-delayed member 設定等）。如果上一次嘗試中途放棄、或環境已經被弄得比預期更糟
-（例如示範 risky action 之後又重新 start 了一次 incident，疊加了兩次破壞），
-建議順序是：
+An incident's `initial_state.setup` **actively breaks the environment**
+(stopping a node, adding a delayed-member config, etc.). If a previous
+attempt was abandoned partway through, or the environment ended up in a
+worse state than expected (e.g. a risky action was demonstrated and then
+the incident was started again, stacking two rounds of breakage), the
+recommended order is:
 
-1. 該 incident 頁面點「Reset My Progress」（清掉這個 incident 的嘗試歷史）。
-2. 該 incident 頁面點「Reset Docker Environment」（把底層 Docker 節點/帳號
-   全部重建成乾淨狀態）。
-3. 再點「Start Incident」重新開始。
+1. On the incident's page, click "Reset My Progress" (clears the attempt
+   history for this incident).
+2. On the incident's page, click "Reset Docker Environment" (rebuilds the
+   underlying Docker nodes/accounts from scratch into a clean state).
+3. Click "Start Incident" to begin again.
 
-只做 1 不做 2，新的嘗試的 `initial_state.setup` 可能疊加在一個已經被弄壞的
-環境上（例如上一次嘗試已經停了一個節點沒重啟，這次又停了另一個，變成低於
-majority）——這不是 Incident Engine 的 bug，是操作順序的問題，M18 live 驗證
-時實際遇到過一次，屬於已知、可預期、有清楚修復方式的操作情境，不是程式錯誤。
+Doing only step 1 and skipping step 2 can leave a new attempt's
+`initial_state.setup` stacking on top of an already-broken environment
+(e.g. a previous attempt already stopped one node and never restarted it,
+and this attempt stops another, dropping below majority). This isn't a bug
+in the Incident Engine — it's an operational-ordering issue that was
+actually encountered once during M18's live validation. It's a known,
+expected situation with a clear fix, not a defect.
 
-## 6. 已知限制
+## 6. Known limitations
 
-跟 M16/M17 相同的限制類別——這個開發環境本身沒有 Docker daemon 常駐，M18 的
-4 個 incident **已經在真的 Docker 上完整跑過一次端對端驗證**（見
-`docs/milestones.md` 的 M18 條目），包含正解路徑與至少一個錯誤路徑，但長期
-穩定性（例如反覆重跑數十次、極端 race condition）未經長時間壓力測試。
+Same category of limitation as M16/M17 — this development environment has
+no Docker daemon running persistently. All 4 M18 incidents **have been
+fully validated end-to-end once against a real Docker environment** (see
+the M18 entry in `docs/milestones.md`), including both the correct path
+and at least one incorrect path, but long-term stability (e.g. dozens of
+repeated runs, edge-case race conditions) has not been stress-tested over
+an extended period.

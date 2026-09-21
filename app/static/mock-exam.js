@@ -193,8 +193,9 @@ async function onAnswerChange() {
       body: JSON.stringify({ question_id: q.question_id, selected }),
     });
   } catch (e) {
-    // 網路失敗也不擋住作答流程；answers 已經存在 sessionStorage，稍後 finish 之前
-    // 使用者若切到別題會再次觸發 change，重試就會補上。
+    // A network failure here shouldn't block answering; the answer is already in
+    // sessionStorage, and switching questions before finishing will re-trigger the
+    // change event, which retries the save.
   }
 }
 

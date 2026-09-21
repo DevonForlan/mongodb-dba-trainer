@@ -1,10 +1,10 @@
 # curriculum/
 
-存放 MongoDB Associate DBA 考試大綱的主題定義，每個主題一筆，格式對應 [`database/schema.sql`](../database/schema.sql) 的 `topics` 表。
+Holds topic definitions for the MongoDB Associate DBA exam outline, one entry per topic, in a format matching the `topics` table in [`database/schema.sql`](../database/schema.sql).
 
-目前實際內容：`topics.json`，一個陣列檔案，內含 6 個主題（Architecture / Replication / Security / Indexing / Backup / Performance），由 `app/db/seed.py` 匯入。
+Current contents: `topics.json`, a single array file containing 6 topics (Architecture / Replication / Security / Indexing / Backup / Performance), imported by `app/db/seed.py`.
 
-格式：
+Format:
 
 ```json
 {
@@ -12,9 +12,9 @@
   "name": "Authentication & Authorization",
   "category": "Security",
   "exam_weight": 15.0,
-  "description": "使用者驗證機制、角色權限設計",
+  "description": "User authentication mechanisms and role/permission design",
   "order_index": 1
 }
 ```
 
-可以每個主題一個檔案（例如 `security-1.json`），或整個大綱放一個 `topics.json` 陣列——待 M1 實作匯入腳本時決定，兩種都很簡單。
+This could be split into one file per topic (e.g. `security-1.json`), or kept as a single `topics.json` array covering the whole outline — that decision is deferred until the import script is implemented in M1, since either approach is straightforward.

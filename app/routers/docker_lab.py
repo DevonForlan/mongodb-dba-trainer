@@ -1,10 +1,12 @@
-"""M16C Docker Replica Set Lab 的基礎設施控制端點：啟動/停止/重設整個本機
-Docker replica set 環境、查詢目前狀態與設定。跟單一 Lab 練習的完成度追蹤
-（`app/routers/labs.py`）是分開的——這裡管的是底層 3 個 MongoDB container
-本身的生命週期，不是「使用者練習到第幾步」。
+"""Infrastructure control endpoints for the M16C Docker Replica Set Lab: start/stop/reset
+the whole local Docker replica set environment, and query its current status and config.
+This is separate from progress tracking for individual lab exercises (`app/routers/labs.py`)
+— what's managed here is the lifecycle of the 3 underlying MongoDB containers themselves,
+not "which step the user has reached".
 
-所有端點都不會拋 500 給前端；Docker 沒開時一律回傳結構化的
-`{"ok": False, ...}` / `{"docker_available": False, ...}`，由前端顯示對應提示。
+No endpoint here ever raises a 500 to the frontend; when Docker isn't running, they
+all return a structured `{"ok": False, ...}` / `{"docker_available": False, ...}`,
+and the frontend shows the corresponding message.
 """
 
 from fastapi import APIRouter
@@ -42,8 +44,8 @@ def stop():
 
 @router.post("/reset")
 def reset():
-    """`docker compose down -v` — 只刪除這個 lab 自己的 3 個 volume，
-    絕對不會碰 `database/trainer.db`。"""
+    """`docker compose down -v` — only removes this lab's own 3 volumes,
+    never touches `database/trainer.db`."""
     try:
         return docker_lab.reset_lab()
     except docker_lab.DockerUnavailableError as e:

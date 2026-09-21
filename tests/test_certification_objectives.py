@@ -1,9 +1,11 @@
-"""M9 Official Objective Mapping 的結構驗證。
+"""Structural validation of the M9 Official Objective Mapping.
 
-純粹驗證 JSON 檔案本身的結構完整性與內部一致性（objective_id 是否唯一、
-certification_relevance 是否合法、question mapping 是否都指向存在的 objective_id
-等等），不碰任何 DB，也不驗證「這份 mapping 內容是否等於官方真正的 Study Guide」
-——那件事無法自動化驗證，取決於 docs/certification-sources.md 記錄的人工調查過程。
+This purely validates the JSON files' own structural integrity and internal
+consistency (whether objective_id is unique, whether certification_relevance is a
+legal value, whether every question mapping points to an existing objective_id,
+etc.). It does not touch any DB, and it does not verify "whether this mapping's
+content actually matches the official Study Guide" — that can't be automated
+and depends on the manual research process recorded in docs/certification-sources.md.
 """
 
 import json
@@ -64,7 +66,7 @@ def test_objective_id_is_unique(objectives):
 
 
 def test_objective_id_follows_stable_human_readable_convention(objectives):
-    """DBA-<DOMAIN CODE>-### —不是資料庫的 auto-increment id，格式要人類可讀、可引用。"""
+    """DBA-<DOMAIN CODE>-### — not a database auto-increment id; the format must be human-readable and citable."""
     import re
 
     pattern = re.compile(r"^DBA-[A-Z]+-\d{3}$")
@@ -96,9 +98,11 @@ def test_subtopics_is_a_non_empty_list_of_non_empty_strings(objectives):
 
 
 def test_every_objective_has_a_source_type(objectives):
-    """每個 objective 都要標明資訊來源類型——即使是 NEEDS_VERIFICATION，也要說「為什麼不確定」，
-    不能完全沒有 source_type。source_refs（實際連結）允許為空，因為 NEEDS_VERIFICATION 的
-    本意就是「目前找不到可以引用的來源」，空清單本身就是誠實的資料，不是缺陷。
+    """Every objective must state its source_type — even NEEDS_VERIFICATION must say
+    "why it's uncertain", it can never simply have no source_type at all. source_refs
+    (the actual links) is allowed to be empty, because the whole point of
+    NEEDS_VERIFICATION is "no citable source could currently be found" — an empty
+    list is itself honest data, not a defect.
     """
     for obj in objectives:
         assert isinstance(obj["source_type"], str) and obj["source_type"].strip()
@@ -106,7 +110,7 @@ def test_every_objective_has_a_source_type(objectives):
 
 
 def test_exam_objective_relevance_requires_at_least_one_source_ref(objectives):
-    """不能宣稱『這是確認的考試 objective』卻拿不出任何引用——這是 M9 最重要的誠實性檢查。"""
+    """Can't claim "this is a confirmed exam objective" while producing no citation at all — this is M9's most important honesty check."""
     for obj in objectives:
         if obj["certification_relevance"] == "exam_objective":
             assert len(obj["source_refs"]) > 0, (
@@ -129,9 +133,10 @@ def test_question_map_confidence_is_legal(question_map):
 
 
 def test_unmapped_questions_have_null_objective_and_vice_versa(question_map):
-    """UNMAPPED 必須明確可見：confidence == UNMAPPED 恰好對應 mapped_objective_id 是 null，
-    不能一邊說 UNMAPPED 一邊偷偷塞一個 objective_id，也不能有 objective_id 是 null
-    卻不誠實標成 UNMAPPED。
+    """UNMAPPED must be explicitly visible: confidence == UNMAPPED must correspond
+    exactly to mapped_objective_id being null. It can't claim UNMAPPED while
+    secretly sneaking in an objective_id, nor can it have a null objective_id
+    while dishonestly failing to mark itself UNMAPPED.
     """
     for entry in question_map:
         if entry["confidence"] == "UNMAPPED":
@@ -150,7 +155,7 @@ def test_every_mapped_objective_id_exists_in_objectives_json(objectives, questio
 
 
 def test_every_existing_question_is_present_in_the_question_map(all_question_codes, question_map):
-    """避免以後新增題目卻忘記幫它做 objective mapping——這裡強制兩邊的題目清單要一致。"""
+    """Prevents a future new question from being added without objective mapping — this enforces that the question lists on both sides stay consistent."""
     mapped_codes = {entry["question_code"] for entry in question_map}
     missing = set(all_question_codes) - mapped_codes
     assert not missing, f"questions missing from question_objective_map.json: {missing}"

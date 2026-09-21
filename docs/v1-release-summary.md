@@ -1,138 +1,171 @@
 # V1 Release Summary — MongoDB DBA Certification Trainer
 
-這份文件是 V1（M0–M19，含 M17.5）的正式收尾總結，給未來回顧這個專案、或決定
-要不要繼續 V2（M20+）的人看。逐項細節見 [`docs/milestones.md`](milestones.md)；
-這裡只整理「V1 到底做出了什麼、驗證到什麼程度、還缺什麼」。
+This document is the formal closeout summary for V1 (M0-M19, including M17.5),
+for anyone who reviews this project in the future or is deciding whether to
+proceed with V2 (M20+). See [`docs/milestones.md`](milestones.md) for item-by-item
+detail; this document only summarizes "what V1 actually built, to what degree it
+was verified, and what's still missing."
 
-## 1. V1 功能總覽
+## 1. V1 Feature Overview
 
-**題庫與考試準備**（M1-M9, M15）
-- 165 題題庫，10 個 Domain、30 個 Topic，31 個官方 objective 100% coverage
-- Quiz 練習 / 錯題本 / Weakness 弱點分析 / 每日複習 / Mock Exam / Progress
-  Dashboard
-- AI Tutor（作答後可持續追問，需自備 API key）
-- Certification Readiness：內部學習指標（`Insufficient Evidence`/
-  `Not Ready`/`Developing`/`Nearly Ready`/`Ready`），明確標示不是官方分數
+**Question bank and exam preparation (M1-M9, M15)**
+- A 165-question bank, 10 domains, 30 topics, 100% coverage of the 31 official
+  objectives
+- Quiz practice / Mistake Book / Weakness analysis / Daily Review / Mock Exam /
+  Progress Dashboard
+- AI Tutor (follow-up questions after answering; requires the user's own API key)
+- Certification Readiness: an internal learning indicator
+  (`Insufficient Evidence`/`Not Ready`/`Developing`/`Nearly Ready`/`Ready`),
+  clearly labeled as not an official score
 
-**動手做（M16-M18）**
-- Command Trainer：30 題情境式 MongoDB 指令練習，跟題庫完全分開
-- 4 個 Practical Lab（對著本機 Docker MongoDB）：Replica Set Operations、
-  Backup & Restore、Security & Access Control、Query Performance
-- 4 個 Incident Simulator（開放式故障情境，不是選擇題）：Replica Set Member
-  Down、Replication Lag、Application Connection Failure（Auth/Authz）、
-  Slow Query / Missing Index，附 Practical DBA Evaluation 與 Post-Incident
-  Review
+**Hands-on practice (M16-M18)**
+- Command Trainer: 30 scenario-based MongoDB command exercises, entirely
+  separate from the question bank
+- 4 Practical Labs (against a local Docker MongoDB): Replica Set Operations,
+  Backup & Restore, Security & Access Control, Query Performance
+- 4 Incident Simulators (open-ended failure scenarios, not multiple choice):
+  Replica Set Member Down, Replication Lag, Application Connection Failure
+  (Auth/Authz), Slow Query / Missing Index — each with a Practical DBA
+  Evaluation and Post-Incident Review
 
-**整合（M19）**
-- Unified Practical DBA Readiness：整合題庫、Command Trainer、Labs、
-  Incident、Mistake Book 八個維度成一個指標
-- Unified Dashboard：一個頁面看到全部學習狀態
-- Personalized Next Action Engine：每次建議都附「為什麼」
-- Practical DBA Report 頁面：完整維度分解 + 建議訓練計畫
+**Integration (M19)**
+- Unified Practical DBA Readiness: combines the question bank, Command Trainer,
+  Labs, Incidents, and Mistake Book into eight dimensions rolled up into one
+  indicator
+- Unified Dashboard: a single page showing overall learning status
+- Personalized Next Action Engine: every recommendation comes with a "why"
+- Practical DBA Report page: full dimensional breakdown plus a suggested
+  training plan
 
-## 2. 架構
+## 2. Architecture
 
-- **後端**：FastAPI，純函式 service 層 + 薄 router 層，`app/services/*.py`
-  互相 import 重用（例如 M19 的 `practical_readiness.py` 直接呼叫
-  `readiness.py`/`command_trainer.py`/`lab_engine.py` 的既有函式，不重算）
-- **資料庫**：SQLite（標準庫 `sqlite3`，無 ORM），`database/schema.sql` 是
-  唯一的 schema 來源，`app/db/migrations/` 底下每個 milestone 一個
-  idempotent migration 腳本
-- **前端**：純 HTML/CSS/JS，`app/static/js/shell.js`（App Shell）+
-  `app/static/js/ui.js`（共用元件）+ 各頁面自己的 `*.js`，無框架、無建置流程
-- **Docker Lab 環境**：兩個完全獨立的 compose project——
-  `docker/replica-set/`（M16C/M17A/M17C/多數 Incident 共用的 3-node
-  replica set）與 `docker/security-lab/`（M17B/Incident 03 專用、獨立
-  `--auth` 環境），詳見 [`docs/practical-labs.md`](practical-labs.md)
-- **Incident Engine**：刻意重用 Lab Framework 的執行/驗證原語（見
-  [`docs/incident-simulator.md`](incident-simulator.md)），不是第二套架構
-- **開發輔助**：`scripts/dev_server.py`——PID-scoped 的測試 server 啟停工具，
-  避免用會誤傷本機其他 Python 程式的廣域關閉指令
+- **Backend**: FastAPI, with a pure-function service layer and a thin router
+  layer; `app/services/*.py` modules import and reuse each other (for example,
+  M19's `practical_readiness.py` calls existing functions in
+  `readiness.py`/`command_trainer.py`/`lab_engine.py` directly rather than
+  recomputing anything)
+- **Database**: SQLite (standard-library `sqlite3`, no ORM). `database/schema.sql`
+  is the single source of truth for the schema, with one idempotent migration
+  script per milestone under `app/db/migrations/`
+- **Frontend**: plain HTML/CSS/JS — `app/static/js/shell.js` (the app shell) +
+  `app/static/js/ui.js` (shared components) + each page's own `*.js` file, with
+  no framework and no build pipeline
+- **Docker Lab environments**: two fully independent compose projects —
+  `docker/replica-set/` (a 3-node replica set shared by M16C/M17A/M17C and most
+  Incidents) and `docker/security-lab/` (a dedicated `--auth` environment used
+  only by M17B/Incident 03) — see
+  [`docs/practical-labs.md`](practical-labs.md) for details
+- **Incident Engine**: deliberately reuses the Lab Framework's execution/
+  verification primitives (see
+  [`docs/incident-simulator.md`](incident-simulator.md)) rather than being a
+  second, separate architecture
+- **Dev tooling**: `scripts/dev_server.py` — a PID-scoped test-server start/stop
+  tool, avoiding broad shutdown commands that could accidentally kill other
+  local Python processes
 
-詳細技術選型理由見 [`docs/architecture.md`](architecture.md)。
+See [`docs/architecture.md`](architecture.md) for detailed technology-choice
+rationale.
 
-## 3. Milestone 總覽
+## 3. Milestone Overview
 
-| Milestone | 內容 | 狀態 |
+| Milestone | Content | Status |
 |---|---|---|
-| M0-M8 | 資料層、題庫 API、Quiz、錯題本、Weakness、每日複習、Mock Exam、Dashboard | ✅ |
-| M9-M13 | 官方 Objective 對應、題庫擴充、變體題目、AI Tutor | ✅ |
-| M14/M14.5 | Web UI 全面重做 | ✅ |
-| M15 | Certification Readiness | ✅ |
-| M16 | Command Trainer + Lab Framework + Docker Replica Set Lab | ✅ |
-| M17 | Backup/Restore + Security + Performance Lab | ✅ |
-| M17.5 | Live Docker Lab Validation（發現並修復 2 個真實 bug） | ✅ |
-| Safety Hardening | Dev server PID-scoped 啟停 | ✅ |
-| M18 | Incident Simulator（4 個情境）+ Closeout | ✅ |
-| M19 | Unified Practical DBA Readiness + Dashboard 整合 | ✅ |
+| M0-M8 | Data layer, question bank API, Quiz, Mistake Book, Weakness, Daily Review, Mock Exam, Dashboard | Done |
+| M9-M13 | Official objective mapping, question bank expansion, question variants, AI Tutor | Done |
+| M14/M14.5 | Full web UI rebuild | Done |
+| M15 | Certification Readiness | Done |
+| M16 | Command Trainer + Lab Framework + Docker Replica Set Lab | Done |
+| M17 | Backup/Restore + Security + Performance Lab | Done |
+| M17.5 | Live Docker Lab Validation (found and fixed 2 real bugs) | Done |
+| Safety Hardening | PID-scoped dev server start/stop | Done |
+| M18 | Incident Simulator (4 scenarios) + Closeout | Done |
+| M19 | Unified Practical DBA Readiness + Dashboard integration | Done |
 
-完整內容見 [`docs/milestones.md`](milestones.md)。
+See [`docs/milestones.md`](milestones.md) for full detail.
 
-## 4. 測試現況
+## 4. Test Status
 
-- **283 個 pytest 測試全部通過，0 個跳過**（本機 Docker daemon 可用時的
-  最終狀態；沒有 Docker 時，Docker 相關的 live round-trip 測試會自動
-  `skip`，不影響其他測試）
-- M16-M19 新增的每一項功能都有：純函式邏輯測試（不需要 Docker）+ 對真的
-  Docker 完整跑過一次端對端驗證（M17.5、M18 Closeout、M19 都各自做過）
-- 一個端到端整合測試（`test_learning_loop_integration.py`）驗證
-  Dashboard→建議→動手做→結果回饋→重新計算 這個閉環真的成立，不是個別
-  系統各自測試就假設整合沒問題
+- **All 283 pytest tests pass, 0 skipped** (this is the final state when a local
+  Docker daemon is available; without Docker, Docker-related live round-trip
+  tests are automatically skipped, without affecting anything else)
+- Every feature added in M16-M19 has both: pure-function logic tests (no Docker
+  required) + a full end-to-end validation run against real Docker (done
+  separately in each of M17.5, M18 Closeout, and M19)
+- One end-to-end integration test
+  (`test_learning_loop_integration.py`) verifies that the loop
+  Dashboard → recommendation → hands-on practice → result feedback →
+  recalculation actually holds together as a whole, rather than assuming
+  integration works just because each system passes its own tests
 
-## 5. Docker 驗證現況
+## 5. Docker Validation Status
 
-M16C/M17A/M17C（3-node replica set）、M17B（獨立 `--auth` Security 環境）、
-M18 的 4 個 Incident，全部在真的 Docker daemon 上跑過完整端對端驗證（見
-`docs/milestones.md` 的 M17.5、M18 Closeout、M19 條目），包含正解路徑與至少
-一個錯誤/risky 路徑。Live 驗證過程中發現並修復了 3 個只有對著真實 Docker
-才會出現的 bug（`is_docker_available()` timeout 太短、`get_status()`/
-`get_config()` 解析多 member 輸出的邏輯錯誤、`{target_host}` 代入誤把
-執行目標當成 js 內容目標），全部已修復並補上 regression 測試。
+M16C/M17A/M17C (the 3-node replica set), M17B (the dedicated `--auth` Security
+environment), and all 4 M18 Incidents have each been fully validated end-to-end
+against a real Docker daemon (see the M17.5, M18 Closeout, and M19 entries in
+`docs/milestones.md`), covering both the correct path and at least one
+incorrect/risky path. During live validation, 3 bugs were found and fixed that
+only surfaced against real Docker (`is_docker_available()`'s timeout being too
+short; a parsing bug in `get_status()`/`get_config()` for multi-member output;
+and `{target_host}` substitution mistakenly targeting the execution target
+instead of the JS content target) — all have been fixed with regression tests
+added.
 
-## 6. 資料庫 Schema
+## 6. Database Schema
 
-完整定義見 [`database/schema.sql`](../database/schema.sql)，設計理由見
-[`docs/data-model.md`](data-model.md)。V1 結束時的資料表：
+See [`database/schema.sql`](../database/schema.sql) for the full definition and
+[`docs/data-model.md`](data-model.md) for the design rationale. Tables present
+at the end of V1:
 
-| 資料表 | 用途 | 何時新增 |
+| Table | Purpose | Added in |
 |---|---|---|
-| `topics`/`questions` | 認證題庫 | M1 |
-| `quiz_sessions`/`quiz_session_answers` | Quiz/Mock Exam 作答紀錄 | M3 |
-| `mistake_book` | 錯題追蹤 | M4 |
-| `tutor_conversations`/`tutor_messages` | AI Tutor 對話紀錄 | M13 |
-| `command_trainer_attempts` | Command Trainer 作答紀錄 | M16 |
-| `lab_progress` | Practical Lab 完成狀態 | M16 |
-| `incident_attempts` | Incident 嘗試歷程 + 評分 | M18 |
+| `topics`/`questions` | Certification question bank | M1 |
+| `quiz_sessions`/`quiz_session_answers` | Quiz/Mock Exam attempt records | M3 |
+| `mistake_book` | Mistake tracking | M4 |
+| `tutor_conversations`/`tutor_messages` | AI Tutor conversation history | M13 |
+| `command_trainer_attempts` | Command Trainer attempt records | M16 |
+| `lab_progress` | Practical Lab completion status | M16 |
+| `incident_attempts` | Incident attempt history + scoring | M18 |
 
-M19 的 Practical DBA Readiness **沒有新增任何資料表**——全部是 runtime 從
-上面既有的表即時計算。
+M19's Practical DBA Readiness **added no new tables at all** — everything is
+computed at runtime from the existing tables above.
 
-## 7. 已知限制
+## 7. Known Limitations
 
-- Practical DBA Readiness 的維度權重（Certification Knowledge 25%、其餘
-  6 項各 12.5%）是設計時的合理預設，不是從真實使用者資料校準出來的
-- Docker Lab/Incident 的長期穩定性（大量重跑、極端 race condition、長時間
-  多環境並存）未經壓力測試——已驗證的是「正確的端對端流程能跑通」，不是
-  「跑一千次都不會有任何異常」
-- Certification Readiness 的官方及格分數/Domain 配分比重調查結論是
-  `NOT_VERIFIED_BY_US`/`NOT_OFFICIALLY_SPECIFIED`（見
-  [`docs/certification-readiness-evidence.md`](certification-readiness-evidence.md)）——
-  MongoDB 沒有公開這些數字，所有分數/等級都是這個工具自己的內部指標
-- AI Tutor 需要使用者自備 Anthropic API key，沒有設定的話功能會誠實顯示
-  「暫時無法使用」，不影響其他功能
-- 這是單人本機工具，沒有多人帳號、沒有雲端部署、沒有正式 production
-  等級的錯誤處理/監控——這是刻意的範圍決定，不是遺漏
+- The dimension weights for Practical DBA Readiness (Certification Knowledge
+  25%, each of the other 6 items 12.5%) are a reasonable default set at design
+  time, not calibrated from real user data
+- The long-term stability of the Docker Lab/Incident environment (heavy repeated
+  runs, extreme race conditions, many long-lived concurrent environments) has
+  not been stress-tested — what has been verified is that "the correct
+  end-to-end flow works," not that "it can run a thousand times without any
+  anomaly"
+- The investigation into Certification Readiness's official passing score/domain
+  weighting concluded `NOT_VERIFIED_BY_US`/`NOT_OFFICIALLY_SPECIFIED` (see
+  [`docs/certification-readiness-evidence.md`](certification-readiness-evidence.md))
+  — MongoDB does not publish these numbers, so every score/level in this tool is
+  its own internal indicator
+- The AI Tutor requires the user to supply their own Anthropic API key; without
+  one configured, the feature honestly displays "temporarily unavailable"
+  without affecting anything else
+- This is a single-user, local-only tool — there is no multi-user account
+  system, no cloud deployment, and no production-grade error handling/
+  monitoring. This is a deliberate scope decision, not an oversight
 
-## 8. M20+ 可能方向（未規劃，僅供參考）
+## 8. Possible M20+ Directions (unplanned, for reference only)
 
-以下都還沒有規劃細節，V1 完成不代表要做這些，只是記錄下來，未來如果要繼續
-可以從這裡開始討論範圍：
+None of the following have been scoped in detail. Completing V1 doesn't mean any
+of these will be done — they're just recorded here so that, if the project
+continues, discussion of scope can start from this list:
 
-- Incident Simulator 擴充更多情境（例如：磁碟空間不足、oplog 視窗過小、
-  索引膨脹、connection pool 耗盡）
-- Practical DBA Readiness 權重可調整化（讓使用者依自己在意的面向調整權重）
-- 更長時間的 Docker Lab 穩定性/壓力測試
-- 題庫持續擴充、更多官方 objective 的深度覆蓋
-- 匯出/分享學習報告（例如 PDF）
+- Expand the Incident Simulator with more scenarios (e.g., disk space
+  exhaustion, an oplog window that's too small, index bloat, connection pool
+  exhaustion)
+- Make Practical DBA Readiness weights configurable (let users adjust weights
+  based on what they care about)
+- Longer-duration Docker Lab stability/stress testing
+- Continued question bank expansion, deeper coverage of more official
+  objectives
+- Export/share learning reports (e.g., as PDF)
 
-**這些都需要另外討論範圍，不是 V1 的一部分，也不應該預設延續現有順序。**
+**All of these need their own scope discussion — they are not part of V1, and
+should not be assumed to follow the existing milestone order.**

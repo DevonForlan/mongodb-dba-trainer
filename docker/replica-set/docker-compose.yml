@@ -1,11 +1,13 @@
 name: dba-trainer-lab
 
-# 本機 Practical DBA Lab 專用的 3-node MongoDB replica set。跟 database/trainer.db
-# 完全無關——這裡的資料存在獨立的 named volume（mongodb1_data/2/3），reset 只會刪除
-# 這幾個 volume，不會碰到本機任何其他 MongoDB 安裝或 trainer.db。
+# A 3-node MongoDB replica set dedicated to the local Practical DBA Lab.
+# Completely unrelated to database/trainer.db — its data lives in isolated named
+# volumes (mongodb1_data/2/3), and reset only deletes these volumes, never
+# touching any other local MongoDB installation or trainer.db.
 #
-# Port 選擇：27117/27118/27119（預設 27017 + 100），刻意跟預設 MongoDB port 錯開，
-# 降低跟本機既有 MongoDB 服務衝突的機率。
+# Port choice: 27117/27118/27119 (default 27017 + 100), deliberately offset from
+# the default MongoDB port to lower the chance of conflicting with an existing
+# local MongoDB service.
 
 services:
   mongodb1:

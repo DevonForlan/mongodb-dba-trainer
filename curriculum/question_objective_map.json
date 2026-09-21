@@ -61,7 +61,7 @@
     "current_topic": "Security",
     "mapped_objective_id": "DBA-SEC-002",
     "confidence": "Medium",
-    "issue": "題目考 db.createUser() 指令語法，objective 敘述的是 RBAC 角色設計，兩者相關但不完全同一件事"
+    "issue": "The question tests the syntax of the db.createUser() command, while the objective's description is about RBAC role design -- related, but not exactly the same thing."
   },
   {
     "question_code": "SEC-002",
@@ -149,7 +149,7 @@
     "current_topic": "Performance",
     "mapped_objective_id": "DBA-IDX-002",
     "confidence": "Medium",
-    "issue": "橫跨 explain()（DBA-IDX-002）與效能診斷（DBA-PERF-004）兩個 objective，反映 Indexing/Performance 官方分界可能與現行專案切法不同"
+    "issue": "Spans two objectives -- explain() (DBA-IDX-002) and performance diagnostics (DBA-PERF-004) -- reflecting that the official Indexing/Performance boundary may differ from how this project currently divides them."
   },
   {
     "question_code": "PERF-003",

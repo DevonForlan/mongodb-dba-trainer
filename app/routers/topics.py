@@ -1,4 +1,4 @@
-"""Domain / Topic 查詢 API。"""
+"""Domain / Topic lookup API."""
 
 from fastapi import APIRouter
 
@@ -9,11 +9,13 @@ router = APIRouter(prefix="/api", tags=["topics"])
 
 @router.get("/domains")
 def list_domains():
-    """列出所有 domain（topics.category）與可用題數，供 Quiz 選擇畫面使用。
+    """List every domain (topics.category) with its available question count, for the Quiz selection screen.
 
-    LEFT JOIN（M10 起）：題庫擴充（M11+）前，新增的 Domain 底下可能暫時 0 題，
-    但仍應該讓 Domain 本身可被發現（question_count = 0），而不是因為 INNER JOIN
-    直接從清單裡消失。既有 6 個 Domain 目前都有題目，行為不變。
+    LEFT JOIN (since M10): before the question bank expansion (M11+), a newly
+    added Domain might temporarily have 0 questions, but it should still be
+    discoverable (question_count = 0) rather than disappearing from the list
+    entirely under an INNER JOIN. All 6 existing Domains currently have
+    questions, so behavior is unchanged.
     """
     conn = get_connection()
     try:

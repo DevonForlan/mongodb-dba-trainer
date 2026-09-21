@@ -1,124 +1,140 @@
-# Question Bank Gap Analysis & Expansion Plan（V1.1 Phase E/F）
+# Question Bank Gap Analysis & Expansion Plan (V1.1 Phase E/F)
 
-**這份文件只是候選計畫，這一輪沒有實際新增任何題目**。所有數字都是根據
-[`course-material-dba-mapping.md`](course-material-dba-mapping.md) 的教材分析結果
-反推，不是照套用範例硬湊出來的。
+**This document is only a candidate plan — no questions were actually added in this
+pass.** All figures are derived by working backward from the course-material
+analysis in [`course-material-dba-mapping.md`](course-material-dba-mapping.md);
+they are not padded numbers pulled from a template.
 
-## 1. 現況總覽（165 題）
+## 1. Current State Overview (165 questions)
 
-| 統計面向 | 結果 |
+| Dimension | Result |
 |---|---|
-| 題型分布 | single 134（81%）／multiple 31（19%） |
-| 難度分布 | easy 42／medium 90／hard 33 |
-| `source_type` | official_documentation 145／self-authored 20 |
-| `verification_status` | VERIFIED_DOCUMENTATION 145／PROTOTYPE_ONLY 20 |
-| Objective 覆蓋 | 31/31（100%，M9 已確認） |
-| UNMAPPED 題目 | 0 |
+| Question type distribution | single 134 (81%) / multiple 31 (19%) |
+| Difficulty distribution | easy 42 / medium 90 / hard 33 |
+| `source_type` | official_documentation 145 / self-authored 20 |
+| `verification_status` | VERIFIED_DOCUMENTATION 145 / PROTOTYPE_ONLY 20 |
+| Objective coverage | 31/31 (100%, confirmed in M9) |
+| UNMAPPED questions | 0 |
 
-題型與難度分布沒有明顯偏態問題（single/multiple 比例、easy/medium/hard 比例都
-合理），不需要為了「調整分布」而生題。
+There's no meaningful skew in question type or difficulty distribution (the
+single/multiple ratio and easy/medium/hard ratio are both reasonable), so there's
+no need to generate questions purely to "fix a distribution."
 
-## 2. 先澄清一件事：「Performance 只有 3 題」是誤導性的舊分類殘留，不是真的缺口
+## 2. One thing to clear up first: "Performance has only 3 questions" is a misleading legacy artifact, not a real gap
 
-`topics.json` 裡有一個標記 `"legacy": true` 的 `PERF-1`（domain 顯示為
-`Performance (legacy)`）topic，底下確實只有 3 題。**但這是 M10 Curriculum
-Expansion 之前的舊 topic 分類殘留**——`PERF-1` 對應的 objective
-（`DBA-PERF-002`/`DBA-IDX-002`/`DBA-PERF-004`）**現在已經有各自更細的新
-topic**（`diag-monitoring`、`indexing-query-performance`、
-`diag-performance-diagnostics`），這些新 topic 底下的題目其實不少：
+`topics.json` has a topic flagged `"legacy": true`, `PERF-1` (shown with domain
+`Performance (legacy)`), which genuinely only has 3 questions under it. **But this
+is leftover topic classification from before the M10 Curriculum Expansion** — the
+objectives that map to `PERF-1` (`DBA-PERF-002`/`DBA-IDX-002`/`DBA-PERF-004`)
+**now each have their own, more granular new topics** (`diag-monitoring`,
+`indexing-query-performance`, `diag-performance-diagnostics`), and those new
+topics actually have a solid number of questions:
 
-| Objective | 新 Topic | 題數 |
+| Objective | New Topic | Question count |
 |---|---|---|
-| DBA-PERF-001（exam_objective，關聯度最高） | indexing-query-performance | **10** |
+| DBA-PERF-001 (exam_objective, highest relevance) | indexing-query-performance | **10** |
 | DBA-PERF-002 | diag-monitoring | 6 |
 | DBA-PERF-003 | diag-profiling | 5 |
 | DBA-PERF-004 | diag-performance-diagnostics | 6 |
 | DBA-IDX-001/002/003 | IDX-1 + indexing-query-performance | 5/5/5 |
 
-真正的「Indexing & Query Performance」+「Monitoring & Diagnostics」兩個現行
-domain 合計 **48 題**，是題庫裡覆蓋最好的兩個領域，不是最少的。**結論：
-不建議因為看到「Performance: 3」這個數字就去擴充**——這個數字本身是舊分類
-殘留造成的假訊號，實際的 Performance/Indexing 相關 objective 已經有足夠證據
-支撐，教材（MDB200 全系列、webcomm 訓練教材的 ESR 原則）雖然也支援這個領域，
-但沒有擴充的急迫性。
+The current "Indexing & Query Performance" + "Monitoring & Diagnostics" domains
+together total **48 questions** — they're the two best-covered domains in the
+question bank, not the weakest. **Conclusion: expanding the bank just because you
+saw "Performance: 3" would be a mistake** — that number is a false signal caused
+by leftover classification, not a real gap. The objectives that actually cover
+Performance/Indexing already have plenty of supporting evidence. The course
+material (the full MDB200 series, and the ESR principles in the webcomm training
+material) does support this area, but there's no urgency to expand it.
 
-（如果要處理，比較合適的做法是之後找機會把 `PERF-1` 這個舊 topic 底下的 3
-題重新歸類到對應的新 topic，屬於資料整理，不是新增題目——但這不在這次分析的
-範圍內，這裡只是記錄下來。）
+(If this is ever addressed, the appropriate fix would be to eventually
+re-categorize the 3 questions under the legacy `PERF-1` topic into their
+corresponding new topics — that's a data cleanup task, not question addition. It's
+out of scope for this analysis; it's just noted here for the record.)
 
-## 3. 真正的缺口：Domain 層級題數
+## 3. The real gap: question counts at the domain level
 
-| Domain | 現有題數 | 相對排序 |
+| Domain | Current count | Relative rank |
 |---|---|---|
-| Indexing & Query Performance | 24 | 最多 |
-| Monitoring & Diagnostics | 24 | 最多 |
+| Indexing & Query Performance | 24 | Most |
+| Monitoring & Diagnostics | 24 | Most |
 | Replication | 21 | |
 | Sharding | 20 | |
 | CRUD Operations & Data Modeling | 18 | |
 | Security | 16 | |
 | Architecture & Fundamentals | 14 | |
-| Server & Cluster Administration | 13 | 第二少 |
-| **Backup & Restore** | **12** | **最少** |
-| ~~Performance (legacy)~~ | ~~3~~ | 舊分類殘留，見上方說明，不計入排序 |
+| Server & Cluster Administration | 13 | Second fewest |
+| **Backup & Restore** | **12** | **Fewest** |
+| ~~Performance (legacy)~~ | ~~3~~ | Legacy classification artifact, see above; excluded from ranking |
 
-**Backup & Restore（12 題）跟 Server & Cluster Administration（13 題）才是
-真正題數最少的兩個 domain**，而且教材對這兩個領域都有實際、具體的支撐材料
-（不是「教材很薄弱只好少出題」的情況）。
+**Backup & Restore (12 questions) and Server & Cluster Administration (13
+questions) are the two domains with genuinely the fewest questions**, and the
+course material provides real, concrete support for both areas (this isn't a case
+of "the material is thin so we had to under-cover it").
 
-## 4. 擴充建議（依 Objective 列出，只列有建議變動的項目）
+## 4. Expansion recommendations (listed by objective; only items with a proposed change are listed)
 
-| Domain | Topic | Objective | 現有題數 | 相關教材 | 建議新增 | 優先度 | 理由 |
+| Domain | Topic | Objective | Current count | Related material | Proposed addition | Priority | Rationale |
 |---|---|---|---|---|---|---|---|
-| Backup & Restore | Logical Backup | DBA-BKUP-001 | 4 | MDB300-05（mongodump/mongorestore、備份方法）、webcomm 訓練教材 | **+3** | **高** | 題數最少的 domain 之一，教材對 `mongodump`/`mongorestore` 的操作細節與考量講得完整，objective 支撐明確（`supporting_documentation`） |
-| Backup & Restore | Physical Backup | DBA-BKUP-002 | 4 | MDB300-05（檔案系統備份）、OFS400-04（Ops Manager 備份，需注意 Ops Manager 特定部分不直接採用） | **+3** | **高** | 同上，教材有實際的檔案系統備份流程可參考 |
-| Backup & Restore | Point-in-Time Recovery | DBA-BKUP-003 | 4 | MDB300-05（備份計畫概念）、oplog 相關內容（webcomm 訓練教材） | **+2** | 中 | PITR 教材支撐比前兩項稍弱（教材沒有專門講 PITR 機制細節，只有備份計畫的概念性內容），建議新增數量比照少一些 |
-| Server & Cluster Administration | Deployment | DBA-ADMIN-001 | 5 | OA630（Secure Configuration）、OA620（Installation & Configuration，Ops Manager 特定部分排除） | **+2** | 中 | 教材以 Ops Manager 部署流程為主，扣除 Ops Manager 特定操作後，可轉譯成核心 DBA 部署概念的素材較少 |
-| Server & Cluster Administration | Process & Configuration Management | DBA-ADMIN-002 | 4 | OA630（Secure Configuration 章節） | **+3** | 中 | Secure Configuration 這部分內容跟核心維運設定（非 Ops Manager 專屬）關聯度較高，教材支撐相對紮實 |
-| Server & Cluster Administration | Maintenance | DBA-ADMIN-003 | 4 | OFS400-04（Ops Manager Administration：Alerts/Audits/Diagnostic Archives，Ops Manager 特定） | **+1** | 低 | 教材幾乎都是 Ops Manager 特定操作（`NEEDS_CERTIFICATION_VERIFICATION`），可轉譯成核心維運題目的素材有限，建議少量新增或暫緩 |
-| Architecture & Fundamentals | Architecture Fundamentals | DBA-ARCH-003 | 4 | MDB100-01、webcomm 訓練教材 | **+2** | 低 | `certification_relevance` 本來就是 `supporting_documentation`（非核心必考），現有 4 題已經是三個 ARCH objective 裡數量正常的範圍，只是順手補一點 |
-| Security | Encryption | DBA-SEC-003 | 5 | **OA630（Encryption At Rest 專門章節，內容完整）** | **+3** | 中 | 教材在加密這塊的深度其實超過現有題數反映的程度，值得補強 |
-| Sharding | Shard Key Selection | DBA-SHARD-002 | 5 | MDB300-03、MDB300-04（Shard Key Range/Cardinality、moveRange） | **+2** | 低 | Sharding 整體已經是覆蓋不錯的 domain（20 題），這裡只是小幅補強 shard key 選擇的細節 |
-| Sharding | Sharded Cluster Components | DBA-SHARD-003 | 5 | MDB300-03（Config Server 等元件）、webcomm 訓練教材 | **+2** | 低 | 同上 |
+| Backup & Restore | Logical Backup | DBA-BKUP-001 | 4 | MDB300-05 (mongodump/mongorestore, backup methods), webcomm training material | **+3** | **High** | One of the domains with the fewest questions; the material covers `mongodump`/`mongorestore` operational details and considerations thoroughly, and objective support is explicit (`supporting_documentation`) |
+| Backup & Restore | Physical Backup | DBA-BKUP-002 | 4 | MDB300-05 (filesystem backups), OFS400-04 (Ops Manager backups — note Ops Manager-specific parts should not be used directly) | **+3** | **High** | Same as above; the material includes an actual filesystem backup workflow to draw on |
+| Backup & Restore | Point-in-Time Recovery | DBA-BKUP-003 | 4 | MDB300-05 (backup planning concepts), oplog-related content (webcomm training material) | **+2** | Medium | Material support for PITR is somewhat weaker than the previous two items (no material specifically covers PITR mechanics in depth — only conceptual backup-planning content), so the proposed addition count is lower |
+| Server & Cluster Administration | Deployment | DBA-ADMIN-001 | 5 | OA630 (Secure Configuration), OA620 (Installation & Configuration, excluding Ops Manager-specific parts) | **+2** | Medium | The material is mostly focused on the Ops Manager deployment workflow; once Ops Manager-specific operations are excluded, there's less material that translates into core DBA deployment concepts |
+| Server & Cluster Administration | Process & Configuration Management | DBA-ADMIN-002 | 4 | OA630 (Secure Configuration chapter) | **+3** | Medium | The Secure Configuration content is closely related to core (non-Ops-Manager-specific) operational configuration, and material support here is relatively solid |
+| Server & Cluster Administration | Maintenance | DBA-ADMIN-003 | 4 | OFS400-04 (Ops Manager Administration: Alerts/Audits/Diagnostic Archives, Ops Manager-specific) | **+1** | Low | Nearly all of the material is Ops Manager-specific operations (`NEEDS_CERTIFICATION_VERIFICATION`), so there's limited material that translates into core operational questions — recommend a small addition or holding off |
+| Architecture & Fundamentals | Architecture Fundamentals | DBA-ARCH-003 | 4 | MDB100-01, webcomm training material | **+2** | Low | `certification_relevance` is already `supporting_documentation` (not core exam content); the existing 4 questions are already a normal count among the three ARCH objectives — this is just a modest top-up |
+| Security | Encryption | DBA-SEC-003 | 5 | **OA630 (dedicated, thorough Encryption At Rest chapter)** | **+3** | Medium | The material's depth on encryption actually exceeds what the current question count reflects — worth reinforcing |
+| Sharding | Shard Key Selection | DBA-SHARD-002 | 5 | MDB300-03, MDB300-04 (Shard Key Range/Cardinality, moveRange) | **+2** | Low | Sharding overall is already a well-covered domain (20 questions); this is just a minor top-up on shard key selection detail |
+| Sharding | Sharded Cluster Components | DBA-SHARD-003 | 5 | MDB300-03 (Config Servers and other components), webcomm training material | **+2** | Low | Same as above |
 
-**合計建議新增：25 題**（165 → **190**）。
+**Total proposed additions: 25 questions** (165 → **190**).
 
-**明確不建議擴充的領域**：Indexing & Query Performance、Monitoring &
-Diagnostics（已經是覆蓋最好的兩個 domain，見第 2 節）；CRUD Operations &
-Data Modeling（18 題，教材支撐這塊的 A 類內容有限——DEV400/DA610 涵蓋
-Aggregation/Schema 更深，但都判為 D 類不採用，MDB100 本身對 CRUD 的教材深度
-就是現有題庫已經反映的程度，沒有明顯的額外素材）；Replication（21 題，教材
-支撐雖然很完整，但題數本來就已經是第三多，沒有急迫缺口）。
+**Domains explicitly not recommended for expansion**: Indexing & Query
+Performance, Monitoring & Diagnostics (already the two best-covered domains, see
+Section 2); CRUD Operations & Data Modeling (18 questions — material support for
+Class A content here is limited: DEV400/DA610 cover Aggregation/Schema in more
+depth, but both were rated Class D and excluded; MDB100's own depth on CRUD is
+exactly what the current question bank already reflects, with no obvious extra
+material available); Replication (21 questions — material support is thorough,
+but the count is already the third-highest, so there's no pressing gap).
 
-## 5. 高價值單一來源：`MongoDB Training_webcomm教育訓練.pptx`
+## 5. High-value single source: `MongoDB Training_webcomm教育訓練.pptx`
 
-這份公司內部教材橫跨 ARCH/CRUD/IDX/PERF/REPL/SHARD/ADMIN/BKUP 八個
-objective 群組，且是**已經針對 DBA 用途整理過**的內容（不是原廠逐字投影片），
-如果之後要真的生成新題目，這份教材是效益最高的單一起點——尤其是 Replication
-（oplog、選舉、read/write concern、priority/hidden 成員）與 Sharding（shard
-key、config server、jumbo chunk）這兩塊的說明深度，跟現有題庫的用語/角度都
-可以互相佐證。
+This internal company training material spans eight objective groups —
+ARCH/CRUD/IDX/PERF/REPL/SHARD/ADMIN/BKUP — and is content that has **already been
+organized for DBA purposes** (not verbatim vendor slides). If new questions are
+ever actually generated, this material is the highest-value single starting
+point — particularly for the depth of its coverage of Replication (oplog,
+elections, read/write concern, priority/hidden members) and Sharding (shard key,
+config servers, jumbo chunks), both of which line up well in terminology and
+angle with the existing question bank.
 
-## 6. 執行方式建議（給你參考，這次不會直接做）
+## 6. Suggested execution approach (for reference; not being done in this pass)
 
-如果你之後決定要往下做，建議的順序：
+If you decide to proceed with this later, the suggested order is:
 
-1. 先處理 Backup & Restore（+8，最高優先度，教材最集中在單一 MDB300-05
-   模組，容易掌握來源）
-2. 再處理 Security - Encryption（+3，OA630 的 Encryption At Rest 章節）
-3. 再處理 Server & Cluster Administration 裡**非 Ops Manager 特定**的部分（+6）
-4. 最後是 Architecture/Sharding 的小幅補強（+8）
-5. 每一批新題目都要依照
-   [`course-material-dba-mapping.md`](course-material-dba-mapping.md) 的
-   Source Integrity 章節標註 `source_type`（`official_training_material` /
-   `internal_training_material`，需要先決定是否要新增這兩個 `source_type`
-   值），絕對不能標成 `official_exam_question`
-6. `NEEDS_CERTIFICATION_VERIFICATION` 的內容（Ops Manager 特定操作、Time
-   Series）如果要收錄，`certification_relevance` 要老實標成
-   `NEEDS_VERIFICATION`，不能因為教材寫得詳細就升級成 `exam_objective`
+1. Start with Backup & Restore (+8, highest priority — the material is
+   concentrated in a single MDB300-05 module, so the source is easy to track)
+2. Then Security - Encryption (+3, the Encryption At Rest chapter in OA630)
+3. Then the **non-Ops-Manager-specific** parts of Server & Cluster
+   Administration (+6)
+4. Finally, the small top-ups to Architecture/Sharding (+8)
+5. For each new batch of questions, tag `source_type` per the Source Integrity
+   section of [`course-material-dba-mapping.md`](course-material-dba-mapping.md)
+   (`official_training_material` / `internal_training_material` — need to decide
+   first whether to add these two new `source_type` values) — it must never be
+   tagged as `official_exam_question`
+6. If `NEEDS_CERTIFICATION_VERIFICATION` content (Ops Manager-specific
+   operations, Time Series) is ever incorporated, `certification_relevance` must
+   be honestly tagged as `NEEDS_VERIFICATION` — it cannot be upgraded to
+   `exam_objective` just because the material happens to be detailed
 
-## 7. 跟現有題庫既有原則的一致性
+## 7. Consistency with the question bank's existing principles
 
-延續 M9/M11 已經建立的 provenance 稽核習慣（`docs/question-provenance-audit.md`）：
-新題目一律要記錄 `source_type`/`source_refs`/`verification_status`，教材本身
-不是「官方考試題目」，只是「官方教育訓練教材」或「內部整理教材」，這個區分
-從一開始就要在資料裡標清楚，不要等以後要稽核的時候才發現分不出來。
+Following the provenance-auditing habit already established in M9/M11
+(`docs/question-provenance-audit.md`): every new question must record
+`source_type`/`source_refs`/`verification_status`. The course material itself is
+not "official exam questions" — it's either "official training material" or
+"internally organized material," and that distinction needs to be clearly tagged
+in the data from the start, rather than discovering later, at audit time, that it
+can no longer be told apart.

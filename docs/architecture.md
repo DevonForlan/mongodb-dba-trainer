@@ -1,54 +1,56 @@
-# 系統架構（V1）
+# System Architecture (V1)
 
-## 整體架構
+## Overall Architecture
 
 ```
 ┌─────────────────────────────────────────────┐
-│  Browser (單機使用，localhost)                 │
+│  Browser (single-machine use, localhost)      │
 │  HTML + CSS + Vanilla JS                      │
-│  （Quiz 作答畫面 / Dashboard / 錯題本 UI）        │
+│  (Quiz screen / Dashboard / Mistake Book UI)  │
 └───────────────────┬───────────────────────────┘
                      │ HTTP (JSON)
 ┌───────────────────▼───────────────────────────┐
 │  app/  — FastAPI                              │
-│  ├─ 路由：topics / questions / quiz / progress │
-│  ├─ 業務邏輯：出題、判分、弱點計算、複習排程        │
-│  └─ 靜態檔案服務（前端 HTML/CSS/JS 直接由此提供）  │
+│  ├─ Routes: topics / questions / quiz / progress │
+│  ├─ Business logic: question generation, grading, │
+│  │   weakness calculation, review scheduling   │
+│  └─ Static file serving (frontend HTML/CSS/JS  │
+│      served directly from here)                │
 └───────────────────┬───────────────────────────┘
                      │ SQL (sqlite3)
 ┌───────────────────▼───────────────────────────┐
-│  database/trainer.db  — SQLite 單檔資料庫       │
+│  database/trainer.db  — single-file SQLite DB │
 └─────────────────────────────────────────────┘
 
-來源內容（版控用，非執行時直接讀取）：
-  curriculum/  — 主題定義 JSON（考試大綱）
-  questions/   — 題庫來源 JSON
+Source content (version-controlled, not read directly at runtime):
+  curriculum/  — topic definition JSON (exam syllabus)
+  questions/   — question bank source JSON
       │
-      └─ app/db/seed.py（匯入腳本）寫入 → database/trainer.db
+      └─ app/db/seed.py (import script) writes → database/trainer.db
 ```
 
-## 技術選型與理由
+## Technology Choices and Rationale
 
-| 項目 | 選擇 | 理由 |
+| Item | Choice | Rationale |
 |---|---|---|
-| 後端框架 | **FastAPI** | 內建 request/response 型別驗證（Pydantic），適合題庫、作答這種結構化資料；自帶 `/docs` 互動式 API 文件，方便個人除錯，不需要額外裝套件 |
-| 資料庫 | **SQLite**，用標準庫 `sqlite3`，不上 ORM | 單機個人工具、單一使用者，不需要 SQLAlchemy 這類 ORM 的複雜度；直接寫 SQL 更直觀、好除錯 |
-| 前端 | 純 **HTML/CSS/JavaScript**，由 FastAPI 的 `StaticFiles` 提供 | 不需要 React/Vue 這類前端框架與建置流程，個人工具追求可讀、可直接修改 |
-| 題庫/主題儲存格式 | **JSON 檔（來源）+ SQLite（執行時）** | JSON 方便手動編輯、加題、用 git 追蹤異動；SQLite 方便查詢、統計、排程 |
-| 套件管理 | `requirements.txt`（不用 Poetry/uv 等額外工具） | 保持依賴最小化，安裝門檻低 |
+| Backend framework | **FastAPI** | Built-in request/response type validation (Pydantic), well-suited to structured data like question banks and answer submissions; ships with interactive `/docs` API documentation, handy for solo debugging without installing extra packages |
+| Database | **SQLite**, using the standard library `sqlite3`, no ORM | A single-machine, single-user personal tool doesn't need the complexity of an ORM like SQLAlchemy; writing SQL directly is more straightforward and easier to debug |
+| Frontend | Plain **HTML/CSS/JavaScript**, served by FastAPI's `StaticFiles` | No need for a frontend framework like React/Vue or a build pipeline — a personal tool favors code that's readable and directly editable |
+| Question bank/topic storage format | **JSON files (source) + SQLite (runtime)** | JSON is easy to edit by hand, add questions to, and track changes with git; SQLite is convenient for querying, aggregating stats, and scheduling |
+| Package management | `requirements.txt` (no extra tooling like Poetry/uv) | Keeps dependencies minimal and the installation bar low |
 
-## 目錄職責
+## Directory Responsibilities
 
-| 目錄 | 職責 |
+| Directory | Responsibility |
 |---|---|
-| `app/` | FastAPI 應用程式本體：路由、業務邏輯、靜態前端檔案、DB 存取層 |
-| `curriculum/` | 主題大綱來源檔（JSON），對應 MongoDB Associate DBA 考試分類 |
-| `questions/` | 題庫來源檔（JSON），依主題分檔存放 |
-| `database/` | `schema.sql`（資料表定義）與執行時產生的 `trainer.db`（不進版控） |
-| `progress/` | 使用者進度的匯出/備份檔（例如每週進度快照 JSON），非主要儲存位置——主要資料在 `database/trainer.db` |
-| `tests/` | pytest 測試，涵蓋出題邏輯、判分、弱點計算、複習排程等純邏輯函式 |
-| `docs/` | 架構、資料模型、開發里程碑等設計文件 |
+| `app/` | The FastAPI application itself: routes, business logic, static frontend files, DB access layer |
+| `curriculum/` | Topic outline source files (JSON), corresponding to the MongoDB Associate DBA exam categories |
+| `questions/` | Question bank source files (JSON), stored per topic |
+| `database/` | `schema.sql` (table definitions) and the runtime-generated `trainer.db` (not version-controlled) |
+| `progress/` | Export/backup files of user progress (e.g. weekly progress snapshot JSON), not the primary storage location — the primary data lives in `database/trainer.db` |
+| `tests/` | pytest tests covering pure-logic functions such as question generation, grading, weakness calculation, and review scheduling |
+| `docs/` | Design documents covering architecture, data model, development milestones, etc. |
 
-## 明確排除（V1 不做）
+## Explicitly Out of Scope (not done in V1)
 
-Docker Lab、真實 MongoDB Cluster、AI Incident Simulator、自動修改 MongoDB、外部帳號登入、雲端部署、手機 App、Discord Bot、多人帳號/RBAC、微服務、Kubernetes。這些若未來需要，屬於 V2+ 的獨立規劃，不影響 V1 的架構決策。
+Docker Lab, a real MongoDB cluster, an AI Incident Simulator, automated MongoDB modification, external account login, cloud deployment, a mobile app, a Discord bot, multi-user accounts/RBAC, microservices, Kubernetes. Should any of these become necessary in the future, they belong to a separate V2+ planning effort and do not affect the V1 architecture decisions.

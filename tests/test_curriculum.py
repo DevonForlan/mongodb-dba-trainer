@@ -1,10 +1,12 @@
-"""M10 Curriculum Expansion 的結構驗證與 regression。
+"""Structural validation and regression tests for the M10 Curriculum Expansion.
 
-涵蓋兩件事：
-1. curriculum/topics.json（M10 起為 Domain → Topic 巢狀結構）本身的結構完整性，
-   以及跟 certification_objectives.json / question_objective_map.json 之間沒有 dangling reference。
-2. Backward compatibility：M0-M8 既有 6 個 topic code 的 code/name/category/order_index
-   必須維持不變，且新結構仍然可以正常 seed 進一組全新的暫時 SQLite（不是真實 trainer.db）。
+Covers two things:
+1. The structural integrity of curriculum/topics.json itself (a Domain → Topic
+   nested structure since M10), and that there are no dangling references
+   between it and certification_objectives.json / question_objective_map.json.
+2. Backward compatibility: the code/name/category/order_index of the existing
+   6 topic codes from M0-M8 must stay unchanged, and the new structure must
+   still seed correctly into a brand-new temporary SQLite (not the real trainer.db).
 """
 
 import json
@@ -83,7 +85,7 @@ def test_topic_certification_relevance_is_legal(flat_topics):
 
 
 def test_not_every_topic_is_upgraded_to_exam_objective(flat_topics):
-    """M9/M10 的規則：exam_objective 只能是有直接證據的兩個 objective，不能把整份 curriculum 都升級。"""
+    """M9/M10 rule: exam_objective can only apply to the two objectives with direct evidence — the whole curriculum can't be upgraded wholesale."""
     exam_objective_topics = [t for t in flat_topics if t["certification_relevance"] == "exam_objective"]
     assert 0 < len(exam_objective_topics) < len(flat_topics)
 
@@ -96,7 +98,7 @@ def test_every_mapped_question_objective_id_exists(objectives, question_map):
 
 
 def test_unmapped_questions_can_legally_exist(question_map):
-    """UNMAPPED（mapped_objective_id is None）本身必須是合法狀態，不強制每題都要有 objective。"""
+    """UNMAPPED (mapped_objective_id is None) must itself be a legal state; not every question is forced to have an objective."""
     unmapped = [e for e in question_map if e["mapped_objective_id"] is None]
     for entry in unmapped:
         assert entry["confidence"] == "UNMAPPED"
@@ -108,8 +110,9 @@ def test_validate_curriculum_reports_no_errors(domains, objectives, question_map
 
 
 def test_legacy_topic_code_name_category_order_unchanged(flat_topics):
-    """M0-M8 既有 6 個 topic 的 code/name/category/order_index 不能被 M10 改掉，
-    否則既有 questions/quiz history/mistake_book/weakness 的關聯會全部跑掉。
+    """The code/name/category/order_index of the existing 6 M0-M8 topics must not be
+    changed by M10, or every association with existing questions/quiz history/
+    mistake_book/weakness would break.
     """
     by_code = {t["topic_id"]: t for t in flat_topics}
     for code, expected in LEGACY_TOPICS.items():
@@ -131,7 +134,7 @@ def test_every_existing_question_topic_code_resolves_to_a_topic(flat_topics):
 
 
 def test_new_topics_json_seeds_into_a_fresh_sqlite_db(tmp_path):
-    """新的 Domain → Topic 巢狀結構仍然可以透過 app.db.seed 正常匯入 SQLite。"""
+    """The new Domain → Topic nested structure can still be imported into SQLite normally via app.db.seed."""
     db_path = tmp_path / "curriculum_seed_test.db"
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
@@ -153,7 +156,7 @@ def test_new_topics_json_seeds_into_a_fresh_sqlite_db(tmp_path):
 
 
 def test_seeding_curriculum_twice_is_idempotent(tmp_path):
-    """re-run seed 不應該產生重複列（upsert by code）。"""
+    """Re-running seed should not produce duplicate rows (upsert by code)."""
     db_path = tmp_path / "curriculum_seed_idempotent.db"
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
@@ -168,8 +171,9 @@ def test_seeding_curriculum_twice_is_idempotent(tmp_path):
 
 
 def test_domain_coverage_matches_certification_coverage_gap_report(objectives, question_map):
-    """M9/M10 基準是 17/31 = 54.8%（0 題新增）。M11 起題庫擴充到 165 題，31 個 objective
-    全部至少有題目覆蓋，見更新後的 docs/certification-coverage-gap.md。
+    """The M9/M10 baseline was 17/31 = 54.8% (0 questions added). Since M11 the question
+    bank has expanded to 165 questions, and all 31 objectives now have at least one
+    question covering them — see the updated docs/certification-coverage-gap.md.
     """
     overall = curriculum.compute_overall_coverage(objectives, question_map)
     assert overall["total_objectives"] == 31
@@ -178,10 +182,10 @@ def test_domain_coverage_matches_certification_coverage_gap_report(objectives, q
 
 
 def test_domain_coverage_reports_sharding_and_perf_gap(objectives, question_map):
-    """M9/M10 時 Sharding 與 DBA-PERF-001 都是 0 題覆蓋的最高優先缺口；
-    M11 已經補上（見 tests/test_question_bank.py 的
-    test_shard_001_and_perf_001_exam_objectives_are_well_covered），這裡改成驗證
-    兩者不再是 uncovered。
+    """At M9/M10, Sharding and DBA-PERF-001 were both top-priority gaps with 0 question
+    coverage; M11 has already filled them in (see
+    test_shard_001_and_perf_001_exam_objectives_are_well_covered in
+    tests/test_question_bank.py), so this now verifies neither is uncovered anymore.
     """
     per_domain = curriculum.compute_domain_coverage(objectives, question_map)
     by_domain = {d["domain"]: d for d in per_domain}

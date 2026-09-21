@@ -1,7 +1,8 @@
-"""M17B Security Lab 的獨立 Docker 環境控制端點——跟 `app/routers/docker_lab.py`
-（M16C/M17A/M17C 共用的 replica set）是完全分開的一組端點，操作的是完全獨立的
-Docker container/volume。不會拋 500；Docker 沒開時回傳結構化的
-`{"ok": False, ...}` / `{"docker_available": False, ...}`。"""
+"""Control endpoints for M17B Security Lab's standalone Docker environment —
+a completely separate set of endpoints from `app/routers/docker_lab.py` (the
+shared replica set for M16C/M17A/M17C), operating on its own independent
+Docker container/volume. Never raises a 500; when Docker isn't running it
+returns a structured `{"ok": False, ...}` / `{"docker_available": False, ...}`."""
 
 from fastapi import APIRouter
 
@@ -33,8 +34,8 @@ def stop():
 
 @router.post("/reset")
 def reset():
-    """只刪除這個 lab 自己的 volume，絕對不會碰 `database/trainer.db`，也不會
-    碰 M16C/M17A/M17C 用的 replica set 環境。"""
+    """Only deletes this lab's own volume — never touches `database/trainer.db`,
+    and never touches the replica set environment used by M16C/M17A/M17C."""
     try:
         return security_lab_docker.reset_lab()
     except security_lab_docker.DockerUnavailableError as e:

@@ -1,12 +1,12 @@
 # tests/
 
-pytest 測試，尚未建立實際測試檔案。
+pytest tests. No actual test files exist yet.
 
-優先測試「純邏輯」而非 HTTP 層，例如：
+Prioritize testing "pure logic" rather than the HTTP layer, for example:
 
-- 判分邏輯（單選/多選是否正確）
-- 弱點分析的計算邏輯
-- 每日複習的排程邏輯（`next_review_due` 的推算）
-- JSON 題庫匯入時的資料驗證
+- Scoring logic (whether single/multiple choice answers are graded correctly)
+- Weakness analysis calculation logic
+- Daily review scheduling logic (computing `next_review_due`)
+- Data validation when importing the JSON question bank
 
-待 app/ 開始有程式碼後（M1 之後）再補上對應測試。
+Add corresponding tests once `app/` has actual code to test (after M1).

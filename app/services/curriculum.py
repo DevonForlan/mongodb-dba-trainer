@@ -1,15 +1,21 @@
-"""Curriculum 結構的載入、驗證、與 Certification Objective Coverage 計算（M10）。
+"""Loading and validation of the curriculum structure, and Certification
+Objective Coverage calculation (M10).
 
-純資料/函式層級，不碰 SQLite——Coverage 只需要回答「這個 objective_id 有沒有題目
-對應到」，而 curriculum/question_objective_map.json（M9 產出）已經直接記錄了
-question_code → objective_id 的對應，不需要透過 topics 表的 topic_id 反查。
+Pure data/function level — this never touches SQLite. Coverage only needs to
+answer "does this objective_id have any question mapped to it", and
+curriculum/question_objective_map.json (produced by M9) already records the
+question_code -> objective_id mapping directly, so there's no need to go
+through the topics table's topic_id to look it up.
 
-三個 JSON 來源檔的定位：
-- curriculum/topics.json：Domain → Topic 的專案內部結構（哪些 Topic 存在、屬於哪個
-  Domain），也記錄每個 Topic 對應到哪些官方 objective_id（供第二點的一致性驗證）。
-- curriculum/certification_objectives.json：M9 建立的官方 Objective Ground Truth。
-- curriculum/question_objective_map.json：現有題目到 objective_id 的對應（M9 產出，
-  UNMAPPED 題目的 mapped_objective_id 為 None）。
+What the three source JSON files are for:
+- curriculum/topics.json: the project's internal Domain -> Topic structure
+  (which Topics exist, which Domain each belongs to), and also records which
+  official objective_id(s) each Topic maps to (used for the consistency check
+  described below).
+- curriculum/certification_objectives.json: the official Objective Ground
+  Truth established by M9.
+- curriculum/question_objective_map.json: the mapping of existing questions to
+  objective_id (produced by M9; an UNMAPPED question's mapped_objective_id is None).
 """
 
 import json
@@ -29,7 +35,7 @@ RELEVANCE_RANK = {
 
 
 def load_topics() -> list[dict]:
-    """回傳 topics.json 的原始巢狀結構（Domain → Topic）。"""
+    """Return topics.json's raw nested structure (Domain -> Topic)."""
     return json.loads((CURRICULUM_DIR / "topics.json").read_text(encoding="utf-8"))
 
 
@@ -42,11 +48,12 @@ def load_question_map() -> list[dict]:
 
 
 def load_all_questions() -> dict[str, dict]:
-    """讀取 `questions/*.json`（不含 `questions/variants/` 子目錄），回傳
-    `{question_id: 完整題目物件}`。給需要讀取 M11 provenance 欄位
-    （`objective_id`/`source_type`/`source_refs`/`verification_status`）的呼叫端用
-    （例如 M13 AI Tutor 的 grounding context），這些欄位只存在 JSON 來源檔，
-    沒有寫進 SQLite（見 docs/data-model.md）。
+    """Read `questions/*.json` (excluding the `questions/variants/` subdirectory)
+    and return `{question_id: full question object}`. For callers that need the
+    M11 provenance fields (`objective_id`/`source_type`/`source_refs`/
+    `verification_status`) — e.g. the M13 AI Tutor's grounding context — since
+    these fields only exist in the JSON source files and were never written
+    into SQLite (see docs/data-model.md).
     """
     questions: dict[str, dict] = {}
     for path in sorted(QUESTIONS_DIR.glob("*.json")):
@@ -56,7 +63,7 @@ def load_all_questions() -> dict[str, dict]:
 
 
 def flatten_topics(domains: list[dict] | None = None) -> list[dict]:
-    """把 Domain → Topic 巢狀結構攤平成一列一個 topic，補上 domain_id/domain/category。"""
+    """Flatten the Domain -> Topic nested structure into one row per topic, filling in domain_id/domain/category."""
     if domains is None:
         domains = load_topics()
     flat = []
@@ -78,7 +85,7 @@ def validate_curriculum(
     objectives: list[dict] | None = None,
     question_map: list[dict] | None = None,
 ) -> list[str]:
-    """回傳所有結構性問題的清單（空清單代表通過）。純函式，方便 pytest 逐條檢查。"""
+    """Return a list of all structural issues found (an empty list means it passed). A pure function, so pytest can check each item individually."""
     domains = domains if domains is not None else load_topics()
     objectives = objectives if objectives is not None else load_objectives()
     question_map = question_map if question_map is not None else load_question_map()
@@ -114,7 +121,7 @@ def validate_curriculum(
 
 
 def rollup_relevance(objective_ids: list[str], objectives: list[dict] | None = None) -> str | None:
-    """topic 底下多個 objective 的 certification_relevance 取「信心等級最高」的一個。"""
+    """Among the multiple objectives under a topic, take the certification_relevance with the "highest confidence level"."""
     objectives = objectives if objectives is not None else load_objectives()
     by_id = {o["objective_id"]: o["certification_relevance"] for o in objectives}
     relevances = [by_id[oid] for oid in objective_ids if oid in by_id]
@@ -127,10 +134,11 @@ def compute_domain_coverage(
     objectives: list[dict] | None = None,
     question_map: list[dict] | None = None,
 ) -> list[dict]:
-    """依 certification_objectives.json 的 domain 分組，算每個 Domain 的 objective coverage。
+    """Group by domain as defined in certification_objectives.json, and compute each Domain's objective coverage.
 
-    「covered」定義：question_objective_map.json 裡至少有一題的 mapped_objective_id
-    等於這個 objective_id（UNMAPPED 題目的 mapped_objective_id 是 None，不計入）。
+    Definition of "covered": at least one entry in question_objective_map.json
+    has a mapped_objective_id equal to this objective_id (an UNMAPPED
+    question's mapped_objective_id is None, so it doesn't count).
     """
     objectives = objectives if objectives is not None else load_objectives()
     question_map = question_map if question_map is not None else load_question_map()
@@ -163,7 +171,7 @@ def compute_overall_coverage(
     objectives: list[dict] | None = None,
     question_map: list[dict] | None = None,
 ) -> dict:
-    """總覽版本：總 objective 數、covered 數、coverage 百分比。"""
+    """Overview version: total objective count, covered count, coverage percentage."""
     objectives = objectives if objectives is not None else load_objectives()
     question_map = question_map if question_map is not None else load_question_map()
 

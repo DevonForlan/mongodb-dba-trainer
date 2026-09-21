@@ -1,6 +1,6 @@
-"""FastAPI 應用程式進入點。
+"""FastAPI application entry point.
 
-啟動：uvicorn app.main:app --reload
+Run: uvicorn app.main:app --reload
 """
 
 from pathlib import Path

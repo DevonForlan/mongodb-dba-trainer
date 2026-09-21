@@ -1,5 +1,6 @@
-"""M16A Command Trainer 測試：情境資料完整性、作答判分、統計彙整，
-以及跟 Certification Question Bank 完全分離（不共用資料表）。"""
+"""M16A Command Trainer tests: scenario data integrity, answer scoring,
+stats aggregation, and full separation from the Certification Question Bank
+(no shared tables)."""
 
 import pytest
 from fastapi import HTTPException
@@ -81,8 +82,9 @@ def test_router_endpoints_smoke(temp_db):
 
 
 def test_command_trainer_table_is_isolated_from_question_bank(temp_db):
-    """command_trainer_attempts 表跟 mistake_book/quiz_sessions 完全獨立——
-    寫入前者不應該影響既有題庫的任何統計。"""
+    """The command_trainer_attempts table is completely independent from
+    mistake_book/quiz_sessions — writing to the former should not affect any
+    existing question bank statistics."""
     from app.db.connection import get_connection
 
     scenario = command_trainer.load_scenarios()[0]

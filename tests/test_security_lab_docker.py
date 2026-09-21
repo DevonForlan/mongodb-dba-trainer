@@ -1,5 +1,6 @@
-"""M17B Security Lab 的獨立 Docker 環境測試。跟 `test_docker_lab.py` 對稱——
-這個環境本身沒有 Docker daemon 在跑，優雅降級的部分是對真實環境驗證的。
+"""M17B Security Lab's isolated Docker environment tests. Symmetric with
+`test_docker_lab.py` — this environment has no Docker daemon running, so the
+graceful degradation parts are verified against the real environment.
 """
 
 import pytest
@@ -18,9 +19,9 @@ def test_compose_file_exists_and_is_isolated_from_replica_set_lab():
     assert "dba-trainer-security-lab" in content
     assert security_lab_docker.CONTAINER in content
     assert "--auth" in content
-    # 跟 M16C 的 replica set lab（27117-27119）與本機預設 port 都錯開。
+    # Offset from both M16C's replica set lab (27117-27119) and the local default port.
     assert "27217:27017" in content
-    # container_name/volume 都不應該跟 M16C 的 replica set lab 重疊。
+    # container_name/volume must not overlap with M16C's replica set lab.
     assert "container_name: dba-trainer-mongodb1" not in content
     assert "mongodb1_data" not in content
     assert "trainer.db:/" not in content

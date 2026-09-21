@@ -1,12 +1,15 @@
-"""M16C Docker Replica Set Lab 測試。
+"""M16C Docker Replica Set Lab tests.
 
-這個開發環境本身沒有 Docker daemon 在跑，所以：
-- 「Docker 不可用時的優雅降級」是直接對真實環境驗證，不用 mock。
-- 需要真的啟動/操作 container 的測試用 `pytest.mark.skipif` 跳過，不會讓整個
-  pytest suite 失敗；如果之後在有 Docker 的機器上執行，這些測試會自動開始跑。
+This development environment has no Docker daemon running, so:
+- "graceful degradation when Docker is unavailable" is verified directly against
+  the real environment, with no mocking.
+- Tests that need to actually start/operate containers are skipped with
+  `pytest.mark.skipif`, so they never fail the whole pytest suite; if later run
+  on a machine that has Docker, these tests will automatically start running.
 
-絕對不會呼叫 `reset_lab()`／`start_lab()` 之類會影響本機 Docker 資源的函式，
-除非明確在 Docker 可用的分支下、針對這個 lab 自己的 compose project 操作。
+Never calls functions like `reset_lab()`/`start_lab()` that would affect local
+Docker resources, except explicitly under the Docker-available branch, operating
+only on this lab's own compose project.
 """
 
 from pathlib import Path
@@ -33,16 +36,17 @@ def test_compose_file_exists_and_is_isolated():
     assert "dba-trainer-lab" in content
     for container in docker_lab.CONTAINERS:
         assert container in content
-    # Ports 錯開預設 27017，降低跟本機既有 MongoDB 衝突的機率。
+    # Ports are offset from the default 27017, to lower the chance of conflicting with an existing local MongoDB.
     assert "27117:27017" in content
     assert "27118:27017" in content
     assert "27119:27017" in content
-    # 三個 volume 各自獨立、名字帶編號，reset 時不會誤刪其他 Docker 資源。
+    # The three volumes are each independent and numbered by name, so reset never accidentally deletes other Docker resources.
     assert "mongodb1_data" in content
     assert "mongodb2_data" in content
     assert "mongodb3_data" in content
-    # trainer.db 只應該出現在說明「跟這裡無關」的註解裡，不應該被實際掛成 volume 路徑
-    # （真正的 volume 掛載一定會寫成 "trainer.db:/..." 這種形式）。
+    # trainer.db should only appear in a comment explaining "this is unrelated" —
+    # it should never actually be mounted as a volume path (a real volume mount
+    # would always be written as "trainer.db:/...").
     assert "trainer.db:/" not in content
 
 
@@ -78,10 +82,12 @@ class _FakeCompletedProcess:
 
 
 def test_get_status_parses_real_multi_member_output(monkeypatch):
-    """M17.5 對著真的 3-node replica set 驗證時發現：mongosh 的 print() 輸出是
-    單一行、用 ';' 分隔 3 個 member 記錄（不是每個 member 各自一行）——舊寫法
-    直接對整段輸出 split("|") 會把 3 個 member 的欄位混在一起，丟出
-    `ValueError: too many values to unpack`。這個測試鎖住真實觀察到的輸出格式：
+    """Discovered while verifying against a real 3-node replica set in M17.5:
+    mongosh's print() output is a single line, with the 3 member records separated
+    by ';' (not one line per member) — the old code that did split("|") directly
+    on the whole output would mix the 3 members' fields together, raising
+    `ValueError: too many values to unpack`. This test locks in the actually
+    observed output format:
     "mongodb1:27017|PRIMARY|1;mongodb2:27017|SECONDARY|1;mongodb3:27017|SECONDARY|1"
     """
     monkeypatch.setattr(docker_lab, "is_docker_available", lambda timeout=25.0: True)
@@ -137,8 +143,9 @@ def test_run_tool_rejects_unsupported_tool_without_requiring_docker(monkeypatch)
 
 
 def test_router_start_stop_reset_never_500_when_docker_unavailable(monkeypatch):
-    """路由層必須接住 DockerUnavailableError、回傳結構化 {"ok": False, ...}——
-    直接讓例外往上傳會在真實 HTTP 層變成 500，違反「不會拋 500 給前端」的原則。"""
+    """The router layer must catch DockerUnavailableError and return a structured
+    {"ok": False, ...} — letting the exception propagate directly would turn into
+    a 500 at the real HTTP layer, violating the "never throw a 500 to the frontend" principle."""
     monkeypatch.setattr(docker_lab, "is_docker_available", lambda timeout=5.0: False)
     assert router_start()["ok"] is False
     assert router_stop()["ok"] is False
@@ -153,9 +160,11 @@ def test_run_tool_rejects_unknown_container(monkeypatch):
 
 @pytest.mark.skipif(not DOCKER_AVAILABLE, reason="Docker daemon not available in this environment")
 def test_live_start_status_reset_round_trip():
-    """只有在真的有 Docker 的機器上才會執行。啟動 lab → 確認至少一個 container
-    起得來 → reset 乾淨收尾，確認 reset 不會影響任何非這個 compose project 的資源
-    （這裡只斷言 reset 執行成功，不去檢查其他 Docker 資源，因為那超出這個 lab 的職責）。
+    """Only runs on a machine that actually has Docker. Start the lab → confirm at
+    least one container comes up → reset cleanly, confirming reset never affects
+    any resource outside this compose project (this only asserts that reset
+    succeeds; it doesn't check other Docker resources, since that's outside this
+    lab's responsibility).
     """
     start_result = docker_lab.start_lab()
     assert start_result["ok"] is True

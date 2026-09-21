@@ -1,70 +1,82 @@
-# Practical DBA Labs（M16/M17）架構、Docker 設定、重設與疑難排解
+# Practical DBA Labs (M16/M17): Architecture, Docker Setup, Reset, and Troubleshooting
 
-給人（也給下一個接手的 Claude Code session）看的說明文件，涵蓋 Command Trainer、
-Lab Framework、以及三個 Docker Lab 環境（Replica Set / Security / 三個 Lab
-共用的 Backup & Performance）。
+Documentation for humans (and for whichever Claude Code session picks this
+up next), covering the Command Trainer, the Lab Framework, and the three
+Docker lab environments (Replica Set / Security / the Backup & Performance
+labs that share the Replica Set environment).
 
-## 1. 這是什麼、不是什麼
+## 1. What this is, and isn't
 
-- **不是**認證題庫的延伸。Command Trainer（情境式指令練習）與 Lab Framework
-  （對著真的 MongoDB 動手做）跟 `questions`/`quiz_sessions`/`mistake_book` 完全
-  分開，各自有獨立的資料表（`command_trainer_attempts`/`lab_progress`），不會
-  被 Weakness/Dashboard/Readiness 讀到，也不會互相污染統計。
-- **不是**正式的 production 教材，是本機、單人使用的練習環境。所有 Docker
-  MongoDB 都是本機容器，沒有任何一個 Lab 會連到公司/客戶的真實 MongoDB。
-- **`database/trainer.db` 永遠不會被任何 Lab 的 reset 動作刪除或修改**——
-  trainer.db 是這個工具本身的學習進度資料庫，跟 Lab 裡操作的 MongoDB 資料
-  是兩個完全獨立的儲存。
+- **This is not** an extension of the certification question bank. The
+  Command Trainer (scenario-based command practice) and the Lab Framework
+  (hands-on work against a real MongoDB) are completely separate from
+  `questions`/`quiz_sessions`/`mistake_book` — they have their own tables
+  (`command_trainer_attempts`/`lab_progress`), are never read by
+  Weakness/Dashboard/Readiness, and never contaminate those statistics.
+- **This is not** official production training material — it's a local,
+  single-user practice environment. Every Docker MongoDB instance is a
+  local container; no lab ever connects to a real company or customer
+  MongoDB.
+- **`database/trainer.db` is never deleted or modified by any lab's reset
+  action.** trainer.db is this tool's own learning-progress database,
+  entirely separate storage from the MongoDB instances that labs operate
+  on.
 
-## 2. 系統組成
+## 2. System components
 
 ```
-command_trainer/*.json          ← M16A 情境題來源（Replica Set/Server/Diagnostics/
-                                   Users & Roles/Index & Query/Backup，30 題）
-app/services/command_trainer.py ← 載入、判分、統計
+command_trainer/*.json          ← M16A scenario-question source (Replica Set/Server/Diagnostics/
+                                   Users & Roles/Index & Query/Backup, 30 questions)
+app/services/command_trainer.py ← loading, scoring, statistics
 app/routers/command_trainer.py  ← /api/command-trainer/*
 
-labs/*.json                     ← M16B/M17 Lab 定義（見下方 schema）
-app/services/lab_engine.py      ← 讀 labs/*.json、跑 validation、記 lab_progress
+labs/*.json                     ← M16B/M17 lab definitions (see schema below)
+app/services/lab_engine.py      ← reads labs/*.json, runs validation, records lab_progress
 app/routers/labs.py              ← /api/labs/*
 
-docker/replica-set/             ← M16C/M17A/M17C 共用：3-node MongoDB replica set
-app/services/docker_lab.py      ← 控制上面這個 replica set（docker CLI subprocess）
+docker/replica-set/             ← shared by M16C/M17A/M17C: a 3-node MongoDB replica set
+app/services/docker_lab.py      ← controls the replica set above (via docker CLI subprocess)
 app/routers/docker_lab.py       ← /api/docker-lab/*
 
-docker/security-lab/            ← M17B 專用：獨立的單節點 MongoDB（--auth 啟動）
-app/services/security_lab_docker.py ← 控制上面這個獨立環境
+docker/security-lab/            ← dedicated to M17B: a standalone single-node MongoDB (started with --auth)
+app/services/security_lab_docker.py ← controls the standalone environment above
 app/routers/security_lab_docker.py  ← /api/security-lab-docker/*
 
-app/static/labs.html            ← Lab 目錄（Command Trainer 入口 + 4 個 Lab 卡片）
-app/static/command-trainer.html ← Command Trainer 作答頁
-app/static/lab-runner.html      ← 通用的逐步驟 Lab 執行頁（4 個 Lab 共用同一份頁面）
+app/static/labs.html            ← lab catalog (Command Trainer entry point + 4 lab cards)
+app/static/command-trainer.html ← Command Trainer answer page
+app/static/lab-runner.html      ← generic step-by-step lab runner page (shared by all 4 labs)
 ```
 
-## 3. 為什麼有兩個獨立的 Docker 環境
+## 3. Why there are two separate Docker environments
 
-M16C（Replica Set 練習）、M17A（Backup/Restore）、M17C（Performance）共用同一個
-3-node replica set（`docker/replica-set/`），因為它們都只需要「一般連線就能操作」
-的 MongoDB，不需要驗證帳密。
+M16C (Replica Set practice), M17A (Backup/Restore), and M17C (Performance)
+all share the same 3-node replica set (`docker/replica-set/`), because
+they only need a MongoDB instance that can be operated with a plain
+connection — no credential verification required.
 
-M17B（Security & Access Control）需要示範**真的**認證失敗、授權失敗、SCRAM，
-這代表這個 MongoDB 節點必須從一開始就用 `--auth` 啟動。如果把 `--auth` 直接
-加到共用的 replica set 上，會讓 M16C/M17A/M17C 裡每一個既有、已測試過的
-mongosh/mongodump/mongorestore 呼叫都需要額外帶使用者名稱密碼，牽動範圍與
-風險不成比例——所以 M17B 用了完全獨立的第二個 Docker 環境
-（`docker/security-lab/`，單一節點，`--auth` 啟動，port 27217）。
+M17B (Security & Access Control) needs to demonstrate **real**
+authentication failures, authorization failures, and SCRAM, which means
+that MongoDB node has to be started with `--auth` from the very
+beginning. Adding `--auth` directly to the shared replica set would
+require every existing, already-tested mongosh/mongodump/mongorestore call
+in M16C/M17A/M17C to start passing a username and password — a scope of
+change wildly disproportionate to the actual need. So M17B uses a
+completely separate second Docker environment (`docker/security-lab/`, a
+single node started with `--auth`, on port 27217).
 
-兩個環境的 compose project、container、volume、port 完全不重疊，`docker compose
-down -v` 在其中一個環境執行，不會影響另一個。
+The two environments' compose projects, containers, volumes, and ports
+never overlap — running `docker compose down -v` in one has no effect on
+the other.
 
-| 環境 | Compose Project | Container | Port | 用途 |
+| Environment | Compose Project | Container | Port | Used by |
 |---|---|---|---|---|
 | Replica Set Lab | `dba-trainer-lab` | `dba-trainer-mongodb1/2/3` | 27117/27118/27119 | M16C, M17A, M17C |
 | Security Lab | `dba-trainer-security-lab` | `dba-trainer-security` | 27217 | M17B |
 
-Port 都刻意跟預設的 27017 錯開，降低跟本機既有 MongoDB 安裝衝突的機率。
+Ports are deliberately offset from the default 27017 to reduce the chance
+of conflicting with an existing local MongoDB installation.
 
-## 4. Lab 定義 Schema（`labs/*.json`）
+## 4. Lab definition schema (`labs/*.json`)
 
 ```json
 {
@@ -90,101 +102,131 @@ Port 都刻意跟預設的 27017 錯開，降低跟本機既有 MongoDB 安裝�
 }
 ```
 
-- `docker_backend`：`"replica-set"`（預設）或 `"security"`，決定 `action` 要
-  對哪個 Docker 環境下、用哪個 Python 模組執行。
-- `action` 依 backend 有不同形式：
-  - replica-set + 字串（`"step_down_primary"`/`"stop_node"`/`"start_node"`）：
-    對應 `docker_lab.py` 的 M16C 專用函式。
-  - replica-set + 物件 `{"kind": "mongosh"|"tool", "js"/"tool"+"args": ...}`：
-    通用命令執行；`container` 可省略或寫 `"primary"`，執行當下動態解析目前的
-    Primary（因為 M16C 的 step-down 練習可能已經讓 Primary 換過人）。
-  - security + 物件 `{"kind": "mongosh_root"|"mongosh_user", ...}`：分別用
-    bootstrap 的 root 帳號，或指定的一般使用者帳密連線執行。
-- `validation.type` 四種：
-  - `status_check`/`config_check`：純讀（`rs.status()`/`rs.conf()`），不需要
-    `action`。
-  - `docker_action`：驗證就是看 `action` 本身有沒有成功。
-  - `command_check`：檢查 `action` 執行後的文字輸出（合併 stdout+stderr），
-    `check` 可以是：
-    - `success_contains`（預設）：指令要成功，且輸出包含 `expect`。
-    - `failure_contains`：指令要**失敗**，且失敗訊息包含 `expect`——專門給
-      「刻意示範認證/授權失敗、重複鍵衝突」這種步驟用，失敗本身就是預期的
-      教學結果。
-  - `manual_confirm`：沒有可自動驗證的狀態，純引導式/概念性步驟（例如
-    「authentication considerations」「SCRAM basics」），使用者讀過、按下
-    「Run This Step」即視為完成。
-- **個別 step 的完成狀態刻意不落地存 DB**——那只是「這次操作處理到第幾步」的
-  暫時 UI 狀態，交給前端頁面自己記住（例如 replica-set-lab 的 step 4 記下的
-  `previous_primary`，傳給 step 6 驗證用）。資料庫的 `lab_progress` 表只記錄
-  「這個 Lab 整體有沒有開始/完成過幾次」。
+- `docker_backend`: `"replica-set"` (default) or `"security"`, determining
+  which Docker environment the `action` runs against and which Python
+  module executes it.
+- `action` takes different shapes depending on the backend:
+  - replica-set + a string (`"step_down_primary"`/`"stop_node"`/`"start_node"`):
+    maps to M16C-specific functions in `docker_lab.py`.
+  - replica-set + an object `{"kind": "mongosh"|"tool", "js"/"tool"+"args": ...}`:
+    generic command execution; `container` can be omitted or set to
+    `"primary"`, which is resolved dynamically at execution time (since
+    the M16C step-down exercise may already have changed who the Primary
+    is).
+  - security + an object `{"kind": "mongosh_root"|"mongosh_user", ...}`:
+    connects and executes using either the bootstrap root account or a
+    specified regular user's credentials.
+- `validation.type` has four kinds:
+  - `status_check`/`config_check`: read-only (`rs.status()`/`rs.conf()`),
+    doesn't require an `action`.
+  - `docker_action`: validation is just "did the `action` itself succeed."
+  - `command_check`: checks the text output of the `action` (stdout+stderr
+    combined). `check` can be:
+    - `success_contains` (default): the command must succeed, and its
+      output must contain `expect`.
+    - `failure_contains`: the command must **fail**, and the failure
+      message must contain `expect` — used specifically for steps that
+      deliberately demonstrate an authentication/authorization failure or
+      a duplicate-key conflict, where failing is itself the expected
+      teaching outcome.
+  - `manual_confirm`: no automatically verifiable state — a purely
+    guided/conceptual step (e.g. "authentication considerations", "SCRAM
+    basics"). The user reads it and clicks "Run This Step" to mark it
+    complete.
+- **Per-step completion state is deliberately not persisted to the DB** —
+  it's just transient UI state for "how far along this run is," left to
+  the frontend page to remember on its own (e.g. the replica-set lab's
+  step 4 remembers `previous_primary`, which is passed along for step 6's
+  validation). The `lab_progress` table only records "has this lab overall
+  been started/completed, and how many times."
 
-## 5. 如何啟動一個 Docker Lab
+## 5. How to start a Docker lab
 
-前提：本機安裝 Docker Desktop（或其他提供 `docker`/`docker compose` CLI 的
-環境）且正在執行中。
+Prerequisite: Docker Desktop (or another environment providing the
+`docker`/`docker compose` CLI) installed and running locally.
 
-1. 開啟 `labs.html`，點進任一個 Lab（例如 Replica Set Operations Lab）。
-2. 頁面上的「Docker Lab Environment」卡片點「Start Lab」——這會執行
-   `docker compose -p <project> -f <compose 檔> up -d`。
-   - Replica Set Lab 額外有一個 `mongo-init` one-shot service，會在三個節點都
-     healthy 之後自動執行 `rs.initiate()`（idempotent，重複執行不會報錯）。
-   - Security Lab 靠官方 `mongo` image 的 `MONGO_INITDB_ROOT_USERNAME`/
-     `MONGO_INITDB_ROOT_PASSWORD` 環境變數自動 bootstrap 一個 root 帳號
-     （`labadmin`/`labadminpass123`，純本機示範用假帳密）。
-3. 點「Refresh Status」確認狀態（Replica Set Lab 會顯示 Primary/Secondary；
-   Security Lab 只顯示容器是否 Running）。
-4. 依序點每個 step 的「Run This Step」。
+1. Open `labs.html` and click into any lab (e.g. the Replica Set
+   Operations Lab).
+2. On the page, click "Start Lab" in the "Docker Lab Environment" card —
+   this runs `docker compose -p <project> -f <compose file> up -d`.
+   - The Replica Set Lab has an extra one-shot `mongo-init` service that
+     automatically runs `rs.initiate()` once all three nodes are healthy
+     (idempotent — re-running it doesn't error).
+   - The Security Lab bootstraps a root account automatically via the
+     official `mongo` image's `MONGO_INITDB_ROOT_USERNAME`/
+     `MONGO_INITDB_ROOT_PASSWORD` environment variables
+     (`labadmin`/`labadminpass123` — a fake credential pair for local
+     demonstration only).
+3. Click "Refresh Status" to confirm state (the Replica Set Lab shows
+   Primary/Secondary; the Security Lab only shows whether the container is
+   Running).
+4. Click "Run This Step" for each step in order.
 
-## 6. Reset：三種不同的「重設」，不要混淆
+## 6. Reset: three different kinds of "reset" — don't conflate them
 
-| 動作 | 影響範圍 | 會不會動到 trainer.db |
+| Action | Scope | Does it touch trainer.db? |
 |---|---|---|
-| Lab 頁面的「Reset My Progress」 | 只清除 `lab_progress` 表裡這個 lab 的一列紀錄 | 不會（`database/trainer.db` 本身沒被刪，只是它裡面的一列被清空） |
-| Lab 頁面的「Reset Docker Environment」 | `docker compose down -v`，只刪除**這個 lab 自己**的 named volume | 完全不會——這是另一個容器裡的資料，跟 trainer.db 是不同的檔案 |
-| 手動刪除 `database/trainer.db` | 刪掉整個學習進度（題庫作答紀錄、Mock Exam 歷史等） | 這就是在動 trainer.db 本身，跟 Lab 完全無關，不應該用來「重設 Lab」 |
+| "Reset My Progress" on a lab page | Clears only that lab's one row in the `lab_progress` table | No (`database/trainer.db` itself isn't deleted, only one row in it is cleared) |
+| "Reset Docker Environment" on a lab page | `docker compose down -v` — deletes only **that lab's own** named volume | Not at all — this data lives in a different container, an entirely different file from trainer.db |
+| Manually deleting `database/trainer.db` | Deletes all learning progress (question-bank answer history, Mock Exam history, etc.) | This *is* touching trainer.db directly, and has nothing to do with labs — it should never be used as a way to "reset a lab" |
 
-**進行任何 Lab schema/migration 相關操作前，務必比照 M11-M16 的既有慣例**：
-先 `cp database/trainer.db database/trainer.db.bak-<timestamp>-pre-mXX` 再執行
-migration。
+**Before doing anything involving lab schema/migrations, follow the same
+convention established in M11–M16**: first run
+`cp database/trainer.db database/trainer.db.bak-<timestamp>-pre-mXX`, then
+run the migration.
 
-## 7. 疑難排解
+## 7. Troubleshooting
 
-**「Docker Unavailable」一直顯示**
-確認 Docker Desktop 真的在跑（`docker info` 在終端機能成功回應）。這個專案的
-每一個 Docker 相關端點在 Docker 沒開時都回傳結構化的
-`{"docker_available": false, ...}` / `{"ok": false, "error": "..."}`，不會是
-HTTP 500——如果看到 500，那是 bug，不是預期行為。
+**"Docker Unavailable" keeps showing**
+Confirm Docker Desktop is actually running (`docker info` should succeed
+in a terminal). Every Docker-related endpoint in this project returns a
+structured `{"docker_available": false, ...}` / `{"ok": false, "error": "..."}`
+when Docker isn't available — never an HTTP 500. If you see a 500, that's
+a bug, not expected behavior.
 
-**Port 已經被佔用（27117/27118/27119/27217）**
-這幾個 port 刻意跟預設的 27017 錯開，但如果本機剛好也有其他服務用到這個範圍，
-可以直接編輯對應的 `docker-compose.yml`，把 `"27117:27017"` 這類左邊的 host
-port 換成別的數字即可（右邊的 27017 是容器內部 port，不用改）。
+**A port is already in use (27117/27118/27119/27217)**
+These ports are deliberately offset from the default 27017, but if
+something else on your machine happens to use this range, just edit the
+relevant `docker-compose.yml` and change the host-side port on the left
+(e.g. `"27117:27017"`) to a different number — the container-internal port
+on the right (27017) doesn't need to change.
 
-**Replica Set 一直選不出 Primary / rs.status() 顯示 NOT_INITIATED**
-確認 `mongo-init` 這個 one-shot container 有成功跑完（`docker logs
-dba-trainer-mongo-init`）。如果三個節點還沒完全 healthy 就被查詢，`rs.status()`
-會暫時看不到任何角色，屬於正常的啟動時序，稍等幾秒再按一次「Refresh Status」。
+**Replica set never elects a Primary / `rs.status()` shows NOT_INITIATED**
+Confirm the one-shot `mongo-init` container actually finished running
+(`docker logs dba-trainer-mongo-init`). If queried before all three nodes
+are fully healthy, `rs.status()` may briefly show no roles at all — this
+is normal startup timing; wait a few seconds and click "Refresh Status"
+again.
 
-**mongodump/mongorestore 找不到 Primary（"No Primary found"）**
-代表 Replica Set Lab 目前真的沒有 Primary（可能還在選舉中，或三個節點都沒起來）。
-mongodump/mongorestore 這類寫入/讀取操作在 M17A/M17C 裡刻意設計成**動態解析
-目前的 Primary**（不寫死某個節點），所以只要等 Primary 選出來，重新按一次
-「Run This Step」就會自動抓到正確的節點。
+**mongodump/mongorestore can't find a Primary ("No Primary found")**
+This means the Replica Set Lab genuinely has no Primary right now
+(possibly still in an election, or none of the three nodes have come up).
+mongodump/mongorestore-style write/read operations in M17A/M17C are
+deliberately designed to **dynamically resolve the current Primary**
+(never hardcoding a specific node), so once a Primary is elected, simply
+clicking "Run This Step" again will automatically pick up the correct
+node.
 
-**想徹底重新開始某個 Docker Lab（連 volume 都不要）**
-點該 Lab 頁面的「Reset Docker Environment」，或手動執行：
+**Want to completely restart a Docker lab, volumes included**
+Click "Reset Docker Environment" on that lab's page, or run manually:
 ```bash
 docker compose -p dba-trainer-lab -f docker/replica-set/docker-compose.yml down -v
 docker compose -p dba-trainer-security-lab -f docker/security-lab/docker-compose.yml down -v
 ```
-這兩行分別只影響各自的 Lab 環境，彼此獨立，也完全不會碰 `database/trainer.db`。
+Each of these two lines only affects its own lab environment — they're
+independent of each other, and neither touches `database/trainer.db` in
+any way.
 
-**這個開發環境本身沒有 Docker，怎麼確定程式是對的？**
-`app/services/docker_lab.py`、`app/services/security_lab_docker.py`、
-`app/services/lab_engine.py` 的每一條「Docker 不可用」路徑都在 pytest 裡對著
-真實環境驗證過（這個環境本身就沒有 Docker daemon），不是用 mock 假裝；四種
-`validation.type` 的判斷邏輯也都是用純函式測試覆蓋（餵進假造的
-`rs.status()`/`rs.conf()`/指令輸出，驗證判斷結果）。但 3-node replica set
-真正初始化、選舉、mongodump/mongorestore 實際落地、Security Lab 的
-`--auth` 啟動流程，都**還沒有在真的有 Docker 的機器上跑過一次端對端驗證**——
-這是已知限制，見 `docs/milestones.md` 的 M16/M17 條目。
+**This development environment has no Docker at all — how can we be
+confident the code is correct?**
+Every "Docker unavailable" code path in `app/services/docker_lab.py`,
+`app/services/security_lab_docker.py`, and `app/services/lab_engine.py`
+has been validated against pytest running in this actual environment
+(which genuinely has no Docker daemon) — not mocked. The decision logic
+for all four `validation.type` kinds is also covered by pure-function
+tests (feeding in fabricated `rs.status()`/`rs.conf()`/command output and
+verifying the resulting judgment). However, actual 3-node replica set
+initialization and elections, real mongodump/mongorestore execution, and
+the Security Lab's `--auth` startup flow **have not yet been validated
+end-to-end on a machine with real Docker** — this is a known limitation;
+see the M16/M17 entries in `docs/milestones.md`.

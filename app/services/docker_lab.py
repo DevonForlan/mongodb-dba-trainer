@@ -1,18 +1,23 @@
-"""M16C：本機 Docker Replica Set Lab 的控制層。全部透過 `docker` CLI（`subprocess`）
-操作，不需要新增 pymongo 之類的 Python 依賴——用 `docker exec <container> mongosh
---eval` 在容器內執行 mongosh 指令，因為容器之間本來就用 service name（mongodb1/2/3）
-互相解析，這樣不需要處理「host 端要不要修改 hosts 檔案才能解析 replica set member
-host」的問題。
+"""M16C: control layer for the local Docker Replica Set Lab. Everything goes
+through the `docker` CLI (`subprocess`) — no need to add a Python dependency
+like pymongo. mongosh commands run inside the containers via
+`docker exec <container> mongosh --eval`, because containers already resolve
+each other by service name (mongodb1/2/3), which sidesteps the whole "does the
+host need to edit its hosts file to resolve a replica set member host"
+problem.
 
-安全原則（絕對不能違反）：
-- 這裡的每一個操作都只作用在 `dba-trainer-lab` 這個 compose project（3 個
-  `dba-trainer-mongodb*` 容器 + 各自獨立的 named volume），**完全不會碰
-  `database/trainer.db`**——两者是完全不同的資料儲存，trainer.db 是本機檔案，
-  這裡操作的是 Docker container 內的資料。
-- `reset_lab()` 只會 `docker compose down -v` 這個 compose project 自己的 volume，
-  不會影響本機任何其他 Docker 資源或其他 MongoDB 安裝。
-- 所有函式都先呼叫 `is_docker_available()`，Docker daemon 沒開時一律回傳明確的
-  「Docker unavailable」結果，不會讓整個 API/pytest 掛掉。
+Safety principles (must never be violated):
+- Every operation here only affects the `dba-trainer-lab` compose project (3
+  `dba-trainer-mongodb*` containers, each with its own named volume) —
+  **it never touches `database/trainer.db`** at all. The two are completely
+  separate data stores: trainer.db is a local file, while what's operated on
+  here is data inside Docker containers.
+- `reset_lab()` only runs `docker compose down -v` on this compose project's
+  own volumes — it never affects any other local Docker resource or other
+  MongoDB installation.
+- Every function calls `is_docker_available()` first; when the Docker daemon
+  isn't running, it always returns a clear "Docker unavailable" result instead
+  of letting the whole API/pytest suite crash.
 """
 
 from __future__ import annotations
@@ -29,14 +34,16 @@ HOSTS = ["mongodb1:27017", "mongodb2:27017", "mongodb3:27017"]
 
 
 class DockerUnavailableError(Exception):
-    """Docker daemon 沒有在跑，或 docker CLI 不存在。"""
+    """The Docker daemon isn't running, or the docker CLI doesn't exist."""
 
 
 def is_docker_available(timeout: float = 25.0) -> bool:
-    """M17.5 live 驗證時實測到：`docker info` 在 Docker Desktop 剛啟動、或
-    compose 正在 pull image 造成 I/O 忙碌時，偶爾要 20 秒以上才回應（實測過一次
-    22.5 秒），原本 5 秒的 timeout 會把「還在忙、但沒有真的掛掉」誤判成
-    Docker 不可用。25 秒是留了緩衝的實測值，不是隨便選的數字。"""
+    """Observed during M17.5 live verification: `docker info` can occasionally
+    take 20+ seconds to respond (one measured case hit 22.5s) right after
+    Docker Desktop starts up, or while compose is busy pulling images. The
+    original 5-second timeout would misclassify "still busy but not actually
+    down" as Docker being unavailable. 25 seconds is a measured value with
+    margin built in, not an arbitrary number."""
     try:
         result = subprocess.run(
             ["docker", "info"], capture_output=True, timeout=timeout, text=True
@@ -59,9 +66,10 @@ def _require_docker() -> None:
 
 
 def start_lab() -> dict:
-    """`docker compose up -d`，並等三個節點都 healthy 之後由 `mongo-init` 這個
-    one-shot service 自動跑 `rs.initiate()`（見 init-replica-set.js，idempotent）。
-    這裡不主動等待 election 完成——呼叫端可以再打 `get_status()` 輪詢。
+    """`docker compose up -d`; once all three nodes are healthy, the one-shot
+    `mongo-init` service automatically runs `rs.initiate()` (see
+    init-replica-set.js, which is idempotent). This function doesn't actively
+    wait for the election to finish — callers can poll `get_status()` instead.
     """
     _require_docker()
     result = _compose("up", "-d", timeout=300)
@@ -73,15 +81,16 @@ def start_lab() -> dict:
 
 
 def stop_lab() -> dict:
-    """停止容器但保留 volume（資料還在，下次 start 可以接續）。"""
+    """Stop the containers but keep the volumes (the data survives, so the next start can pick up where it left off)."""
     _require_docker()
     result = _compose("stop", timeout=60)
     return {"ok": result.returncode == 0, "stdout": result.stdout.strip(), "stderr": result.stderr.strip()}
 
 
 def reset_lab() -> dict:
-    """`docker compose down -v`——只刪除這個 compose project 自己的 3 個 named
-    volume（mongodb1_data/2/3），不會碰 trainer.db，也不會碰本機其他 Docker 資源。
+    """`docker compose down -v` — only deletes this compose project's own 3
+    named volumes (mongodb1_data/2/3); never touches trainer.db, and never
+    touches any other local Docker resource.
     """
     _require_docker()
     result = _compose("down", "-v", timeout=60)
@@ -102,9 +111,11 @@ def _exec_mongosh(container: str, js_expr: str, timeout: float = 15.0) -> subpro
 
 
 def get_status() -> dict:
-    """回傳每個節點的執行狀態；如果至少一個節點在跑，額外查詢 rs.status() 取得
-    real 的 PRIMARY/SECONDARY 狀態。不會拋例外——Docker 沒開、容器沒建立、
-    replica set 還沒選出 primary，都回傳結構化結果讓呼叫端判斷，而不是 500。
+    """Return each node's running status; if at least one node is up, also
+    query rs.status() for the real PRIMARY/SECONDARY state. Never raises —
+    whether Docker isn't running, the containers don't exist, or the replica
+    set hasn't elected a primary yet, it always returns a structured result
+    for the caller to interpret, instead of a 500.
     """
     if not is_docker_available():
         return {"docker_available": False, "containers": [], "members": [], "primary": None, "healthy": False}
@@ -119,8 +130,9 @@ def get_status() -> dict:
     if not any_running:
         return {"docker_available": True, "containers": containers, "members": [], "primary": None, "healthy": False}
 
-    # 用第一個活著的容器查 rs.status()（member 之間用 service name 互相解析，
-    # 從任何一個活著的節點查都拿得到全體成員的狀態）。
+    # Query rs.status() from the first alive container (members resolve each
+    # other by service name, so querying any live node returns the state of
+    # the whole membership).
     probe_container = next((c["name"] for c in containers if c["running"]), None)
     js = (
         "try { "
@@ -134,10 +146,12 @@ def get_status() -> dict:
         result = _exec_mongosh(probe_container, js)
         output = result.stdout.strip()
         if result.returncode == 0 and output and output != "NOT_INITIATED":
-            # `output` 是單一行、用 ';' 分隔每個 member 記錄（不是每個 member 各自
-            # 一行）——M17.5 對著真的 3-node replica set 驗證時才發現：舊寫法直接
-            # 對整段輸出 split("|") 會把 3 個 member 的欄位全部混在一起解壓縮失敗
-            # （ValueError: too many values to unpack）。
+            # `output` is a single line with each member record separated by
+            # ';' (not one line per member) — this was only discovered while
+            # verifying against a real 3-node replica set in M17.5: the old
+            # code split the whole output on "|" directly, which mixed all 3
+            # members' fields together and blew up unpacking
+            # (ValueError: too many values to unpack).
             for record in output.replace("\n", ";").split(";"):
                 record = record.strip()
                 if not record or "|" not in record:
@@ -158,8 +172,7 @@ def get_status() -> dict:
 
 
 def get_config() -> dict:
-    """`rs.conf()` 的精簡版（每個 member 的 host/priority/votes/arbiterOnly），
-    給 Lab 的「Inspect configuration」練習用。"""
+    """A trimmed-down version of `rs.conf()` (each member's host/priority/votes/arbiterOnly), for the Lab's "Inspect configuration" exercise."""
     if not is_docker_available():
         return {"docker_available": False, "members": []}
     probe_container = next((c for c in CONTAINERS if _container_running(c)), None)
@@ -175,7 +188,7 @@ def get_config() -> dict:
     output = result.stdout.strip()
     members = []
     if result.returncode == 0 and output and output != "NOT_INITIATED":
-        # 同 get_status()：輸出是單一行、用 ';' 分隔每個 member 記錄。
+        # Same as get_status(): the output is a single line with each member record separated by ';'.
         for record in output.replace("\n", ";").split(";"):
             record = record.strip()
             if not record or "|" not in record:
@@ -188,7 +201,7 @@ def get_config() -> dict:
 
 
 def step_down_primary(freeze_seconds: int = 60) -> dict:
-    """對目前的 Primary 執行 `rs.stepDown()`，觸發新一輪選舉。"""
+    """Run `rs.stepDown()` on the current Primary, triggering a new election."""
     _require_docker()
     status = get_status()
     if not status["primary"]:
@@ -216,9 +229,10 @@ def start_node(container: str) -> dict:
 
 
 def replication_info(container: str | None = None) -> dict:
-    """`rs.printReplicationInfo()` / `rs.printSecondaryReplicationInfo()` 的文字輸出，
-    直接回傳原始文字給前端顯示（這兩個指令本來就是設計成印出人類可讀報表，不是拿來
-    程式化解析的結構化資料）。"""
+    """The text output of `rs.printReplicationInfo()` /
+    `rs.printSecondaryReplicationInfo()`, returned as raw text for the frontend
+    to display directly (these two commands are designed to print
+    human-readable reports, not structured data meant for programmatic parsing)."""
     if not is_docker_available():
         return {"docker_available": False, "primary_info": "", "secondary_info": ""}
     probe = container or next((c for c in CONTAINERS if _container_running(c)), None)
@@ -234,22 +248,24 @@ def replication_info(container: str | None = None) -> dict:
 
 
 def _host_to_container(host: str) -> str:
-    """"mongodb1:27017" -> "dba-trainer-mongodb1"。"""
+    """"mongodb1:27017" -> "dba-trainer-mongodb1"."""
     name = host.split(":")[0]
     return f"dba-trainer-{name}"
 
 
 def container_to_host(container: str) -> str:
-    """"dba-trainer-mongodb1" -> "mongodb1:27017"（`_host_to_container` 的反向）。
-    給 M18 Incident Simulator 用：使用者選了一個 container 當操作目標，但
-    rs.remove()/rs.reconfig() 這類指令要的是 host:port 格式。"""
+    """"dba-trainer-mongodb1" -> "mongodb1:27017" (the inverse of `_host_to_container`).
+    Used by the M18 Incident Simulator: the user picks a container as the
+    operation target, but commands like rs.remove()/rs.reconfig() need the
+    host:port format."""
     name = container.replace("dba-trainer-", "")
     return f"{name}:27017"
 
 
 def get_secondary_container() -> str | None:
-    """給 M18 Incident Simulator 的情境佈署用：動態挑一個目前的 Secondary
-    節點（不寫死是 mongodb2 還是 mongodb3，因為選舉結果不保證固定）。"""
+    """Used by the M18 Incident Simulator's scenario setup: dynamically pick
+    one of the current Secondary nodes (not hardcoded to mongodb2 or mongodb3,
+    since election outcomes aren't guaranteed to be stable)."""
     status = get_status()
     secondary = next((m for m in status.get("members", []) if m["state"] == "SECONDARY"), None)
     if secondary is None:
@@ -258,10 +274,11 @@ def get_secondary_container() -> str | None:
 
 
 def get_primary_container() -> str | None:
-    """給 M17A/M17C 用：mongodump/mongorestore/寫入操作都必須對著目前的 Primary
-    下，不能寫死某一個節點——因為 M16C 的 step-down 練習可能已經讓 Primary
-    換過人。回傳 None 代表目前查不到 Primary（Docker 沒開、set 還沒 initiate、
-    或正在選舉中）。"""
+    """Used by M17A/M17C: mongodump/mongorestore/write operations must always
+    target the current Primary — never a hardcoded node, since the M16C
+    step-down exercise may already have changed who the Primary is. Returns
+    None if the Primary can't currently be determined (Docker isn't running,
+    the set hasn't been initiated yet, or an election is in progress)."""
     status = get_status()
     if not status.get("primary"):
         return None
@@ -269,10 +286,12 @@ def get_primary_container() -> str | None:
 
 
 # ---------------------------------------------------------------------------
-# 給 M17（Backup / Security / Performance Lab）用的通用執行原語。
-# 跟上面 M16C 的 replica-set-specific 函式不同，這兩個是「執行任意一段 mongosh
-# 指令 / 任意一個命令列工具」的通用介面，Lab 定義（labs/*.json）的 validation
-# 只要給指令字串，不需要在 docker_lab.py 裡為每個 lab 各寫一個專屬函式。
+# Generic execution primitives used by M17 (Backup / Security / Performance
+# Lab). Unlike the M16C replica-set-specific functions above, these two are a
+# generic interface for "run an arbitrary mongosh command / an arbitrary
+# command-line tool" — the validation in a lab definition (labs/*.json) just
+# needs to supply a command string, so there's no need to write a dedicated
+# function in docker_lab.py for every lab.
 # ---------------------------------------------------------------------------
 
 
@@ -285,8 +304,9 @@ def run_mongosh(container: str, js_expr: str, timeout: float = 20.0) -> dict:
 
 
 def run_tool(container: str, tool: str, args: list[str], timeout: float = 60.0) -> dict:
-    """執行 `mongodump` / `mongorestore` 這類命令列工具（不是 mongosh 指令），
-    這兩個工具已經內建在官方 `mongo` image 裡，不需要另外安裝。"""
+    """Run command-line tools like `mongodump` / `mongorestore` (not mongosh
+    commands) — these two tools are already built into the official `mongo`
+    image, so no separate install is needed."""
     _require_docker()
     if container not in CONTAINERS:
         return {"ok": False, "error": f"Unknown container: {container}"}

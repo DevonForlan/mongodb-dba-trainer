@@ -8,11 +8,15 @@
       {
         "topic_id": "ARCH-1",
         "topic": "Architecture Fundamentals",
-        "description": "MongoDB 核心架構、儲存引擎、資料模型基礎",
+        "description": "MongoDB core architecture, storage engine, and data model fundamentals",
         "exam_weight": null,
         "order_index": 1,
         "legacy": true,
-        "objective_ids": ["DBA-ARCH-001", "DBA-ARCH-002", "DBA-ARCH-003"],
+        "objective_ids": [
+          "DBA-ARCH-001",
+          "DBA-ARCH-002",
+          "DBA-ARCH-003"
+        ],
         "certification_relevance": "official_learning_path"
       }
     ]
@@ -26,41 +30,52 @@
       {
         "topic_id": "REPL-1",
         "topic": "Replication",
-        "description": "Replica Set 運作、選舉機制、讀寫關注設定",
+        "description": "Replica set operation, election mechanics, and read/write concern configuration",
         "exam_weight": null,
         "order_index": 2,
         "legacy": true,
-        "objective_ids": ["DBA-REPL-001", "DBA-REPL-002", "DBA-REPL-003"],
+        "objective_ids": [
+          "DBA-REPL-001",
+          "DBA-REPL-002",
+          "DBA-REPL-003"
+        ],
         "certification_relevance": "official_learning_path"
       },
       {
         "topic_id": "replication-architecture",
         "topic": "Replica Set Architecture",
-        "description": "成員角色（Primary/Secondary/Arbiter）與投票資格",
+        "description": "Member roles (Primary/Secondary/Arbiter) and voting eligibility",
         "exam_weight": null,
         "order_index": 7,
         "legacy": false,
-        "objective_ids": ["DBA-REPL-001"],
+        "objective_ids": [
+          "DBA-REPL-001"
+        ],
         "certification_relevance": "official_learning_path"
       },
       {
         "topic_id": "replication-elections",
         "topic": "Elections & Failover",
-        "description": "選舉觸發條件、rs.stepDown()、priority 對 failover 的影響",
+        "description": "Election trigger conditions, rs.stepDown(), and how priority affects failover",
         "exam_weight": null,
         "order_index": 8,
         "legacy": false,
-        "objective_ids": ["DBA-REPL-002"],
+        "objective_ids": [
+          "DBA-REPL-002"
+        ],
         "certification_relevance": "official_learning_path"
       },
       {
         "topic_id": "replication-read-write",
         "topic": "Read/Write Semantics",
-        "description": "Read preference 模式與 write concern 對耐久性/一致性的影響",
+        "description": "Read preference modes and how write concern affects durability/consistency",
         "exam_weight": null,
         "order_index": 9,
         "legacy": false,
-        "objective_ids": ["DBA-REPL-003", "DBA-REPL-004"],
+        "objective_ids": [
+          "DBA-REPL-003",
+          "DBA-REPL-004"
+        ],
         "certification_relevance": "supporting_documentation"
       }
     ]
@@ -74,41 +89,51 @@
       {
         "topic_id": "SEC-1",
         "topic": "Security",
-        "description": "驗證、授權、角色權限、傳輸與靜態加密",
+        "description": "Authentication, authorization, role-based permissions, and encryption in transit and at rest",
         "exam_weight": null,
         "order_index": 3,
         "legacy": true,
-        "objective_ids": ["DBA-SEC-001", "DBA-SEC-002", "DBA-SEC-003"],
+        "objective_ids": [
+          "DBA-SEC-001",
+          "DBA-SEC-002",
+          "DBA-SEC-003"
+        ],
         "certification_relevance": "official_learning_path"
       },
       {
         "topic_id": "security-authentication",
         "topic": "Authentication",
-        "description": "驗證機制設定：SCRAM、x.509 憑證、LDAP（企業版）",
+        "description": "Configuring authentication mechanisms: SCRAM, x.509 certificates, LDAP (Enterprise)",
         "exam_weight": null,
         "order_index": 10,
         "legacy": false,
-        "objective_ids": ["DBA-SEC-001"],
+        "objective_ids": [
+          "DBA-SEC-001"
+        ],
         "certification_relevance": "official_learning_path"
       },
       {
         "topic_id": "security-authorization",
         "topic": "Authorization",
-        "description": "角色權限設計（RBAC）：內建角色、自訂角色、最小權限原則",
+        "description": "Role-based access control (RBAC) design: built-in roles, custom roles, principle of least privilege",
         "exam_weight": null,
         "order_index": 11,
         "legacy": false,
-        "objective_ids": ["DBA-SEC-002"],
+        "objective_ids": [
+          "DBA-SEC-002"
+        ],
         "certification_relevance": "official_learning_path"
       },
       {
         "topic_id": "security-encryption",
         "topic": "Encryption",
-        "description": "傳輸加密（TLS/SSL）與靜態加密（encryption at rest）設定",
+        "description": "Configuring encryption in transit (TLS/SSL) and encryption at rest",
         "exam_weight": null,
         "order_index": 12,
         "legacy": false,
-        "objective_ids": ["DBA-SEC-003"],
+        "objective_ids": [
+          "DBA-SEC-003"
+        ],
         "certification_relevance": "supporting_documentation"
       }
     ]
@@ -122,21 +147,27 @@
       {
         "topic_id": "IDX-1",
         "topic": "Indexing",
-        "description": "索引類型、建立策略、查詢效能分析",
+        "description": "Index types, indexing strategy, and query performance analysis",
         "exam_weight": null,
         "order_index": 4,
         "legacy": true,
-        "objective_ids": ["DBA-IDX-001", "DBA-IDX-002", "DBA-IDX-003"],
+        "objective_ids": [
+          "DBA-IDX-001",
+          "DBA-IDX-002",
+          "DBA-IDX-003"
+        ],
         "certification_relevance": "official_learning_path"
       },
       {
         "topic_id": "indexing-query-performance",
         "topic": "Query & Index Performance",
-        "description": "索引與查詢效能評估（官方 Study Guide 引用編號 \"3.1\"）",
+        "description": "Index and query performance evaluation (official Study Guide reference \"3.1\")",
         "exam_weight": null,
         "order_index": 16,
         "legacy": false,
-        "objective_ids": ["DBA-PERF-001"],
+        "objective_ids": [
+          "DBA-PERF-001"
+        ],
         "certification_relevance": "exam_objective"
       }
     ]
@@ -150,41 +181,51 @@
       {
         "topic_id": "BKUP-1",
         "topic": "Backup & Restore",
-        "description": "備份工具、還原策略、Point-in-time recovery",
+        "description": "Backup tools, restore strategy, and point-in-time recovery",
         "exam_weight": null,
         "order_index": 5,
         "legacy": true,
-        "objective_ids": ["DBA-BKUP-001", "DBA-BKUP-002", "DBA-BKUP-003"],
+        "objective_ids": [
+          "DBA-BKUP-001",
+          "DBA-BKUP-002",
+          "DBA-BKUP-003"
+        ],
         "certification_relevance": "supporting_documentation"
       },
       {
         "topic_id": "backup-logical",
         "topic": "Logical Backup",
-        "description": "邏輯備份與還原：mongodump / mongorestore",
+        "description": "Logical backup and restore: mongodump / mongorestore",
         "exam_weight": null,
         "order_index": 13,
         "legacy": false,
-        "objective_ids": ["DBA-BKUP-001"],
+        "objective_ids": [
+          "DBA-BKUP-001"
+        ],
         "certification_relevance": "supporting_documentation"
       },
       {
         "topic_id": "backup-physical",
         "topic": "Physical Backup",
-        "description": "檔案系統快照備份策略：LVM snapshot、雲端磁碟快照",
+        "description": "Filesystem snapshot backup strategy: LVM snapshots, cloud disk snapshots",
         "exam_weight": null,
         "order_index": 14,
         "legacy": false,
-        "objective_ids": ["DBA-BKUP-002"],
+        "objective_ids": [
+          "DBA-BKUP-002"
+        ],
         "certification_relevance": "supporting_documentation"
       },
       {
         "topic_id": "backup-pitr",
         "topic": "Point-in-Time Recovery",
-        "description": "一致性快照 + oplog 達成 point-in-time recovery",
+        "description": "Achieving point-in-time recovery via a consistent snapshot plus the oplog",
         "exam_weight": null,
         "order_index": 15,
         "legacy": false,
-        "objective_ids": ["DBA-BKUP-003"],
+        "objective_ids": [
+          "DBA-BKUP-003"
+        ],
         "certification_relevance": "supporting_documentation"
       }
     ]
@@ -198,11 +239,15 @@
       {
         "topic_id": "PERF-1",
         "topic": "Performance",
-        "description": "效能監控、查詢優化、常見效能問題排查",
+        "description": "Performance monitoring, query optimization, and troubleshooting common performance issues",
         "exam_weight": null,
         "order_index": 6,
         "legacy": true,
-        "objective_ids": ["DBA-PERF-002", "DBA-IDX-002", "DBA-PERF-004"],
+        "objective_ids": [
+          "DBA-PERF-002",
+          "DBA-IDX-002",
+          "DBA-PERF-004"
+        ],
         "certification_relevance": "supporting_documentation"
       }
     ]
@@ -216,31 +261,37 @@
       {
         "topic_id": "crud-operations",
         "topic": "CRUD",
-        "description": "Shell/driver 層級的 CRUD 操作：insert/find/update/delete",
+        "description": "Shell/driver-level CRUD operations: insert/find/update/delete",
         "exam_weight": null,
         "order_index": 17,
         "legacy": false,
-        "objective_ids": ["DBA-CRUD-001"],
+        "objective_ids": [
+          "DBA-CRUD-001"
+        ],
         "certification_relevance": "official_learning_path"
       },
       {
         "topic_id": "crud-data-modeling",
         "topic": "Data Modeling",
-        "description": "資料建模原則：embedding vs. referencing 的取捨",
+        "description": "Data modeling principles: the embedding vs. referencing trade-off",
         "exam_weight": null,
         "order_index": 18,
         "legacy": false,
-        "objective_ids": ["DBA-CRUD-002"],
+        "objective_ids": [
+          "DBA-CRUD-002"
+        ],
         "certification_relevance": "official_learning_path"
       },
       {
         "topic_id": "crud-aggregation",
         "topic": "Aggregation",
-        "description": "Aggregation framework：常見 stage（$match/$group/$project）",
+        "description": "Aggregation framework: common stages ($match/$group/$project)",
         "exam_weight": null,
         "order_index": 19,
         "legacy": false,
-        "objective_ids": ["DBA-CRUD-003"],
+        "objective_ids": [
+          "DBA-CRUD-003"
+        ],
         "certification_relevance": "official_learning_path"
       }
     ]
@@ -254,31 +305,37 @@
       {
         "topic_id": "sharding-fundamentals",
         "topic": "Sharding Fundamentals",
-        "description": "Sharding 的作用與水平擴展（官方 Study Guide 引用編號 \"1.4\"）",
+        "description": "The role of sharding and horizontal scaling (official Study Guide reference \"1.4\")",
         "exam_weight": null,
         "order_index": 20,
         "legacy": false,
-        "objective_ids": ["DBA-SHARD-001"],
+        "objective_ids": [
+          "DBA-SHARD-001"
+        ],
         "certification_relevance": "exam_objective"
       },
       {
         "topic_id": "sharding-shard-key",
         "topic": "Shard Key Selection",
-        "description": "Shard key 選擇對資料分佈的影響：cardinality、frequency、單調遞增鍵",
+        "description": "How shard key choice affects data distribution: cardinality, frequency, monotonically increasing keys",
         "exam_weight": null,
         "order_index": 21,
         "legacy": false,
-        "objective_ids": ["DBA-SHARD-002"],
+        "objective_ids": [
+          "DBA-SHARD-002"
+        ],
         "certification_relevance": "NEEDS_VERIFICATION"
       },
       {
         "topic_id": "sharding-cluster-components",
         "topic": "Sharded Cluster Components",
-        "description": "Sharded cluster 組成元件：mongos、config server、shard",
+        "description": "Sharded cluster components: mongos, config server, shard",
         "exam_weight": null,
         "order_index": 22,
         "legacy": false,
-        "objective_ids": ["DBA-SHARD-003"],
+        "objective_ids": [
+          "DBA-SHARD-003"
+        ],
         "certification_relevance": "NEEDS_VERIFICATION"
       }
     ]
@@ -292,31 +349,37 @@
       {
         "topic_id": "admin-deployment",
         "topic": "Deployment",
-        "description": "部署與設定 MongoDB 實例／replica set：mongod 設定檔、部署拓樸",
+        "description": "Deploying and configuring MongoDB instances/replica sets: mongod config files, deployment topology",
         "exam_weight": null,
         "order_index": 23,
         "legacy": false,
-        "objective_ids": ["DBA-ADMIN-001"],
+        "objective_ids": [
+          "DBA-ADMIN-001"
+        ],
         "certification_relevance": "official_learning_path"
       },
       {
         "topic_id": "admin-process-config",
         "topic": "Process & Configuration Management",
-        "description": "mongod/mongos 行程管理與設定檔選項",
+        "description": "mongod/mongos process management and configuration file options",
         "exam_weight": null,
         "order_index": 24,
         "legacy": false,
-        "objective_ids": ["DBA-ADMIN-002"],
+        "objective_ids": [
+          "DBA-ADMIN-002"
+        ],
         "certification_relevance": "NEEDS_VERIFICATION"
       },
       {
         "topic_id": "admin-maintenance",
         "topic": "Maintenance",
-        "description": "版本升級（rolling upgrade）與例行維護窗口規劃",
+        "description": "Rolling upgrades and routine maintenance-window planning",
         "exam_weight": null,
         "order_index": 25,
         "legacy": false,
-        "objective_ids": ["DBA-ADMIN-003"],
+        "objective_ids": [
+          "DBA-ADMIN-003"
+        ],
         "certification_relevance": "NEEDS_VERIFICATION"
       }
     ]
@@ -330,51 +393,61 @@
       {
         "topic_id": "diag-monitoring",
         "topic": "Monitoring",
-        "description": "監控工具：mongostat、mongotop、serverStatus、dbStats/collStats",
+        "description": "Monitoring tools: mongostat, mongotop, serverStatus, dbStats/collStats",
         "exam_weight": null,
         "order_index": 26,
         "legacy": false,
-        "objective_ids": ["DBA-PERF-002"],
+        "objective_ids": [
+          "DBA-PERF-002"
+        ],
         "certification_relevance": "NEEDS_VERIFICATION"
       },
       {
         "topic_id": "diag-profiling",
         "topic": "Profiling",
-        "description": "使用 database profiler 找出慢查詢",
+        "description": "Using the database profiler to find slow queries",
         "exam_weight": null,
         "order_index": 27,
         "legacy": false,
-        "objective_ids": ["DBA-PERF-003"],
+        "objective_ids": [
+          "DBA-PERF-003"
+        ],
         "certification_relevance": "official_learning_path"
       },
       {
         "topic_id": "diag-performance-diagnostics",
         "topic": "Performance Diagnostics",
-        "description": "常見效能問題成因診斷：working set、缺少索引、文件搬移",
+        "description": "Diagnosing common causes of performance issues: working set, missing indexes, document moves",
         "exam_weight": null,
         "order_index": 28,
         "legacy": false,
-        "objective_ids": ["DBA-PERF-004"],
+        "objective_ids": [
+          "DBA-PERF-004"
+        ],
         "certification_relevance": "NEEDS_VERIFICATION"
       },
       {
         "topic_id": "diag-commands",
         "topic": "Diagnostic Commands",
-        "description": "診斷指令：currentOp()、serverStatus、log 分析",
+        "description": "Diagnostic commands: currentOp(), serverStatus, log analysis",
         "exam_weight": null,
         "order_index": 29,
         "legacy": false,
-        "objective_ids": ["DBA-DIAG-001"],
+        "objective_ids": [
+          "DBA-DIAG-001"
+        ],
         "certification_relevance": "official_learning_path"
       },
       {
         "topic_id": "diag-troubleshooting",
         "topic": "Troubleshooting",
-        "description": "常見維運問題排查：連線問題、複寫延遲、資源耗盡",
+        "description": "Troubleshooting common operational issues: connection problems, replication lag, resource exhaustion",
         "exam_weight": null,
         "order_index": 30,
         "legacy": false,
-        "objective_ids": ["DBA-DIAG-002"],
+        "objective_ids": [
+          "DBA-DIAG-002"
+        ],
         "certification_relevance": "NEEDS_VERIFICATION"
       }
     ]

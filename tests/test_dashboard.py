@@ -1,8 +1,10 @@
-"""M8 Progress Dashboard 的 DB 整合測試。
+"""DB integration tests for the M8 Progress Dashboard.
 
-`temp_db` fixture 來自 tests/conftest.py，不會碰真實的 database/trainer.db。
-Dashboard 本身不重算統計邏輯，這裡主要驗證「彙整得對不對」——跟直接呼叫
-被彙整的來源函式（build_topic_stats / _due_items）比對結果是否一致。
+The `temp_db` fixture comes from tests/conftest.py and never touches the real
+database/trainer.db. The Dashboard itself doesn't recompute stats logic — this
+mainly verifies "whether the aggregation is correct", by comparing its results
+against directly calling the underlying source functions being aggregated
+(build_topic_stats / _due_items).
 """
 
 import sqlite3
@@ -41,18 +43,20 @@ def test_empty_db_shows_no_activity(temp_db):
     assert summary["mock_exam_history"] == []
     assert summary["mistake_book"] == {"Active": 0, "Learning": 0, "Mastered": 0}
 
-    # 沒有作答紀錄時，全部主題都該是 Not Enough Data，不能顯示成 Strong。
+    # With no answer records at all, every topic should be Not Enough Data, never shown as Strong.
     for topic in summary["weakness_overview"]:
         assert topic["level"] == "Not Enough Data"
 
 
 def test_summary_includes_question_bank_size_and_objective_coverage(temp_db):
-    """M14 新增：Dashboard 需要真實的 Objective Coverage 顯示在畫面上，不能瞎掰百分比。
-    這兩個數字直接重用既有的 app/services/curriculum.py 計算函式與題庫實際筆數，
-    不是另一套新演算法，也跟這裡的 temp_db 假資料無關（這是題庫本身的內容事實）。
+    """Added in M14: the Dashboard needs to show real Objective Coverage on screen,
+    not a made-up percentage. These two numbers directly reuse the existing
+    app/services/curriculum.py calculation functions and the question bank's actual
+    row count — not a separate new algorithm — and are unrelated to the fake data
+    in this temp_db (this reflects facts about the question bank content itself).
     """
     summary = get_dashboard_summary()
-    assert summary["question_bank_size"] == 5  # temp_db fixture 建立的 5 題假題目
+    assert summary["question_bank_size"] == 5  # the 5 fake questions created by the temp_db fixture
 
     coverage = summary["objective_coverage"]
     assert coverage["total_objectives"] == 31
@@ -79,9 +83,9 @@ def test_overall_stats_reflect_finished_sessions_only(temp_db):
     conn.close()
 
     submit_answer(session_id, AnswerRequest(question_id=q0_id, selected=q0_correct_display))
-    submit_answer(session_id, AnswerRequest(question_id=questions[1]["question_id"], selected=[9]))  # 故意答錯（選項index根本不存在，保證是錯的）
+    submit_answer(session_id, AnswerRequest(question_id=questions[1]["question_id"], selected=[9]))  # Deliberately wrong answer (this option index doesn't even exist, so it's guaranteed wrong)
 
-    # 交卷前，這場 session 還不該算進 total_sessions。
+    # Before submitting, this session should not yet count toward total_sessions.
     summary_before_finish = get_dashboard_summary()
     assert summary_before_finish["overall"]["total_sessions"] == 0
     assert summary_before_finish["overall"]["total_answered"] == 2
@@ -99,7 +103,7 @@ def test_weakness_overview_matches_stats_topics_output(temp_db):
     result = start_quiz(StartQuizRequest(domain="Security", count=3))
     session_id = result["session_id"]
     for q in result["questions"]:
-        submit_answer(session_id, AnswerRequest(question_id=q["question_id"], selected=[9]))  # 全部答錯
+        submit_answer(session_id, AnswerRequest(question_id=q["question_id"], selected=[9]))  # Answer every one wrong
 
     conn = sqlite3.connect(temp_db)
     conn.row_factory = sqlite3.Row
@@ -112,17 +116,17 @@ def test_weakness_overview_matches_stats_topics_output(temp_db):
 
 def test_mistake_book_breakdown_counts_each_status(temp_db):
     conn = sqlite3.connect(temp_db)
-    # Active: 剛答錯，streak 0
+    # Active: just answered wrong, streak 0
     conn.execute(
         "INSERT INTO mistake_book (question_id, wrong_count, mastered, consecutive_correct, next_review_due) "
         "VALUES (1, 1, 0, 0, date('now'))"
     )
-    # Learning: 已經開始答對，但還沒到 Mastered 門檻
+    # Learning: already started answering correctly, but hasn't hit the Mastered threshold yet
     conn.execute(
         "INSERT INTO mistake_book (question_id, wrong_count, mastered, consecutive_correct, next_review_due) "
         "VALUES (2, 1, 0, 1, date('now', '+3 day'))"
     )
-    # Mastered: 連續答對達門檻
+    # Mastered: consecutive correct answers reached the threshold
     conn.execute(
         "INSERT INTO mistake_book (question_id, wrong_count, mastered, consecutive_correct, next_review_due) "
         "VALUES (3, 1, 1, 3, date('now', '+14 day'))"
@@ -143,7 +147,7 @@ def test_daily_review_due_count_matches_review_module(temp_db):
     )
     conn.execute(
         "INSERT INTO mistake_book (question_id, wrong_count, mastered, consecutive_correct, next_review_due) "
-        "VALUES (2, 1, 0, 0, date('now', '+5 day'))"  # 還沒到期
+        "VALUES (2, 1, 0, 0, date('now', '+5 day'))"  # not due yet
     )
     conn.commit()
 

@@ -1,5 +1,5 @@
-"""M19A/M19C/M19D API：Unified Practical DBA Readiness + Personalized Next
-Action Engine。純讀取既有資料，不寫入任何資料表。"""
+"""M19A/M19C/M19D API: Unified Practical DBA Readiness + Personalized Next
+Action Engine. Read-only — doesn't write to any table."""
 
 from fastapi import APIRouter
 

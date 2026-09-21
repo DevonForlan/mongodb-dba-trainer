@@ -1,5 +1,6 @@
-"""M16B Lab Framework 測試：Lab 定義完整性、驗證邏輯（純函式，不需要真的
-Docker）、Docker 無法使用時的優雅降級、以及 lab_progress 的進度追蹤。
+"""M16B Lab Framework tests: lab definition integrity, validation logic (pure
+functions, no real Docker needed), graceful degradation when Docker is
+unavailable, and lab_progress tracking.
 """
 
 import pytest
@@ -39,7 +40,7 @@ def test_every_step_has_expected_outcome_and_validation():
 
 
 # ---------------------------------------------------------------------------
-# 純驗證邏輯（不碰真的 Docker）
+# Pure validation logic (doesn't touch real Docker)
 # ---------------------------------------------------------------------------
 
 def test_check_status_exactly_one_primary():
@@ -107,8 +108,9 @@ def test_check_config_uniform_voting_members():
 
 
 # ---------------------------------------------------------------------------
-# run_step：Docker 無法使用時的優雅降級（這個環境本來就沒有 Docker daemon，
-# 但仍明確 monkeypatch 以確保測試不依賴外部環境）。
+# run_step: graceful degradation when Docker is unavailable (this environment
+# has no Docker daemon to begin with, but we still explicitly monkeypatch to
+# make sure the test doesn't depend on the external environment).
 # ---------------------------------------------------------------------------
 
 def test_run_step_status_check_when_docker_unavailable(temp_db, monkeypatch):
@@ -167,7 +169,7 @@ def test_run_step_unknown_step_returns_error(temp_db):
 
 
 # ---------------------------------------------------------------------------
-# lab_progress 追蹤（不動 Docker，純 DB）
+# lab_progress tracking (doesn't touch Docker, pure DB)
 # ---------------------------------------------------------------------------
 
 def test_progress_lifecycle(temp_db, monkeypatch):
@@ -211,7 +213,7 @@ def test_lab_progress_table_isolated_from_question_bank(temp_db):
 
 
 # ---------------------------------------------------------------------------
-# 路由層
+# Router layer
 # ---------------------------------------------------------------------------
 
 def test_router_list_and_get_lab(temp_db):

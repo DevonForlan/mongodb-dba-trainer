@@ -1,7 +1,7 @@
-"""Safety hardening（M17.5 事後修正）：驗證 `scripts/dev_server.py` 的
-`stop()` 只會停止自己追蹤的那個 PID，絕對不會像 `taskkill //F //IM python.exe`
-那樣影響本機其他無關的 Python process；並且靜態掃描整個專案，確保沒有任何
-地方寫死廣域 kill-all-python 的指令。
+"""Safety hardening (a follow-up fix from M17.5): verifies that `scripts/dev_server.py`'s
+`stop()` only ever stops the one PID it tracks, and never affects other unrelated
+local Python processes the way `taskkill //F //IM python.exe` would; and statically
+scans the whole project to make sure nowhere hardcodes a broad kill-all-python command.
 """
 
 import re
@@ -21,14 +21,17 @@ FORBIDDEN_PATTERN = re.compile(
     r"taskkill\s+[^\n]*\bpython\.exe\b|pkill\s+[^\n]*python|killall\s+[^\n]*python",
     re.IGNORECASE,
 )
-# .claude/ 是 Claude Code 自己的 session log/state，不是專案原始碼——裡面會
-# 逐字記錄過去下過的指令（包含被這個測試盯上的那次 taskkill），本來就不該被
-# 當成「專案程式碼裡有沒有寫死危險指令」來檢查。
+# .claude/ is Claude Code's own session log/state, not project source code — it
+# records past commands verbatim (including the very taskkill call this test is
+# watching for), so it was never meant to be checked as "does the project's own
+# code hardcode a dangerous command."
 SKIP_DIRS = {".git", ".venv", "__pycache__", "node_modules", ".pytest_cache", ".claude"}
 SCAN_SUFFIXES = {".py", ".sh", ".ps1", ".md", ".json", ".js", ".yml", ".yaml"}
-# 這個測試檔自己必須定義 FORBIDDEN_PATTERN 的內容才能拿去比對，所以本來就會
-# 「命中自己」——跟 linter 通常會排除自己的規則定義檔是同樣的道理，排除它不是
-# 在放水，而是這個掃描本來就無法（也不需要）檢查自己怎麼描述被禁止的樣式。
+# This test file itself has to define the FORBIDDEN_PATTERN content in order to
+# compare against it, so it will naturally "match itself" — the same reasoning a
+# linter usually applies when excluding its own rule-definition file. Excluding it
+# isn't going easy; this scan simply can't (and doesn't need to) check how it
+# itself describes the forbidden pattern.
 SELF_PATH = Path(__file__).resolve()
 
 
@@ -60,9 +63,10 @@ def clean_pid_file():
 
 
 def test_stop_only_kills_tracked_pid_not_unrelated_processes(clean_pid_file):
-    """啟動一個「跟這個 dev server 完全無關」的 control process，模擬本機當下
-    正在跑的其他 Python 程式；驗證 stop() 之後它完全不受影響——這正是
-    `taskkill /IM python.exe` 原本會誤傷的那種情境。"""
+    """Starts a control process that is "completely unrelated to this dev server",
+    simulating some other Python program running locally at the time; verifies it
+    is completely unaffected after stop() — this is exactly the kind of situation
+    `taskkill /IM python.exe` would have accidentally harmed."""
     control = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(20)"])
     tracked = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(20)"])
     dev_server.PID_FILE.write_text(str(tracked.pid))
@@ -89,8 +93,10 @@ def test_stop_with_no_pid_file_is_a_safe_noop(clean_pid_file):
 
 
 def test_stop_with_stale_pid_cleans_up_file_without_touching_other_processes(clean_pid_file):
-    """PID 檔案裡記的 PID 早就不存在了（例如上次沒有正常關閉）——應該安全地
-    當作 no-op、清掉過期檔案，不能因為找不到就回頭去猜/掃描其他 process。"""
+    """The PID recorded in the PID file no longer exists at all (e.g. it wasn't shut
+    down cleanly last time) — this should be safely treated as a no-op that cleans
+    up the stale file, and must never fall back to guessing/scanning other processes
+    just because the PID wasn't found."""
     control = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(10)"])
     try:
         fake_dead_pid = 999999999
@@ -106,8 +112,9 @@ def test_stop_with_stale_pid_cleans_up_file_without_touching_other_processes(cle
 
 
 def test_start_writes_pid_file_and_server_is_reachable(clean_pid_file):
-    """真的啟動一次：PID 檔案寫入的是自己的 PID、server 真的活著能回應，然後
-    乾淨停止並確認 process 真的結束。"""
+    """Actually starts it once: the PID file records its own PID, the server is
+    really alive and responding, then it's stopped cleanly and the process is
+    confirmed to have actually ended."""
     import urllib.request
 
     pid = dev_server.start(port=8955)
@@ -116,10 +123,12 @@ def test_start_writes_pid_file_and_server_is_reachable(clean_pid_file):
         assert int(dev_server.PID_FILE.read_text().strip()) == pid
         assert dev_server._pid_running(pid) is True
 
-        # 30 秒（不是原本的 15 秒）——實測發現在系統負載較高（例如同時有多個
-        # pytest/Docker 操作在跑）時，uvicorn 子行程啟動偶爾會超過 15 秒，
-        # 造成這個測試假性失敗（dev_server.py 本身沒問題，手動重跑/單獨跑都
-        # 過），加大緩衝時間讓測試在正常延遲範圍內穩定通過。
+        # 30 seconds (not the original 15) — testing found that under heavier
+        # system load (e.g. multiple pytest/Docker operations running at once),
+        # the uvicorn subprocess occasionally takes more than 15 seconds to start,
+        # causing this test to fail spuriously (dev_server.py itself is fine — it
+        # passes when rerun manually / run in isolation). The larger buffer lets
+        # the test pass reliably within normal latency ranges.
         deadline = time.time() + 30
         last_error = None
         while time.time() < deadline:

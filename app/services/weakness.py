@@ -1,30 +1,35 @@
-"""Weakness score 計算邏輯：純函式，不碰 DB，方便單獨測試。
+"""Weakness score calculation logic: pure functions, no DB access, so they're easy to test in isolation.
 
-weakness_score（0~100，愈高愈弱）由三個訊號組成：
+weakness_score (0-100, higher means weaker) is made up of three signals:
 
-1. 整體正確率（accuracy）——最基本的表現指標。
-2. 最近表現（recent accuracy）——最近 RECENT_WINDOW 次作答的正確率，
-   讓分數能反映「最近進步了」或「最近退步了」，而不是只看從頭到尾的平均。
-3. 是否重複答錯同一 topic 裡的題目（repeat_wrong_ratio）——同一題錯兩次以上，
-   代表對某個概念有持續性的誤解，而不是一次失誤。
+1. Overall accuracy — the most basic performance indicator.
+2. Recent performance (recent accuracy) — the accuracy over the last
+   RECENT_WINDOW attempts, so the score reflects "recently improved" or
+   "recently regressed" rather than just a flat average from the beginning.
+3. Whether the same topic's questions are being missed repeatedly
+   (repeat_wrong_ratio) — missing the same question two or more times
+   indicates a persistent misunderstanding of a concept, not a one-off slip.
 
-再套用 sample-size 的信心係數：作答題數愈少，分數愈往中性值（NEUTRAL_PRIOR）收斂，
-避免「只答 1 題且答錯」就直接被判定為最高等級的弱點。
+A sample-size confidence factor is then applied: the fewer questions answered,
+the more the score converges toward a neutral value (NEUTRAL_PRIOR), so
+answering just 1 question wrong doesn't immediately get classified as the
+highest level of weakness.
 """
 
 MIN_SAMPLES_FOR_CONFIDENCE = 8
-"""作答題數達到這個門檻以上，才完全採信計算出的分數（大約一次完整練習的量）。"""
+"""Only once answered questions reach this threshold is the computed score
+fully trusted (roughly the volume of one full practice session)."""
 
 RECENT_WINDOW = 5
-"""「最近表現」取最近幾次作答。"""
+"""How many recent attempts count as "recent performance"."""
 
 NEUTRAL_PRIOR = 50.0
-"""樣本不足時的中性假設：不預設使用者強，也不預設使用者弱。"""
+"""The neutral assumption when the sample is insufficient: doesn't assume the user is strong, nor that they're weak."""
 
 OVERALL_WEIGHT = 0.6
 RECENT_WEIGHT = 0.4
 REPEAT_WRONG_MAX_BONUS = 20.0
-"""同一 topic 的題目全部都被重複答錯時，最多再加多少分。"""
+"""Maximum extra points added when every question in the same topic has been repeatedly missed."""
 
 WEAK_THRESHOLD = 60
 MODERATE_THRESHOLD = 35
@@ -37,7 +42,7 @@ def compute_weakness_score(
     recent_correct: int = 0,
     repeat_wrong_ratio: float = 0.0,
 ) -> float | None:
-    """回傳 0~100 的 weakness_score，attempted == 0 時回傳 None（代表沒有資料可算）。"""
+    """Returns a weakness_score from 0-100; returns None when attempted == 0 (meaning there's no data to compute from)."""
     if attempted <= 0:
         return None
 
@@ -61,9 +66,9 @@ def compute_weakness_score(
 
 
 def classify_level(attempted: int, weakness_score: float | None) -> str:
-    """weakness_score 對應的分類：Weak / Moderate / Strong / Not Enough Data。
+    """Classification corresponding to weakness_score: Weak / Moderate / Strong / Not Enough Data.
 
-    attempted == 0（或分數缺席）一律是 Not Enough Data，不可以被判定成 Strong。
+    attempted == 0 (or a missing score) is always Not Enough Data, and must never be classified as Strong.
     """
     if attempted <= 0 or weakness_score is None:
         return "Not Enough Data"

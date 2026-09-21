@@ -15,11 +15,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "createUser 是建立全新使用者帳號的指令，同時指定密碼與初始角色；read 角色本身就是唯讀權限，符合需求。",
+    "explanation": "createUser is the command for creating a brand-new user account, specifying the password and initial roles at the same time; the read role is itself read-only access, which matches the requirement.",
     "wrong_answer_explanations": {
-      "1": "updateUser 是修改「已存在」使用者的設定，這個使用者還不存在，應該先用 createUser。",
-      "2": "grantRolesToUser 是幫已存在的使用者「額外」授予角色，同樣前提是使用者已經存在。",
-      "3": "createRole 是建立一個全新的自訂角色（role），不是建立使用者帳號，兩者是不同的物件。"
+      "1": "updateUser modifies the settings of a user that \"already exists\"; this user doesn't exist yet, so createUser should be used first.",
+      "2": "grantRolesToUser grants \"additional\" roles to a user that already exists, which likewise assumes the user already exists.",
+      "3": "createRole creates a brand-new custom role, not a user account — the two are different kinds of objects."
     },
     "key_parameters": [
       "createUser",
@@ -42,11 +42,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "grantRolesToUser 會把新角色「疊加」到使用者現有的角色清單上，不需要移除原本的角色，也不用重建帳號。",
+    "explanation": "grantRolesToUser adds new roles \"on top of\" the user's existing role list, without needing to remove the original roles or rebuild the account.",
     "wrong_answer_explanations": {
-      "1": "使用者已經存在，再次 createUser 會因為使用者已存在而報錯。",
-      "2": "revokeRolesFromUser 是移除角色，這裡的需求是「新增」readWrite 能力，不是移除 read。",
-      "3": "updateRole 是修改角色定義本身（例如某個自訂 role 的 privileges），不是修改使用者身上掛了哪些角色。"
+      "1": "The user already exists, so calling createUser again would error out because the user already exists.",
+      "2": "revokeRolesFromUser removes roles; the requirement here is to \"add\" readWrite capability, not remove read.",
+      "3": "updateRole modifies the definition of a role itself (e.g. the privileges of a custom role), not which roles are attached to a user."
     },
     "key_parameters": [
       "grantRolesToUser",
@@ -69,11 +69,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "db.getUsers() 列出目前資料庫底下所有使用者帳號及其角色清單，是稽核使用者權限最直接的指令。",
+    "explanation": "db.getUsers() lists all user accounts currently under the database along with their role lists, making it the most direct command for auditing user permissions.",
     "wrong_answer_explanations": {
-      "1": "getRoles() 列出的是「角色定義」本身，不是「哪些使用者擁有哪些角色」。",
-      "2": "system.users 是內部集合，不建議直接查詢，且 stats() 只會給儲存統計，不是使用者清單內容。",
-      "3": "db.auth() 是用來登入驗證身份，不是查詢使用者清單。"
+      "1": "getRoles() lists role \"definitions\" themselves, not \"which users have which roles\".",
+      "2": "system.users is an internal collection that shouldn't be queried directly, and stats() only gives storage statistics, not the contents of the user list.",
+      "3": "db.auth() is used to authenticate a login, not to query the user list."
     },
     "key_parameters": [
       "getUsers"
@@ -95,11 +95,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "revokeRolesFromUser 只移除指定的角色，帳號本身仍然存在，符合「保留帳號、收回權限」的需求。",
+    "explanation": "revokeRolesFromUser only removes the specified role; the account itself still exists, matching the requirement to \"keep the account, revoke the permission\".",
     "wrong_answer_explanations": {
-      "1": "dropUser 會直接刪除整個帳號，之後如果要重新指派角色還得重建帳號，不符合「暫時保留帳號」的需求。",
-      "2": "使用者已存在，重複 createUser 會報錯（使用者已存在）。",
-      "3": "updateUser 修改密碼跟收回角色是兩件不同的事，這裡沒有解決「收回 readWrite」的需求。"
+      "1": "dropUser deletes the entire account outright; if a role needs to be reassigned later, the account would have to be rebuilt, which doesn't match the requirement to \"temporarily keep the account\".",
+      "2": "The user already exists, so calling createUser again would error out (user already exists).",
+      "3": "updateUser changing the password and revoking a role are two different things; this doesn't address the need to \"revoke readWrite\"."
     },
     "key_parameters": [
       "revokeRolesFromUser"
@@ -121,11 +121,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "roles 陣列裡每個角色都各自標明了 db 欄位，代表這個角色只作用在該資料庫上；readWrite 作用在 billing，read 作用在 app，兩者範圍互不影響對方資料庫。",
+    "explanation": "Each role in the roles array separately specifies a db field, meaning that role only applies to that database; readWrite applies to billing and read applies to app, and neither scope affects the other database.",
     "wrong_answer_explanations": {
-      "1": "每個角色都限定在自己的 db 欄位範圍內，並不是套用到所有資料庫。",
-      "2": "readWrite/read 都是內建的資料庫層級角色，不具備使用者管理（userAdmin 類）權限，不能建立其他使用者。",
-      "3": "roles 陣列裡明確列出了兩個角色，並不是空的，代表帳號確實擁有對應權限。"
+      "1": "Each role is scoped to its own db field; it doesn't apply to every database.",
+      "2": "readWrite/read are both built-in database-level roles that don't carry user-management (userAdmin-type) privileges, so they can't create other users.",
+      "3": "The roles array clearly lists two roles — it isn't empty, meaning the account does have the corresponding permissions."
     },
     "key_parameters": [
       "roles",
@@ -148,11 +148,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "getIndexes() 列出這個 collection 目前所有已建立的索引定義（欄位、排序方向、索引名稱、是否唯一等）。",
+    "explanation": "getIndexes() lists all index definitions currently created on this collection (fields, sort direction, index name, whether unique, etc.).",
     "wrong_answer_explanations": {
-      "1": "stats() 給的是儲存空間統計（含索引「大小」），但不會列出索引的欄位定義細節。",
-      "2": "explain() 是分析某一次查詢「會不會用到索引、用哪個索引」，不是列出所有已存在的索引。",
-      "3": "dropIndex('*') 是刪除索引的指令，不是查詢，執行下去反而會把索引刪光。"
+      "1": "stats() gives storage-space statistics (including index \"size\"), but doesn't list the field-level details of index definitions.",
+      "2": "explain() analyzes whether a particular query \"will use an index, and which one\"; it doesn't list all existing indexes.",
+      "3": "dropIndex('*') is a command for deleting indexes, not for querying — running it would instead wipe out all the indexes."
     },
     "key_parameters": [
       "getIndexes"
@@ -174,11 +174,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "createIndex 針對指定欄位建立新索引，是解決「這個欄位查詢很慢、沒有索引」問題的直接做法。",
+    "explanation": "createIndex builds a new index on the specified field, making it the direct way to solve the problem of \"queries on this field are slow because there's no index\".",
     "wrong_answer_explanations": {
-      "1": "getIndexes 只是查看現有索引，不會建立新索引，無法改善查詢效能。",
-      "2": "explain() 可以「診斷」目前查詢有沒有用到索引，但本身不會建立索引。",
-      "3": "reIndex() 是重建現有索引（例如索引損毀時），對於「根本沒有這個索引」的情況沒有幫助。"
+      "1": "getIndexes only looks at existing indexes; it doesn't create a new one, so it can't improve query performance.",
+      "2": "explain() can \"diagnose\" whether a current query is using an index, but it doesn't create an index itself.",
+      "3": "reIndex() rebuilds an existing index (e.g. when an index is corrupted); it doesn't help when the index simply doesn't exist yet."
     },
     "key_parameters": [
       "createIndex"
@@ -200,11 +200,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "dropIndex 加上明確的索引名稱，只會移除指定的那一個索引，不影響其他索引。",
+    "explanation": "dropIndex with an explicit index name only removes that one specified index, without affecting any other indexes.",
     "wrong_answer_explanations": {
-      "1": "dropIndexes()（不指名）會移除這個 collection 上除了 _id 以外的「所有」索引，範圍遠大於需求，風險太高。",
-      "2": "getIndexes() 只是查詢，不會刪除索引。",
-      "3": "createCollection 是建立集合，跟移除索引完全無關。"
+      "1": "dropIndexes() (without naming one) removes \"all\" indexes on this collection except _id, a scope far larger than needed and too risky.",
+      "2": "getIndexes() is only a query; it doesn't delete any index.",
+      "3": "createCollection creates a collection, completely unrelated to removing an index."
     },
     "key_parameters": [
       "dropIndex"
@@ -226,11 +226,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "explain('executionStats') 會顯示這個查詢實際執行時使用的 stage（IXSCAN 代表走索引、COLLSCAN 代表全表掃描），是判斷查詢是否有效利用索引的標準做法。",
+    "explanation": "explain('executionStats') shows the stage actually used when this query executes (IXSCAN means it used an index, COLLSCAN means a full collection scan), the standard way to determine whether a query is effectively using an index.",
     "wrong_answer_explanations": {
-      "1": "getIndexes() 只列出索引「存在與否」，不代表某次查詢「實際有沒有用到」它。",
-      "2": "createIndex 是建索引的動作，不是診斷現有查詢的執行計畫。",
-      "3": "stats() 是儲存統計，不含查詢執行計畫資訊。"
+      "1": "getIndexes() only lists whether indexes \"exist\"; it doesn't tell you whether a particular query \"actually used\" one.",
+      "2": "createIndex is the action of building an index; it doesn't diagnose the execution plan of an existing query.",
+      "3": "stats() is storage statistics; it doesn't include query execution plan information."
     },
     "key_parameters": [
       "explain",
@@ -253,11 +253,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "stage: 'COLLSCAN' 明確代表這是全表掃描（Collection Scan），MongoDB 逐一檢查集合中的每一份文件，而不是透過索引直接定位——通常代表這個查詢欄位缺少合適的索引。",
+    "explanation": "stage: 'COLLSCAN' clearly means this was a full collection scan — MongoDB checked every document in the collection one by one instead of locating it directly through an index — usually indicating this query's field is missing a suitable index.",
     "wrong_answer_explanations": {
-      "1": "如果用到索引，stage 應該顯示 IXSCAN，而不是 COLLSCAN；COLLSCAN 正是「沒有用索引」的訊號。",
-      "2": "explain() 產生輸出代表查詢語法本身是合法的，能夠被解析與執行，不是失敗的訊號。",
-      "3": "explain() 純粹是分析執行計畫，不會建立任何索引或修改任何資料。"
+      "1": "If an index had been used, stage would show IXSCAN, not COLLSCAN; COLLSCAN is exactly the signal that \"no index was used\".",
+      "2": "explain() producing output means the query syntax itself is valid and can be parsed and executed — it's not a sign of failure.",
+      "3": "explain() purely analyzes the execution plan; it doesn't create any index or modify any data."
     },
     "key_parameters": [
       "COLLSCAN"
@@ -279,11 +279,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "mongodump 搭配 --db 指定資料庫、--out 指定輸出目錄，是備份整個資料庫最標準的做法，輸出是 BSON 格式，能完整保留資料型別。",
+    "explanation": "mongodump combined with --db to specify the database and --out to specify the output directory is the most standard way to back up an entire database; the output is in BSON format, which fully preserves data types.",
     "wrong_answer_explanations": {
-      "1": "mongorestore 是「還原」備份到資料庫，不是製作備份，方向相反。",
-      "2": "mongoexport 輸出的是 JSON/CSV，主要用於資料交換或給人閱讀，不是完整保真的備份格式（會遺失部分 BSON 型別資訊）。",
-      "3": "--collection 沒有搭配 --db 使用時語意不完整，而且題目要備份「整個資料庫」，不是單一 collection。"
+      "1": "mongorestore \"restores\" a backup into a database; it doesn't create a backup — the direction is reversed.",
+      "2": "mongoexport outputs JSON/CSV, mainly used for data exchange or human-readable output, not a fully faithful backup format (some BSON type information would be lost).",
+      "3": "--collection without --db is semantically incomplete, and the requirement here is to back up the \"entire database\", not a single collection."
     },
     "key_parameters": [
       "mongodump",
@@ -307,11 +307,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "mongodump 搭配 --collection 可以只針對單一 collection 進行備份，比備份整個資料庫更精準、更快。",
+    "explanation": "mongodump combined with --collection can back up just a single collection, which is more precise and faster than backing up the entire database.",
     "wrong_answer_explanations": {
-      "1": "不加 --collection 會備份整個資料庫底下所有 collection，超出「只要 orders」的需求。",
-      "2": "mongoexport 是匯出成 JSON，不是 BSON 格式的完整備份，且用途通常是資料交換而非備份還原。",
-      "3": "mongorestore 是還原動作，不是備份動作，方向相反。"
+      "1": "Without --collection, this would back up every collection in the entire database, going beyond the requirement of \"just orders\".",
+      "2": "mongoexport exports to JSON, not a full BSON-format backup, and is typically used for data exchange rather than backup and restore.",
+      "3": "mongorestore is a restore action, not a backup action — the direction is reversed."
     },
     "key_parameters": [
       "--collection"
@@ -333,11 +333,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "mongorestore 的 --nsFrom / --nsTo 可以把備份資料還原到「不同名稱」的資料庫，達到「還原到另一個資料庫驗證，不動原本 app」的目的。",
+    "explanation": "mongorestore's --nsFrom / --nsTo can restore backed-up data into a database with a \"different name\", achieving the goal of \"restoring to another database to verify, without touching the original app\".",
     "wrong_answer_explanations": {
-      "1": "--db=app 會把資料還原回原本的 app 資料庫，不符合「還原到另一個資料庫做驗證」的需求。",
-      "2": "mongodump 是備份，不是還原，而且這裡的目的是把「既有備份」還原進去，不是重新備份一個不存在的資料庫。",
-      "3": "--drop 是在還原前先清空目的地既有的同名 collection，這裡的重點是換一個資料庫名稱，並非要不要先清空。"
+      "1": "--db=app would restore the data back into the original app database, which doesn't match the requirement to \"restore to another database for verification\".",
+      "2": "mongodump is a backup, not a restore, and the goal here is to restore an \"existing backup\", not to freshly back up a database that doesn't exist.",
+      "3": "--drop clears any existing collections of the same name at the destination before restoring; the key point here is changing the database name, not whether to clear it first."
     },
     "key_parameters": [
       "mongorestore",
@@ -361,11 +361,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "countDocuments({}) 回傳指定 collection 目前的文件總數，是驗證「還原後的資料量是否跟備份時一致」最直接的做法，再跟備份當下記錄的數量比對即可。",
+    "explanation": "countDocuments({}) returns the current total document count for the specified collection, the most direct way to verify \"whether the restored data volume matches what was recorded at backup time\", by comparing it against the count recorded at backup time.",
     "wrong_answer_explanations": {
-      "1": "mongodump 是備份動作，不會回傳文件數量給你確認，也不是驗證步驟該做的事。",
-      "2": "getIndexes() 只列出索引定義，索引通常不會隨 mongorestore 遺失，但這題問的是「文件數量」，不是索引。",
-      "3": "rs.status() 是 replica set 成員狀態，跟單一 collection 的文件數量無關。"
+      "1": "mongodump is a backup action; it doesn't return a document count for you to check, and it isn't part of the verification step here.",
+      "2": "getIndexes() only lists index definitions — indexes usually aren't lost during mongorestore, but this question is about \"document count\", not indexes.",
+      "3": "rs.status() is replica set member status, unrelated to a single collection's document count."
     },
     "key_parameters": [
       "countDocuments"
@@ -387,11 +387,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "E11000 是 MongoDB 的重複鍵錯誤，這裡是 _id 這個唯一索引衝突——代表目的地 collection 裡已經有相同 _id 的文件。常見情境是還原到「已經有部分同樣資料」的目的地卻沒有加 --drop 先清空，導致衝突。",
+    "explanation": "E11000 is MongoDB's duplicate key error; here it's a conflict on the _id unique index — meaning the destination collection already contains a document with the same _id. A common scenario is restoring into a destination that \"already has some of the same data\" without adding --drop to clear it first, causing the conflict.",
     "wrong_answer_explanations": {
-      "1": "如果備份檔案損毀，錯誤訊息通常會是解析/格式錯誤，而不是 duplicate key 這種資料庫層級的索引衝突訊息。",
-      "2": "認證失敗會出現 Unauthorized 或類似的權限錯誤訊息，跟 duplicate key 完全是不同類型的錯誤。",
-      "3": "磁碟空間不足通常會出現 No space left on device 之類的系統層級錯誤，不會是 E11000。"
+      "1": "If the backup file itself were corrupted, the error would typically be a parsing/format error, not a database-level index conflict like duplicate key.",
+      "2": "Authentication failure produces an Unauthorized or similar permissions error, a completely different type of error from duplicate key.",
+      "3": "Insufficient disk space typically produces a system-level error like \"No space left on device\", not E11000."
     },
     "key_parameters": [
       "E11000",

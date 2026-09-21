@@ -1,4 +1,4 @@
-"""sqlite3 連線管理。個人單機工具，不使用 ORM，直接寫 SQL。"""
+"""sqlite3 connection management. This is a single-user local tool, so no ORM — plain SQL."""
 
 import sqlite3
 from pathlib import Path

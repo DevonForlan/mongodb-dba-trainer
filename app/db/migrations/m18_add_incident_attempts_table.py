@@ -1,11 +1,11 @@
-"""M18 Incident Simulator：對既有 `database/trainer.db` 新增
-`incident_attempts` 一個資料表。
+"""M18 Incident Simulator: adds one table, `incident_attempts`, to the existing
+`database/trainer.db`.
 
-Idempotent：用 `CREATE TABLE IF NOT EXISTS`，可以重複執行。不修改、不刪除任何
-既有資料表或資料列——跟 Certification Question Bank、Command Trainer、
-Lab Framework 的資料表完全分開。
+Idempotent: uses `CREATE TABLE IF NOT EXISTS`, so this can be run more than once safely.
+Never modifies or deletes any existing tables or rows — completely separate from the
+certification question bank, command trainer, and lab framework tables.
 
-執行：python -m app.db.migrations.m18_add_incident_attempts_table
+Run: python -m app.db.migrations.m18_add_incident_attempts_table
 """
 
 from app.db.connection import get_connection

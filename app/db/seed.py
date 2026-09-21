@@ -1,8 +1,10 @@
-"""讀取 curriculum/、questions/ 目錄下的 JSON 來源檔，寫入 database/trainer.db。
+"""Reads the JSON source files under curriculum/ and questions/ and writes them into
+database/trainer.db.
 
-可重複執行（以 code / question_code 為 key 做 upsert，不會產生重複資料）。
+Safe to run more than once (upserts keyed on code / question_code, so it won't create
+duplicates).
 
-執行：python -m app.db.seed
+Run: python -m app.db.seed
 """
 
 import json
@@ -16,12 +18,15 @@ QUESTIONS_DIR = ROOT / "questions"
 
 
 def _load_topics() -> list[dict]:
-    """讀取 curriculum/topics.json（M10 起為 Domain → Topic 巢狀結構），
-    攤平成 seed_topics() 需要的欄位（code/name/category/exam_weight/description/order_index）。
+    """Reads curriculum/topics.json (a nested Domain -> Topic structure since M10) and
+    flattens it into the fields seed_topics() needs (code/name/category/exam_weight/
+    description/order_index).
 
-    巢狀結構裡的 certification 相關欄位（domain_id/objective_ids/certification_relevance/legacy）
-    只給 app/services/curriculum.py 的驗證與 coverage 計算使用，不寫進 SQLite（見
-    docs/curriculum-migration-plan.md 第 13 節：不需要 SQL 查詢的 metadata 留在 JSON 就好）。
+    The certification-related fields in the nested structure (domain_id/objective_ids/
+    certification_relevance/legacy) are only used by app/services/curriculum.py for
+    validation and coverage calculations, and are not written into SQLite (see
+    docs/curriculum-migration-plan.md section 13: metadata that doesn't need to be
+    SQL-queryable can just stay in JSON).
     """
     path = CURRICULUM_DIR / "topics.json"
     domains = json.loads(path.read_text(encoding="utf-8"))
@@ -75,7 +80,7 @@ def seed_questions(conn, code_to_topic_id: dict[str, int]) -> None:
     for q in _load_questions():
         topic_id = code_to_topic_id.get(q["topic_code"])
         if topic_id is None:
-            raise ValueError(f"未知的 topic_code：{q['topic_code']}（question_id={q['question_id']}）")
+            raise ValueError(f"Unknown topic_code: {q['topic_code']} (question_id={q['question_id']})")
 
         conn.execute(
             """
@@ -133,4 +138,4 @@ def seed() -> None:
 
 if __name__ == "__main__":
     seed()
-    print("題庫與主題資料匯入完成。")
+    print("Question bank and topic data imported.")

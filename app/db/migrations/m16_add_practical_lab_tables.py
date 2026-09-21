@@ -1,11 +1,12 @@
-"""M16 Practical DBA Training：對既有 `database/trainer.db` 新增
-`command_trainer_attempts` / `lab_progress` 兩個資料表。
+"""M16 Practical DBA Training: adds two tables, `command_trainer_attempts` and
+`lab_progress`, to the existing `database/trainer.db`.
 
-Idempotent：用 `CREATE TABLE IF NOT EXISTS`，可以重複執行。不修改、不刪除任何
-既有資料表或資料列——跟 Certification Question Bank 的資料表完全分開，不會影響
-165 題題庫、Weakness、Mock Exam、Mistake Book、AI Tutor 對話等既有資料。
+Idempotent: uses `CREATE TABLE IF NOT EXISTS`, so this can be run more than once safely.
+Never modifies or deletes any existing tables or rows — these tables are completely
+separate from the certification question bank tables, so they don't touch the existing
+165-question bank, weakness stats, mock exam, mistake book, or AI tutor conversation data.
 
-執行：python -m app.db.migrations.m16_add_practical_lab_tables
+Run: python -m app.db.migrations.m16_add_practical_lab_tables
 """
 
 from app.db.connection import get_connection

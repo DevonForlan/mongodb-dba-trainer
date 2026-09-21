@@ -1,15 +1,18 @@
-"""手動 live regression 測試用的 FastAPI dev server 啟停工具。
+"""A FastAPI dev server start/stop tool for manual live regression testing.
 
-安全性背景：M17.5 驗證時曾經用 Windows 內建、依「行程名稱」做廣域比對的
-關閉指令來結束測試用的 uvicorn。這種依名稱比對的指令會終止本機所有同名的
-行程，不管是不是這個專案啟動的——如果剛好有其他無關的 Python 程式在跑，
-會被一起誤殺。
+Safety background: during M17.5 verification, a Windows built-in shutdown
+command that does a broad match on "process name" was once used to end the
+uvicorn used for testing. A command that matches by name like that terminates
+every local process with the same name, regardless of whether this project
+started it — if some other unrelated Python program happened to be running,
+it would get killed along with it.
 
-這個模組改成：`start()` 啟動 uvicorn 後，把它自己的 PID 寫進
-`scripts/.dev-server.pid`；`stop()` 只讀這個檔案、只對這一個 PID 送
-`SIGTERM`，絕對不會用行程名稱去廣域比對/砍掉其他 Python process。
+This module changes that: after `start()` launches uvicorn, it writes its own
+PID into `scripts/.dev-server.pid`; `stop()` only reads this file and sends
+`SIGTERM` to that one PID — it will never do a broad match/kill of other
+Python processes by name.
 
-用法：
+Usage:
     python -m scripts.dev_server start [--port 8900]
     python -m scripts.dev_server stop
     python -m scripts.dev_server status
@@ -31,12 +34,14 @@ DEFAULT_PORT = 8900
 
 
 def _pid_running(pid: int) -> bool:
-    """檢查「這一個」PID 是否還活著。故意用 `tasklist /FI "PID eq <pid>"`
-    （精確比對單一 PID，不是名稱），而不是 `os.kill(pid, 0)`——實測發現
-    Windows 上 `os.kill(pid, 0)` 在 process 剛被 SIGTERM 終止後的短時間內仍會
-    回報「還活著」，會讓 stop() 誤判成失敗。這裡的 tasklist 呼叫本身也是
-    PID-scoped，不是依名稱做廣域比對，跟這個模組要避免的 `taskkill /IM` 那種
-    廣域行為是兩回事。"""
+    """Checks whether "this one" PID is still alive. Deliberately uses
+    `tasklist /FI "PID eq <pid>"` (an exact match on a single PID, not a name)
+    rather than `os.kill(pid, 0)` — testing found that on Windows,
+    `os.kill(pid, 0)` can still report "still alive" for a short time right
+    after a process is SIGTERM'd, which would make stop() misjudge it as
+    failed. This tasklist call is itself PID-scoped, not a broad match by
+    name — a different thing entirely from the `taskkill /IM` broad behavior
+    this module is meant to avoid."""
     try:
         result = subprocess.run(
             ["tasklist", "/FI", f"PID eq {pid}", "/NH"],
@@ -48,8 +53,8 @@ def _pid_running(pid: int) -> bool:
 
 
 def start(port: int = DEFAULT_PORT, log_path: Path | None = None) -> int:
-    """啟動 uvicorn，回傳它的 PID。如果 PID 檔案顯示已經有一個活著的 dev
-    server，直接回傳那個既有的 PID，不會重複啟動第二個。"""
+    """Starts uvicorn and returns its PID. If the PID file shows a dev server is
+    already alive, that existing PID is returned directly instead of starting a second one."""
     if PID_FILE.exists():
         existing = int(PID_FILE.read_text().strip())
         if _pid_running(existing):
@@ -72,9 +77,10 @@ def start(port: int = DEFAULT_PORT, log_path: Path | None = None) -> int:
 
 
 def stop() -> bool:
-    """只停止 PID_FILE 記錄的那一個 PID。找不到 PID 檔案、或檔案裡的 PID
-    早就不存在了，都當作安全的 no-op（順便清掉過期的 PID 檔案），不會回頭去
-    用行程名稱掃描/猜測要砍哪一個 process。"""
+    """Only stops the one PID recorded in PID_FILE. If the PID file is missing, or
+    the PID inside it no longer exists at all, both are treated as a safe no-op
+    (also cleaning up the stale PID file) — it never falls back to scanning/
+    guessing by process name which process to kill."""
     if not PID_FILE.exists():
         return False
 

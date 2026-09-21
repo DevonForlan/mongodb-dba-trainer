@@ -1,4 +1,4 @@
-"""M18C Practical DBA Evaluation：純函式測試，不需要 DB 或 Docker。"""
+"""M18C Practical DBA Evaluation: pure function tests, no DB or Docker needed."""
 
 from app.services.incident_evaluation import DISCLAIMER, evaluate_timeline
 
@@ -86,9 +86,10 @@ def test_never_acting_at_all_does_not_crash_and_fails_recovery():
     result = evaluate_timeline(INCIDENT, timeline, success_conditions_met=False)
     recovery = next(c for c in result["criteria"] if c["criterion"] == "Recovery")
     assert recovery["passed"] is False
-    # 沒有任何 action，Diagnosis/Verification 兩個「相對於 action 位置」的判斷
-    # 不應該因為找不到 action 而誤判成失敗——沒有 action 就沒有「先動作」或
-    # 「動作後沒驗證」這回事。
+    # With no action at all, the Diagnosis/Verification checks — both judged
+    # "relative to the action's position" — should not be mistakenly marked
+    # failed just because no action was found: with no action there's no such
+    # thing as "acted first" or "no verification after acting".
     assert next(c for c in result["criteria"] if c["criterion"] == "Diagnosis")["passed"] is True
     assert next(c for c in result["criteria"] if c["criterion"] == "Verification")["passed"] is True
 

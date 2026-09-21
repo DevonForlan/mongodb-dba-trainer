@@ -1,4 +1,4 @@
-"""Quiz 練習模式：開始場次、逐題提交作答、結束場次計分。"""
+"""Quiz practice mode: start a session, submit answers question by question, finish the session and score it."""
 
 import json
 import secrets
@@ -31,21 +31,26 @@ class AnswerRequest(BaseModel):
 
 @router.post("/start")
 def start_quiz(req: StartQuizRequest):
-    """開始一場練習。三種抽題方式擇一：
+    """Start a practice session. Pick exactly one of four ways to select questions:
 
-    - `domain`：單一 domain 抽題（原本 M3 的用法）
-    - `topic_ids`：指定多個 topic 混抽（供 Weakness 頁面的 Review Weak Areas 重用）
-    - `question_ids`：指定確切的題目清單（供 Daily Review 重用，抽今天到期的錯題）
-    - `random=True`：V1.1 Random Practice，不挑 domain，直接從整個 Certification
-      Question Bank（跨所有 domain）隨機抽題。刻意重用跟其他模式完全相同的
-      quiz session / answer / mistake_book / weakness / readiness 流程——差別
-      只在「怎麼選題」這一步，選出題目之後的路徑（variation/shuffle、統計）
-      跟 by-domain practice 完全共用同一段程式碼，不是另一套 quiz engine。
+    - `domain`: draw from a single domain (the original M3 behavior)
+    - `topic_ids`: draw from a mix of specified topics (reused by the Weakness
+      page's Review Weak Areas)
+    - `question_ids`: draw from an exact list of question ids (reused by Daily
+      Review to pull today's due mistakes)
+    - `random=True`: V1.1 Random Practice — no domain filter, draw randomly
+      from the entire Certification Question Bank (across all domains).
+      Deliberately reuses the exact same quiz session / answer / mistake_book /
+      weakness / readiness pipeline as the other modes — the only difference
+      is how questions are selected; everything downstream of selection
+      (variation/shuffle, stats) shares the same code path as by-domain
+      practice rather than being a separate quiz engine.
     """
     conn = get_connection()
     try:
-        # M14：多 JOIN 一次 topics 只是為了把 domain/topic/difficulty 這幾個既有欄位
-        # 一起帶出來給前端顯示題目 metadata，不是新增統計邏輯。
+        # M14: the extra JOIN on topics is only to bring along the existing
+        # domain/topic/difficulty columns for the frontend's question metadata
+        # display — it's not adding any new stats logic.
         question_columns = (
             "q.id AS id, q.question_code AS question_code, q.question_type AS question_type, "
             "q.question_text AS question_text, q.options_json AS options_json, "
@@ -67,15 +72,16 @@ def start_quiz(req: StartQuizRequest):
                 (*req.question_ids, req.count),
             ).fetchall()
             if not question_rows:
-                raise HTTPException(status_code=404, detail="目前沒有符合條件的題目")
+                raise HTTPException(status_code=404, detail="No questions match the given criteria")
             topic_id_for_session = None
             domain_label = req.domain or "Daily Review"
         elif req.random:
-            # 不限定 topic/domain，直接從整個現行 Certification Question Bank
-            # 隨機抽題。ORDER BY RANDOM() LIMIT ? 本身就保證同一次查詢裡每個
-            # question id 只出現一次（沒有重複列的來源），也自然把
-            # 「request 數量 > 可用題數」限制在實際可用的題數以內，不需要另外
-            # 補一層數量檢查。
+            # No topic/domain filter — draw randomly from the whole current
+            # Certification Question Bank. ORDER BY RANDOM() LIMIT ? already
+            # guarantees each question id appears at most once in a single
+            # query (there's no source of duplicate rows), and naturally
+            # caps "requested count > available questions" at whatever is
+            # actually available, so no extra count check is needed.
             question_rows = conn.execute(
                 f"""
                 SELECT {question_columns}
@@ -88,7 +94,7 @@ def start_quiz(req: StartQuizRequest):
                 (req.count,),
             ).fetchall()
             if not question_rows:
-                raise HTTPException(status_code=404, detail="目前題庫沒有可用的題目")
+                raise HTTPException(status_code=404, detail="No questions are currently available in the question bank")
             topic_id_for_session = None
             domain_label = "Random Practice"
         else:
@@ -98,7 +104,7 @@ def start_quiz(req: StartQuizRequest):
                     f"SELECT id FROM topics WHERE id IN ({placeholders})", req.topic_ids
                 ).fetchall()
                 if not topic_rows:
-                    raise HTTPException(status_code=404, detail="找不到指定的 topic_ids")
+                    raise HTTPException(status_code=404, detail="No matching topic_ids found")
                 topic_ids = [row["id"] for row in topic_rows]
                 domain_label = req.domain or "Weak Areas Review"
             elif req.domain:
@@ -106,11 +112,11 @@ def start_quiz(req: StartQuizRequest):
                     "SELECT id FROM topics WHERE category = ?", (req.domain,)
                 ).fetchall()
                 if not topic_rows:
-                    raise HTTPException(status_code=404, detail=f"找不到 domain：{req.domain}")
+                    raise HTTPException(status_code=404, detail=f"Domain not found: {req.domain}")
                 topic_ids = [row["id"] for row in topic_rows]
                 domain_label = req.domain
             else:
-                raise HTTPException(status_code=400, detail="必須提供 domain、topic_ids、question_ids 或 random 其中之一")
+                raise HTTPException(status_code=400, detail="One of domain, topic_ids, question_ids, or random must be provided")
 
             placeholders = ",".join("?" * len(topic_ids))
             question_rows = conn.execute(
@@ -125,7 +131,7 @@ def start_quiz(req: StartQuizRequest):
                 (*topic_ids, req.count),
             ).fetchall()
             if not question_rows:
-                raise HTTPException(status_code=404, detail="目前沒有符合條件的題目")
+                raise HTTPException(status_code=404, detail="No questions match the given criteria")
             topic_id_for_session = topic_ids[0] if len(topic_ids) == 1 else None
 
         variation_seed = secrets.randbelow(2**31)
@@ -188,11 +194,15 @@ def start_quiz(req: StartQuizRequest):
 
 
 def apply_answer_outcome(conn, question_id: int, is_correct: bool) -> None:
-    """答對/答錯後更新錯題本與複習排程（M4/M6 的既有邏輯，抽成函式方便重用）。
+    """Update the mistake book and review schedule after a right/wrong answer
+    (existing M4/M6 logic, pulled into a function so it can be reused).
 
-    practice / weak_review / daily_review 在每次作答當下呼叫。mock_exam 因為作答期間
-    可以來回修改答案，改成交卷時只對「最終答案」呼叫一次（見 app/routers/mock_exam.py），
-    避免考試中途反覆修改答案讓錯題本/複習排程被重複計算。
+    practice / weak_review / daily_review call this immediately on every
+    answer submission. mock_exam is different — since answers can be changed
+    back and forth during the exam, this is only called once, at submit time,
+    against the "final answer" (see app/routers/mock_exam.py), so that
+    changing an answer mid-exam doesn't get the mistake book / review
+    schedule double-counted.
     """
     if not is_correct:
         conn.execute(
@@ -210,7 +220,8 @@ def apply_answer_outcome(conn, question_id: int, is_correct: bool) -> None:
         )
         return
 
-    # 這一題曾經答錯過（mistake_book 已有一筆）的話，答對要往前推進複習排程。
+    # If this question was previously answered wrong (already has a
+    # mistake_book row), a correct answer now should advance the review schedule.
     mistake_row = conn.execute(
         "SELECT consecutive_correct, mastered FROM mistake_book WHERE question_id = ?",
         (question_id,),
@@ -223,8 +234,9 @@ def apply_answer_outcome(conn, question_id: int, is_correct: bool) -> None:
         previous_consecutive_correct=mistake_row["consecutive_correct"],
         is_correct=True,
     )
-    # 只由 streak 把 mastered 從 0 推到 1；已經手動標記 mastered 的題目，
-    # 不會因為 streak 還沒到門檻就被這裡改回 0（那是答錯路徑才會做的事）。
+    # Only the streak can push mastered from 0 to 1; a question already
+    # manually marked mastered won't get flipped back to 0 here just because
+    # the streak hasn't hit the threshold (that only happens on the wrong-answer path).
     new_mastered = bool(mistake_row["mastered"]) or is_mastered(new_streak)
     conn.execute(
         """
@@ -241,16 +253,21 @@ def apply_answer_outcome(conn, question_id: int, is_correct: bool) -> None:
 
 @router.post("/{session_id}/answer")
 def submit_answer(session_id: int, req: AnswerRequest):
-    """提交（或修改）一題的答案。
+    """Submit (or change) the answer to one question.
 
-    同一個 session 對同一題再次提交會覆蓋前一次的答案（`quiz_session_answers` 對
-    `(session_id, question_id)` 有唯一索引），這是 Mock Exam「上一題/下一題來回修改
-    答案」需要的能力；對 practice / weak_review / daily_review 沒有行為影響，這幾種
-    模式的既有 UI 本來就不會回頭改答案，也就不會觸發這個 UPDATE 分支。
+    Submitting again for the same question in the same session overwrites the
+    previous answer (`quiz_session_answers` has a unique index on
+    `(session_id, question_id)`) — this is what Mock Exam needs to let users
+    go back and forth between questions and change answers. It has no
+    behavioral effect on practice / weak_review / daily_review, since those
+    modes' existing UI never re-answers a question, so this UPDATE branch
+    never fires for them.
 
-    `mode == "mock_exam"` 時行為不同：
-    - 考試已交卷或已超時就拒絕再作答（伺服器端強制驗證超時，不是只信前端計時器）
-    - 回應內容不含正解/解析，避免考試中洩題；其餘模式的回應格式維持原樣不變
+    Behavior differs when `mode == "mock_exam"`:
+    - Answering is rejected once the exam has been submitted or has timed out
+      (timeout is enforced server-side, not just trusted from the frontend timer)
+    - The response omits the correct answer/explanation to avoid leaking
+      answers mid-exam; the response shape for other modes is unchanged
     """
     conn = get_connection()
     try:
@@ -262,12 +279,12 @@ def submit_answer(session_id: int, req: AnswerRequest):
             (session_id,),
         ).fetchone()
         if session is None:
-            raise HTTPException(status_code=404, detail="quiz session 不存在")
+            raise HTTPException(status_code=404, detail="Quiz session not found")
 
         is_mock_exam = session["mode"] == "mock_exam"
         if is_mock_exam:
             if session["finished_at"] is not None:
-                raise HTTPException(status_code=409, detail="考試已結束，無法再作答")
+                raise HTTPException(status_code=409, detail="The exam has already ended; answers can no longer be submitted")
             if session["time_limit_seconds"] is not None and is_timed_out(
                 parse_sqlite_datetime(session["started_at"]), session["time_limit_seconds"], now_utc_naive()
             ):
@@ -276,7 +293,7 @@ def submit_answer(session_id: int, req: AnswerRequest):
                     (session_id,),
                 )
                 conn.commit()
-                raise HTTPException(status_code=409, detail="考試時間已到，已自動結束")
+                raise HTTPException(status_code=409, detail="Time's up — the exam has been ended automatically")
 
         question = conn.execute(
             """
@@ -287,13 +304,14 @@ def submit_answer(session_id: int, req: AnswerRequest):
             (req.question_id,),
         ).fetchone()
         if question is None:
-            raise HTTPException(status_code=404, detail="題目不存在")
+            raise HTTPException(status_code=404, detail="Question not found")
 
-        # 用這個 session 的 variation_seed 重新算出「當初呈現給使用者的樣子」，
-        # 正確性判斷跟 wrong_answer_explanations 都要對齊使用者實際看到的選項順序，
-        # 不能直接拿 DB 原始（canonical）順序比對。variation_seed 是 NULL（M12 之前的
-        # 舊 session）時，build_presentation 會 fallback 成 canonical 順序，行為等同
-        # M12 之前。
+        # Recompute "what was presented to the user" using this session's
+        # variation_seed — both correctness checking and
+        # wrong_answer_explanations need to line up with the option order the
+        # user actually saw, not the raw canonical DB order. When
+        # variation_seed is NULL (a pre-M12 legacy session), build_presentation
+        # falls back to canonical order, matching pre-M12 behavior.
         presentation = question_variation.build_presentation(
             question_code=question["question_code"],
             question_text=question["question_text"],
@@ -318,7 +336,9 @@ def submit_answer(session_id: int, req: AnswerRequest):
         )
 
         if is_mock_exam:
-            # 交卷前不揭露正解；錯題本/複習排程的更新留到交卷時對「最終答案」做一次。
+            # Don't reveal the correct answer before submission; the mistake
+            # book/review schedule update is deferred to submit time, applied
+            # once against the "final answer".
             answered_count = conn.execute(
                 "SELECT COUNT(*) AS n FROM quiz_session_answers WHERE session_id = ?", (session_id,)
             ).fetchone()["n"]
@@ -356,7 +376,7 @@ def finish_quiz(session_id: int):
             "SELECT id FROM quiz_sessions WHERE id = ?", (session_id,)
         ).fetchone()
         if session is None:
-            raise HTTPException(status_code=404, detail="quiz session 不存在")
+            raise HTTPException(status_code=404, detail="Quiz session not found")
 
         stats = conn.execute(
             """

@@ -1,11 +1,14 @@
-# Question Source Index（M11）
+# Question Source Index (M11)
 
-查表：`Objective` → `Question IDs` → `Sources`。這份文件是從 `questions/*.json` 的
-`objective_id`／`source_refs` 欄位程式化產生的（見產生方式說明），**不是手動維護**——
-之後 M12 Validation 要查「這個 objective 的題目引用了哪些官方文件」可以直接查這份文件，
-或直接讀 `questions/*.json` 本身的 `source_refs` 欄位（這份文件只是彙整版，方便閱讀）。
+A lookup table: `Objective` → `Question IDs` → `Sources`. This document is
+generated programmatically from the `objective_id`/`source_refs` fields in
+`questions/*.json` (see the generation method below) — **it is not
+hand-maintained**. When M12 Validation later needs to look up "which official
+documents does this objective's questions cite," it can query this document
+directly, or read the `source_refs` field in `questions/*.json` itself directly
+(this document is just a compiled view, for easier reading).
 
-## 產生方式
+## Generation method
 
 ```text
 for each objective in certification_objectives.json:
@@ -13,7 +16,7 @@ for each objective in certification_objectives.json:
     sources = distinct(q.source_refs for q in questions)
 ```
 
-## 索引
+## Index
 
 ### DBA-ARCH-001 — Understand MongoDB's document data model (BSON documents, collections, flexible schema)
 
@@ -350,7 +353,7 @@ Sources:
 - https://www.mongodb.com/docs/manual/reference/command/serverStatus/
 - https://www.mongodb.com/docs/manual/faq/diagnostics/
 
-## 統計摘要
+## Summary Statistics
 
 ```text
 Total objectives: 31

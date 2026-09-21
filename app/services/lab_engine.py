@@ -1,36 +1,48 @@
-"""M16B Practical Lab Framework：讀取 `labs/*.json` 定義的 Lab、執行每個 step
-的 action（如果有）、跑 validation、把整體 Lab 進度記到 `lab_progress` 表。
+"""M16B Practical Lab Framework: reads labs defined in `labs/*.json`, runs each
+step's action (if any), runs validation, and records overall lab progress in
+the `lab_progress` table.
 
-跟 Command Trainer（`app/services/command_trainer.py`）與既有 Certification
-Question Bank 完全分開——這裡只用得到 M16 新增的 `lab_progress` 表，不會讀寫
-`questions`/`topics`/`quiz_sessions`/`mistake_book`，也不會被 weakness/dashboard
-的統計邏輯讀到。
+Deliberately kept fully separate from Command Trainer (`app/services/command_trainer.py`)
+and the existing Certification Question Bank — this module only touches the
+`lab_progress` table added in M16, never reads or writes `questions`/`topics`/
+`quiz_sessions`/`mistake_book`, and is never read by the weakness/dashboard
+stats logic.
 
-Step 內部的完成狀態（哪些 step 已經跑過、跑的結果）刻意不存進 SQLite——那只是
-「使用者正在這次操作中處理到第幾步」的暫時 UI 狀態，交給前端自己記在頁面
-變數裡就夠了（例如 step 4 記下的 previous_primary，傳給 step 6 驗證用）。
-資料庫只記錄「這個 Lab 整體有沒有開始/完成過幾次」這種真正需要跨 session
-保留的進度，避免為了完成追蹤過度設計 schema。
+Per-step completion state (which steps have run, and their results) is
+deliberately NOT persisted to SQLite — that's just transient UI state for
+"which step the user is currently on in this session", and the frontend can
+keep it in page-level variables just fine (e.g. the previous_primary recorded
+at step 4, passed along for step 6's validation). The database only records
+progress that genuinely needs to survive across sessions — whether this lab
+overall has been started/completed and how many times — to avoid over-designing
+the schema just for step-level completion tracking.
 
-每個 Lab 用 `docker_backend` 欄位（預設 `"replica-set"`）指定要對著哪個 Docker
-環境操作——M16C/M17A/M17C 共用 `docker_lab.py` 控制的 3-node replica set；M17B
-Security Lab 則指定 `"security"`，對著完全獨立、從一開始就用 `--auth` 啟動的
-`security_lab_docker.py` 環境操作（兩個 Docker 環境彼此隔離，理由見
-`security_lab_docker.py` 的模組說明）。
+Each lab specifies which Docker environment it operates against via the
+`docker_backend` field (default `"replica-set"`) — M16C/M17A/M17C share the
+3-node replica set managed by `docker_lab.py`; the M17B Security Lab instead
+specifies `"security"`, operating against a fully separate environment managed
+by `security_lab_docker.py` that's started with `--auth` from the very
+beginning (the two Docker environments are isolated from each other; see the
+module docstring in `security_lab_docker.py` for why).
 
-`action` 欄位依 `docker_backend` 有不同形式：
-- `"replica-set"`：字串（例如 "step_down_primary"/"stop_node"/"start_node"）
-  直接對應 `docker_lab.py` 裡同名的 M16C 專用函式；物件
-  `{"kind": "mongosh"|"tool", ...}` 是給 M17A/M17C 用的通用命令執行原語，
-  `container` 欄位可以省略或寫 `"primary"`，執行當下動態解析目前的 Primary。
-- `"security"`：物件 `{"kind": "mongosh_root"|"mongosh_user", ...}`，分別對應
-  `security_lab_docker.py` 的 `run_mongosh_as_root`/`run_mongosh_as_user`。
+The `action` field's shape depends on `docker_backend`:
+- `"replica-set"`: a string (e.g. "step_down_primary"/"stop_node"/"start_node")
+  maps directly to the same-named M16C-specific function in `docker_lab.py`;
+  an object `{"kind": "mongosh"|"tool", ...}` is the generic command-execution
+  primitive used by M17A/M17C, where the `container` field can be omitted or
+  set to `"primary"` to dynamically resolve the current Primary at execution time.
+- `"security"`: an object `{"kind": "mongosh_root"|"mongosh_user", ...}`,
+  mapping respectively to `security_lab_docker.py`'s `run_mongosh_as_root`/
+  `run_mongosh_as_user`.
 
-`validation.type` 有四種：`status_check`/`config_check`（純讀，不需要 action）、
-`docker_action`（驗證就是看 action 本身有沒有成功）、`command_check`（驗證 action
-執行後的文字輸出，`check` 可以是 `success_contains` 或 `failure_contains`——後者
-專門給「刻意示範認證/授權失敗」這種步驟用，失敗本身就是預期結果）、以及
-`manual_confirm`（沒有可自動驗證的狀態，純引導式/概念性步驟，使用者讀過即完成）。
+There are four `validation.type` values: `status_check`/`config_check` (read-only,
+no action required), `docker_action` (validation is just whether the action
+itself succeeded), `command_check` (validates the action's text output, where
+`check` can be `success_contains` or `failure_contains` — the latter is
+specifically for steps that deliberately demonstrate an authentication/
+authorization failure, where the failure itself is the expected outcome), and
+`manual_confirm` (no state that can be auto-validated — a purely guided/
+conceptual step that's considered done once the user has read it).
 """
 
 from __future__ import annotations
@@ -62,7 +74,7 @@ def _find_step(lab: dict, step_id: str) -> dict | None:
 
 
 # ---------------------------------------------------------------------------
-# lab_progress：只記錄「整個 Lab」層級的狀態，不記錄個別 step。
+# lab_progress: tracks state at the whole-lab level only, not per step.
 # ---------------------------------------------------------------------------
 
 def get_progress(lab_id: str) -> dict:
@@ -121,9 +133,10 @@ def mark_complete(lab_id: str) -> dict:
 
 
 def reset_progress(lab_id: str) -> dict:
-    """只刪除這個 Lab 在 `lab_progress` 的進度紀錄，跟 Docker lab 本身的
-    reset（`docker_lab.reset_lab()`）是兩件事——這裡純粹是把「完成度」歸零，
-    不會動到 Docker container/volume。"""
+    """Only deletes this lab's progress record in `lab_progress` — this is a
+    different thing from resetting the Docker lab itself (`docker_lab.reset_lab()`).
+    This purely zeroes out completion tracking and never touches any Docker
+    container/volume."""
     conn = get_connection()
     try:
         conn.execute("DELETE FROM lab_progress WHERE lab_id = ?", (lab_id,))
@@ -155,13 +168,15 @@ def list_labs() -> list[dict]:
 
 
 # ---------------------------------------------------------------------------
-# Step 執行與驗證
+# Step execution and validation
 # ---------------------------------------------------------------------------
 
 def _resolve_container(params: dict, action: dict) -> str | None:
-    """M17A/M17C 的 action 通常不寫死 container——mongodump/mongorestore/寫入
-    操作都要對著「目前的」Primary 下，而 M16C 的 step-down 練習可能已經讓
-    Primary 換過人。省略 container，或明確寫 "primary"，都會在執行當下動態解析。
+    """M17A/M17C actions usually don't hardcode a container — mongodump/mongorestore/
+    write operations all need to target the "current" Primary, and the M16C
+    step-down exercise may have already changed who the Primary is. Omitting
+    the container, or explicitly writing "primary", both resolve dynamically
+    at execution time.
     """
     container = params.get("container", action.get("container"))
     if container in (None, "primary"):
@@ -288,14 +303,17 @@ def _check_config(check: str, config: dict) -> tuple[bool, str]:
 
 
 def _check_command(action_result: dict | None, validation: dict) -> tuple[bool, str]:
-    """`check` 有兩種：
-    - `success_contains`（預設）：指令要成功執行，且輸出（stdout+stderr）包含
-      `expect` 指定的文字。大多數 Lab 步驟用這種。
-    - `failure_contains`：指令要「失敗」，且失敗訊息包含 `expect` 指定的文字——
-      給 M17B 的 Authentication/Authorization Failure 這種「刻意示範錯誤」的
-      步驟用，失敗本身就是預期的教學結果，不是這個檢查的錯誤。
-    兩種都合併看 stdout+stderr，因為 mongodump/mongorestore 這類 CLI 工具習慣把
-    進度/錯誤訊息印到 stderr，不是 stdout。
+    """`check` has two variants:
+    - `success_contains` (default): the command must succeed, and its output
+      (stdout+stderr) must contain the text specified by `expect`. Most lab
+      steps use this.
+    - `failure_contains`: the command must "fail", and the failure message must
+      contain the text specified by `expect` — used for steps like M17B's
+      Authentication/Authorization Failure demos, where the failure itself is
+      the intended teaching outcome, not an error in this check.
+    Both variants look at stdout+stderr combined, since CLI tools like
+    mongodump/mongorestore tend to print progress/error messages to stderr,
+    not stdout.
     """
     if action_result is None:
         return False, "No command was run for this step."
@@ -333,8 +351,9 @@ def run_step(lab_id: str, step_id: str, params: dict | None = None) -> dict:
 
     extra: dict = {}
     if step.get("action") == "step_down_primary":
-        # 執行 step-down 之前先記下目前的 Primary，讓 confirm-new-primary 這一步
-        # 可以驗證「新 Primary 跟 step-down 之前不一樣」。
+        # Record the current Primary before running step-down, so the
+        # confirm-new-primary step can verify the new Primary differs from
+        # the one before step-down.
         pre_status = docker_lab.get_status()
         extra["previous_primary"] = pre_status.get("primary")
 
@@ -375,8 +394,9 @@ def run_step(lab_id: str, step_id: str, params: dict | None = None) -> dict:
         raw = action_result
         passed, message = _check_command(action_result, validation)
     elif vtype == "manual_confirm":
-        # 引導式/概念性的步驟——沒有可以自動驗證的實際狀態（例如純粹是說明文字），
-        # 使用者讀過、按下「Run This Step」即視為完成。
+        # A guided/conceptual step — there's no actual state that can be
+        # auto-validated (e.g. it's purely explanatory text), so it's
+        # considered complete once the user reads it and clicks "Run This Step".
         raw, passed = None, True
         message = validation.get("message", "Acknowledged.")
     else:

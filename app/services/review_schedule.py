@@ -1,16 +1,19 @@
-"""Daily Review 排程邏輯：純函式，不碰 DB，方便單獨測試。
+"""Daily Review scheduling logic: pure functions, no DB access, so they're easy to test in isolation.
 
-簡單、透明的 spaced repetition（不是 SM-2、不是 Anki 演算法，也不用 ML）：
+Simple, transparent spaced repetition (not SM-2, not the Anki algorithm, no ML):
 
-- 答錯：不論先前 streak 多少，consecutive_correct 歸零，下次複習固定 +1 天。
-- 答對：consecutive_correct + 1，新的 streak 決定下次複習間隔：
-    第 1 次連續答對 -> +3 天
-    第 2 次連續答對 -> +7 天
-    第 3 次連續答對 -> +14 天（同時視為 Mastered）
-    第 4 次(含)以後 -> +30 天
+- Wrong answer: regardless of the previous streak, consecutive_correct resets
+  to zero, and the next review is always due in +1 day.
+- Correct answer: consecutive_correct + 1, and the new streak determines the
+  next review interval:
+    1st consecutive correct -> +3 days
+    2nd consecutive correct -> +7 days
+    3rd consecutive correct -> +14 days (also counts as Mastered)
+    4th and beyond -> +30 days
 
-Mistake 狀態（Active / Learning / Mastered）也由 consecutive_correct 與
-mastered 旗標推導出來，不另外用一個欄位存狀態字串，避免兩份資料可能互相矛盾。
+The mistake status (Active / Learning / Mastered) is also derived from
+consecutive_correct and the mastered flag, rather than storing a separate
+status-string column, so the two pieces of data can never contradict each other.
 """
 
 from datetime import date, timedelta
@@ -23,33 +26,33 @@ CORRECT_INTERVAL_DAYS_BY_STREAK = {
     3: 14,
 }
 CORRECT_INTERVAL_DAYS_BEYOND = 30
-"""streak 超過表格列出的階段後，固定用這個間隔。"""
+"""Once the streak exceeds the stages listed in the table above, this fixed interval is used."""
 
 MASTERED_STREAK_THRESHOLD = 3
-"""連續答對達到這個次數，視為 Mastered。"""
+"""Once consecutive correct answers reach this count, it's considered Mastered."""
 
 
 def next_review_after_wrong(today: date) -> tuple[date, int]:
-    """答錯後的 (next_review_due, 新的 consecutive_correct)：永遠是 today+1 天、streak 歸零。"""
+    """(next_review_due, new consecutive_correct) after a wrong answer: always today+1 day, streak reset to zero."""
     return today + timedelta(days=WRONG_INTERVAL_DAYS), 0
 
 
 def next_review_after_correct(today: date, previous_consecutive_correct: int) -> tuple[date, int]:
-    """答對後的 (next_review_due, 新的 consecutive_correct)。"""
+    """(next_review_due, new consecutive_correct) after a correct answer."""
     new_streak = previous_consecutive_correct + 1
     interval_days = CORRECT_INTERVAL_DAYS_BY_STREAK.get(new_streak, CORRECT_INTERVAL_DAYS_BEYOND)
     return today + timedelta(days=interval_days), new_streak
 
 
 def compute_next_review(today: date, previous_consecutive_correct: int, is_correct: bool) -> tuple[date, int]:
-    """依這次作答結果算出更新後的排程：回傳 (next_review_due, new_consecutive_correct)。"""
+    """Computes the updated schedule from this answer's result: returns (next_review_due, new_consecutive_correct)."""
     if is_correct:
         return next_review_after_correct(today, previous_consecutive_correct)
     return next_review_after_wrong(today)
 
 
 def is_due(today: date, next_review_due: date | None) -> bool:
-    """next_review_due 是否已經到期（<= today）。從未排程過（None）一律視為到期。"""
+    """Whether next_review_due has passed (<= today). Never having been scheduled (None) always counts as due."""
     if next_review_due is None:
         return True
     return next_review_due <= today
@@ -60,11 +63,11 @@ def is_mastered(consecutive_correct: int) -> bool:
 
 
 def classify_mistake_status(mastered: bool, consecutive_correct: int) -> str:
-    """Active / Learning / Mastered 三態，供 UI 顯示。
+    """Three states — Active / Learning / Mastered — for UI display.
 
-    - Mastered：已手動標記已掌握，或連續答對次數達到門檻。
-    - Learning：還沒到 Mastered，但已經開始答對（streak > 0）。
-    - Active：剛答錯或近期仍持續答錯（streak == 0 且未標記已掌握）。
+    - Mastered: manually flagged as mastered, or the consecutive-correct streak hit the threshold.
+    - Learning: not yet Mastered, but has started answering correctly (streak > 0).
+    - Active: just answered wrong, or still consistently answering wrong recently (streak == 0 and not flagged mastered).
     """
     if mastered or is_mastered(consecutive_correct):
         return "Mastered"

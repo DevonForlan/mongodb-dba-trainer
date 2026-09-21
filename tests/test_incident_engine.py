@@ -1,7 +1,7 @@
-"""M18A/B Incident Engine 測試：4 個 incidents 的結構完整性、state transition
-（start → observe/act → resolve/abandon → reset）、invalid input、Docker 不可用
-時的優雅降級。跟 Lab Framework/Command Trainer/Certification Question Bank
-完全獨立的資料表（`incident_attempts`）。
+"""M18A/B Incident Engine tests: structural integrity of the 4 incidents, state
+transitions (start → observe/act → resolve/abandon → reset), invalid input, and
+graceful degradation when Docker is unavailable. Uses a table (`incident_attempts`)
+completely independent of the Lab Framework/Command Trainer/Certification Question Bank.
 """
 
 import json
@@ -129,12 +129,15 @@ def test_act_with_missing_required_target_reports_failure_not_crash(temp_db, mon
 
 
 def test_act_with_target_host_templating(temp_db, monkeypatch):
-    """rs.remove('{target_host}') 這種 action 要能把使用者選的 container 換算成
-    host:port 代入 js 裡，**但實際執行 mongosh 的目標必須是 Primary，不是
-    使用者選的那個 target container**——那個 container 常常正是「可能連不上
-    /正要被移除」的成員本身，對它 docker exec 會失敗。這是 M18 live Docker
-    驗證時抓到的真實 bug：舊寫法直接把同一個 container 值當成 exec 目標，
-    對著已經被停掉的節點下 rs.remove() 會回報 "container ... is not running"。
+    """An action like rs.remove('{target_host}') must be able to convert the
+    container the user selected into host:port and substitute it into the js,
+    **but the actual target for running mongosh must be the Primary, not the
+    target container the user selected** — that container is often exactly the
+    member that "might be unreachable / is about to be removed", and a docker exec
+    against it would fail. This is a real bug caught during M18 live Docker
+    verification: the old code used the same container value directly as the exec
+    target, and running rs.remove() against a node that had already been stopped
+    reported "container ... is not running".
     """
     monkeypatch.setattr(docker_lab, "get_secondary_container", lambda: "dba-trainer-mongodb2")
     monkeypatch.setattr(docker_lab, "stop_node", lambda container: {"ok": True, "stdout": "", "stderr": ""})

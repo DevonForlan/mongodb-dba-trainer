@@ -11,11 +11,11 @@
     "distractor_pool": [
       {
         "text": "A field named 'uuid', generated using RFC 4122",
-        "wrong_answer_explanation": "MongoDB 自動產生的預設識別碼是 12-byte 的 ObjectId，並不是遵循 RFC 4122 的 UUID 格式，也沒有名為 uuid 的欄位會被自動填入。"
+        "wrong_answer_explanation": "MongoDB's automatically generated default identifier is a 12-byte ObjectId, not a UUID conforming to RFC 4122, and there's no field named uuid that gets auto-populated."
       },
       {
         "text": "The _rev field, similar to CouchDB's revision tracking",
-        "wrong_answer_explanation": "MongoDB 沒有 _rev 這個保留欄位；文件修訂版本追蹤是 CouchDB 的機制，不是 MongoDB 的行為。"
+        "wrong_answer_explanation": "MongoDB has no reserved _rev field; document revision tracking is a CouchDB mechanism, not MongoDB's behavior."
       }
     ]
   },
@@ -31,11 +31,11 @@
     "distractor_pool": [
       {
         "text": "LevelDB",
-        "wrong_answer_explanation": "LevelDB 不是 MongoDB 支援的儲存引擎選項之一（MongoDB 支援的是 WiredTiger、In-Memory，以及已淘汰的 MMAPv1）。"
+        "wrong_answer_explanation": "LevelDB is not one of MongoDB's supported storage engine options (MongoDB supports WiredTiger, In-Memory, and the deprecated MMAPv1)."
       },
       {
         "text": "A storage engine simply called \"BSON Engine\"",
-        "wrong_answer_explanation": "MongoDB 並沒有名為「BSON Engine」的儲存引擎，實際預設且官方建議使用的是 WiredTiger。"
+        "wrong_answer_explanation": "MongoDB has no storage engine called \"BSON Engine\" — the actual default and officially recommended engine is WiredTiger."
       }
     ]
   },
@@ -51,11 +51,11 @@
     "distractor_pool": [
       {
         "text": "A 12-byte value entirely derived from hashing the document's full contents, functioning like a checksum",
-        "wrong_answer_explanation": "ObjectId 的產生與文件內容無關，它不是文件內容的雜湊值或檢查碼，即使文件內容不同，ObjectId 仍是依時間戳、亂數與計數器獨立產生。"
+        "wrong_answer_explanation": "An ObjectId's generation is unrelated to a document's contents — it isn't a hash or checksum of the document's contents; even with different document contents, an ObjectId is still generated independently from a timestamp, random value, and counter."
       },
       {
         "text": "An 8-byte timestamp and a 4-byte random value, with no counter component",
-        "wrong_answer_explanation": "ObjectId 的實際組成是 4 bytes 時間戳、5 bytes 機器/行程亂數值、3 bytes 遞增計數器，並非 8+4 bytes 且沒有計數器的組合。"
+        "wrong_answer_explanation": "An ObjectId's actual composition is a 4-byte timestamp, a 5-byte machine/process random value, and a 3-byte incrementing counter — not an 8+4-byte combination with no counter."
       }
     ]
   },
@@ -68,11 +68,11 @@
     "distractor_pool": [
       {
         "text": "db.students.find({ \"scores.0.subject\": \"math\", \"scores.0.score\": { $gt: 90 } })",
-        "wrong_answer_explanation": "固定索引 0 的點記法只檢查陣列中第一個元素，並不是「陣列中是否存在某個元素同時符合兩個條件」，如果符合條件的科目不是排在第一個位置就會漏掉。"
+        "wrong_answer_explanation": "Dot notation fixed at index 0 only checks the first element of the array — it isn't \"does some element in the array satisfy both conditions at once\"; if the matching subject isn't in the first position, it would be missed."
       },
       {
         "text": "db.students.find({ scores: { $elemMatch: { subject: \"math\" } }, \"scores.score\": { $gt: 90 } })",
-        "wrong_answer_explanation": "這裡把兩個條件拆開，一個放進 $elemMatch、一個用獨立的點記法比對，score 條件仍可能被陣列中「另一個」元素滿足，而不是被 $elemMatch 找到的那個 math 元素滿足，無法保證同一元素。"
+        "wrong_answer_explanation": "Here the two conditions are split apart — one placed in $elemMatch, one compared with separate dot notation — the score condition could still be satisfied by \"another\" element in the array, not necessarily the same math element found by $elemMatch, so it can't guarantee the same element."
       }
     ]
   },
@@ -88,11 +88,11 @@
     "distractor_pool": [
       {
         "text": "The choice should always favor whichever design uses less total disk space, regardless of query patterns",
-        "wrong_answer_explanation": "官方建模指引以應用程式的存取模式（access pattern）為核心考量，而不是單純以總磁碟空間最小化為判斷依據。"
+        "wrong_answer_explanation": "The official modeling guidance centers on the application's access patterns as the core consideration, not simply minimizing total disk space."
       },
       {
         "text": "Relationships should be embedded or referenced based on which collection currently has more documents",
-        "wrong_answer_explanation": "兩個集合目前的文件數量多寡並不是官方文件建議的決策依據，真正的依據是資料被查詢/存取的模式。"
+        "wrong_answer_explanation": "The current document count of two collections isn't the decision basis recommended in the official documentation — the real basis is the pattern by which data is queried/accessed."
       }
     ]
   },
@@ -108,11 +108,11 @@
     "distractor_pool": [
       {
         "text": "It only evaluates the first document in the pipeline's input stream and ignores the rest",
-        "wrong_answer_explanation": "$match 會對每一份流經該階段的文件個別套用篩選條件，並不是只檢查輸入串流中的第一份文件。"
+        "wrong_answer_explanation": "$match applies the filter condition individually to every document flowing through that stage — it doesn't only check the first document in the input stream."
       },
       {
         "text": "It sorts documents according to the specified conditions before passing them along",
-        "wrong_answer_explanation": "排序是 $sort 階段的工作，$match 只負責篩選文件，不會改變文件的順序。"
+        "wrong_answer_explanation": "Sorting is $sort's job; $match is only responsible for filtering documents and doesn't change their order."
       }
     ]
   },
@@ -128,11 +128,11 @@
     "distractor_pool": [
       {
         "text": "25",
-        "wrong_answer_explanation": "25 不是官方文件記載的投票成員上限，實際上限是 7。"
+        "wrong_answer_explanation": "25 isn't the voting-member limit recorded in the official documentation — the actual limit is 7."
       },
       {
         "text": "5",
-        "wrong_answer_explanation": "5 只是常見的部署規模之一，並非官方規定的投票成員數量上限，實際上限是 7。"
+        "wrong_answer_explanation": "5 is just one common deployment size, not the officially specified upper limit on voting members — the actual limit is 7."
       }
     ]
   },
@@ -148,11 +148,11 @@
     "distractor_pool": [
       {
         "text": "Heartbeats every 5 seconds; marked inaccessible after 15 seconds without a response",
-        "wrong_answer_explanation": "5 秒與 15 秒都不是官方文件記載的預設值，實際預設是每 2 秒送出心跳、10 秒逾時。"
+        "wrong_answer_explanation": "Neither 5 seconds nor 15 seconds is the default recorded in the official documentation — the actual default is a heartbeat every 2 seconds with a 10-second timeout."
       },
       {
         "text": "Heartbeats every 2 seconds; marked inaccessible only after 30 seconds without a response",
-        "wrong_answer_explanation": "心跳間隔 2 秒沒錯，但逾時判定為無法連線的預設值是 10 秒，不是 30 秒。"
+        "wrong_answer_explanation": "The 2-second heartbeat interval is correct, but the default timeout for being marked unreachable is 10 seconds, not 30 seconds."
       }
     ]
   },
@@ -168,11 +168,11 @@
     "distractor_pool": [
       {
         "text": "secondary",
-        "wrong_answer_explanation": "secondary 模式需要明確指定才會生效，並不是預設值；預設的讀取偏好是 primary。"
+        "wrong_answer_explanation": "secondary mode must be explicitly specified to take effect — it isn't the default; the default read preference is primary."
       },
       {
         "text": "It depends on whichever read preference was used in the previous query on the same connection",
-        "wrong_answer_explanation": "read preference 是連線/操作層級明確設定的固定值，不會依上一次查詢的行為自動延續或改變。"
+        "wrong_answer_explanation": "Read preference is a fixed value explicitly configured at the connection/operation level — it doesn't automatically carry over or change based on the previous query's behavior."
       }
     ]
   },
@@ -188,11 +188,11 @@
     "distractor_pool": [
       {
         "text": "The write must be flushed to all secondaries' journals, not just the primary's",
-        "wrong_answer_explanation": "j 選項本身只要求該次寫入被確認的節點（例如 primary）完成落地寫入自己的 journal，若要求其他成員也確認，需要另外搭配 w 選項，並非 j 單獨就涵蓋所有成員的 journal。"
+        "wrong_answer_explanation": "The j option by itself only requires the node whose acknowledgment is being confirmed (e.g. the primary) to complete a durable write to its own journal; requiring other members to also confirm requires separately combining it with the w option — j alone doesn't cover every member's journal."
       },
       {
         "text": "The write is queued and journaled asynchronously sometime after the client already receives acknowledgment",
-        "wrong_answer_explanation": "j: true 的意義正是「先完成 journal 落地寫入，才回應確認」，而不是先確認、之後才非同步補寫 journal。"
+        "wrong_answer_explanation": "The meaning of j: true is precisely \"complete the journal write first, then respond with acknowledgment\" — not acknowledge first and then asynchronously journal it afterward."
       }
     ]
   },
@@ -208,11 +208,11 @@
     "distractor_pool": [
       {
         "text": "System Certificate Rotation Auth Mode — requires manual certificate renewal every 90 days",
-        "wrong_answer_explanation": "這不是 SCRAM 的實際全名；SCRAM 本身不使用憑證，也沒有內建的 90 天憑證更新規則，憑證相關驗證是 x.509 機制的範疇。"
+        "wrong_answer_explanation": "This isn't SCRAM's actual full name; SCRAM itself doesn't use certificates and has no built-in 90-day certificate renewal rule — certificate-related authentication falls under the x.509 mechanism."
       },
       {
         "text": "Standard Credential Randomization And Matching — an internal-only mechanism not exposed to database users",
-        "wrong_answer_explanation": "這不是 SCRAM 的實際全名；SCRAM 正是 MongoDB 提供給一般資料庫使用者直接使用的預設驗證機制，並非僅供內部使用、不對外開放的機制。"
+        "wrong_answer_explanation": "This isn't SCRAM's actual full name; SCRAM is exactly the default authentication mechanism MongoDB provides for regular database users to use directly — it isn't an internal-only mechanism closed off from external use."
       }
     ]
   },
@@ -228,11 +228,11 @@
     "distractor_pool": [
       {
         "text": "The user inherits the permissions of whichever role was most recently deleted from the system",
-        "wrong_answer_explanation": "MongoDB 沒有這種「繼承最近刪除角色權限」的機制，使用者的存取權完全取決於目前實際被明確授予的角色。"
+        "wrong_answer_explanation": "MongoDB has no such mechanism of \"inheriting the permissions of whichever role was most recently deleted\" — a user's access depends entirely on the roles currently and explicitly granted to them."
       },
       {
         "text": "The user has access limited to collections they have personally created",
-        "wrong_answer_explanation": "MongoDB 的 RBAC 模型並沒有「使用者自動擁有自己建立的集合權限」這種概念，存取權完全由明確授予的角色決定，與是否曾建立過集合無關。"
+        "wrong_answer_explanation": "MongoDB's RBAC model has no concept of \"a user automatically having permissions over collections they personally created\" — access is determined entirely by explicitly granted roles, unrelated to whether they've created a collection before."
       }
     ]
   },
@@ -248,11 +248,11 @@
     "distractor_pool": [
       {
         "text": "Data stored inside the oplog capped collection specifically, but not other collections",
-        "wrong_answer_explanation": "TLS 傳輸加密保護的是網路傳輸中的資料，不論資料來自哪個集合都一視同仁，並不是針對 oplog 這個特定集合做特別保護。"
+        "wrong_answer_explanation": "TLS transport encryption protects data in transit over the network, treating data the same regardless of which collection it comes from — it isn't specially protecting the oplog collection in particular."
       },
       {
         "text": "Log file contents written to disk by mongod",
-        "wrong_answer_explanation": "落地到磁碟的 log 檔案內容屬於資料落地（at rest）與檔案權限管理的範疇，不是 TLS 傳輸加密所保護的對象。"
+        "wrong_answer_explanation": "Log file contents written to disk fall under data-at-rest and file-permission management — they aren't what TLS transport encryption protects."
       }
     ]
   },
@@ -268,11 +268,11 @@
     "distractor_pool": [
       {
         "text": "A sparse index, because arrays are treated as optional field values",
-        "wrong_answer_explanation": "sparse 索引需要在建立索引時明確指定 sparse: true 選項，且其用途是略過不存在該欄位的文件，與欄位值是否為陣列無關，MongoDB 不會因為欄位含陣列值就自動建立 sparse 索引。"
+        "wrong_answer_explanation": "A sparse index requires explicitly specifying the sparse: true option when creating the index, and its purpose is to skip documents that lack that field — unrelated to whether the field's value is an array; MongoDB doesn't automatically create a sparse index just because a field contains array values."
       },
       {
         "text": "A wildcard index, because MongoDB treats all array fields as wildcard fields by default",
-        "wrong_answer_explanation": "wildcard 索引必須在建立索引時明確使用 $** 語法宣告，並不是 MongoDB 對陣列欄位的預設行為；單純對陣列欄位建立一般索引仍會被視為 multikey 索引，而非 wildcard 索引。"
+        "wrong_answer_explanation": "A wildcard index must be explicitly declared using $** syntax when creating the index — it isn't MongoDB's default behavior for array fields; simply creating a regular index on an array field is still treated as a multikey index, not a wildcard index."
       }
     ]
   },
@@ -288,11 +288,11 @@
     "distractor_pool": [
       {
         "text": "MongoDB used the _id index by default, since every collection always has one",
-        "wrong_answer_explanation": "雖然每個 collection 預設都有 _id 索引，但若查詢條件並未用到 _id 欄位，MongoDB 不會為了『反正有索引』就自動套用；此時執行計畫仍會顯示 COLLSCAN，代表這次查詢完全沒有使用任何索引來篩選文件。"
+        "wrong_answer_explanation": "Although every collection has a default _id index, if the query condition doesn't use the _id field, MongoDB won't automatically apply it just because \"an index happens to exist\"; the execution plan would still show COLLSCAN, meaning this query used no index at all to filter documents."
       },
       {
         "text": "MongoDB used index intersection between two indexes",
-        "wrong_answer_explanation": "使用索引交集（index intersection）時，執行計畫會顯示對應的合併掃描階段（例如 AND_SORTED 或 AND_HASH），而不是 COLLSCAN；COLLSCAN 明確代表完全沒有使用索引。"
+        "wrong_answer_explanation": "When index intersection is used, the execution plan shows a corresponding merging scan stage (like AND_SORTED or AND_HASH), not COLLSCAN; COLLSCAN specifically means no index was used at all."
       }
     ]
   },
@@ -305,11 +305,11 @@
     "distractor_pool": [
       {
         "text": "A query filtering on 'stock' only",
-        "wrong_answer_explanation": "stock 是索引中最右邊的欄位，單獨查詢 stock 並未從索引最左側（item）開始連續取用欄位，不構成此索引的前綴，MongoDB 無法有效利用這個複合索引來支援這個查詢。"
+        "wrong_answer_explanation": "stock is the rightmost field in the index; querying stock alone doesn't take fields contiguously starting from the leftmost (item), so it doesn't form a prefix of this index — MongoDB can't effectively use this compound index to support the query."
       },
       {
         "text": "A query filtering on 'location' and 'stock', skipping 'item'",
-        "wrong_answer_explanation": "略過最左邊的 item 欄位、只查詢 location 與 stock，同樣不構成從最左側開始的連續前綴，無法有效利用此複合索引。"
+        "wrong_answer_explanation": "Skipping the leftmost item field and querying only location and stock likewise doesn't form a contiguous prefix starting from the left, so it can't effectively use this compound index."
       }
     ]
   },
@@ -325,11 +325,11 @@
     "distractor_pool": [
       {
         "text": "The query cannot have used any index, since totalDocsExamined is a value only produced by COLLSCAN",
-        "wrong_answer_explanation": "totalDocsExamined 是 IXSCAN+FETCH 與 COLLSCAN 兩種情境都會出現的統計欄位，不是只有全集合掃描才有；即使使用了索引，若索引篩選性不佳，totalDocsExamined 依然可能遠高於 nReturned。"
+        "wrong_answer_explanation": "totalDocsExamined is a statistics field that appears in both the IXSCAN+FETCH and COLLSCAN scenarios — it isn't produced only by a full collection scan; even when an index is used, if its selectivity is poor, totalDocsExamined can still be far higher than nReturned."
       },
       {
         "text": "The result set was truncated because it exceeded the default batch size",
-        "wrong_answer_explanation": "batch size 只影響單次網路往返回傳給客戶端的文件筆數，與 totalDocsExamined／nReturned 這兩個反映伺服器端實際掃描與符合條件文件數的統計欄位無關，也不會造成兩者出現落差。"
+        "wrong_answer_explanation": "batch size only affects how many documents are returned to the client per network round trip — it's unrelated to totalDocsExamined/nReturned, the statistics fields reflecting the server side's actual scan count and matching document count, and it wouldn't cause a gap between the two."
       }
     ]
   },
@@ -345,11 +345,11 @@
     "distractor_pool": [
       {
         "text": "--oplog can be combined with --db, but only if --gzip is also specified",
-        "wrong_answer_explanation": "--gzip 只控制輸出檔案是否壓縮，與 --oplog 能否搭配 --db 這種限制範圍的選項完全無關；官方文件並未有這種以壓縮與否作為前提的例外規定。"
+        "wrong_answer_explanation": "--gzip only controls whether the output file is compressed — completely unrelated to whether --oplog can be combined with a scope-limiting option like --db; the official documentation has no such exception conditioned on compression."
       },
       {
         "text": "--oplog can be combined with --db only when the target database is the admin database",
-        "wrong_answer_explanation": "官方文件並沒有把 admin 資料庫列為 --oplog 搭配 --db 的例外情況；--oplog 一律要求對整個 replica set 成員做完整匯出，不論限制的資料庫是不是 admin。"
+        "wrong_answer_explanation": "The official documentation doesn't list the admin database as an exception for combining --oplog with --db; --oplog always requires a full dump of the entire replica set member, regardless of whether the restricted database is admin."
       }
     ]
   },
@@ -365,11 +365,11 @@
     "distractor_pool": [
       {
         "text": "Because LVM snapshots are technically incapable of spanning more than one logical volume",
-        "wrong_answer_explanation": "LVM 技術上可以對多個邏輯磁碟區個別建立快照，這並非技術上的限制；問題在於分開快照可能無法保證資料檔與 journal 落在完全相同的時間點，而不是 LVM 做不到跨磁碟區操作。"
+        "wrong_answer_explanation": "LVM is technically capable of creating a snapshot on each of multiple logical volumes individually — that isn't a technical limitation; the problem is that separate snapshots might not guarantee the data files and journal land at exactly the same point in time, not that LVM can't operate across volumes."
       },
       {
         "text": "Because the sharding config servers require the journal to always be co-located with the data files",
-        "wrong_answer_explanation": "這個原則適用於任何一般的 mongod 節點的快照備份，並非只跟 sharded cluster 的 config server 有關；即使是單純的 standalone 或 replica set 成員也適用同樣的一致性要求。"
+        "wrong_answer_explanation": "This principle applies to the snapshot backup of any ordinary mongod node — it isn't only related to a sharded cluster's config servers; even a plain standalone or replica set member is subject to the same consistency requirement."
       }
     ]
   },
@@ -385,11 +385,11 @@
     "distractor_pool": [
       {
         "text": "There is no risk, because oplog size automatically grows to match whatever recovery window the DBA configures",
-        "wrong_answer_explanation": "oplog 的大小（進而決定 oplog window 能追溯多久）需要由 DBA 手動設定（例如 oplogSizeMB 或 replSetResizeOplog），並不會依照 DBA 想要的復原窗口自動調整，若沒有主動調大，窗口不足的風險依然存在。"
+        "wrong_answer_explanation": "The oplog's size (and thus how far back the oplog window can reach) needs to be manually configured by the DBA (e.g. via oplogSizeMB or replSetResizeOplog) — it doesn't automatically adjust to match whatever recovery window the DBA wants; if it isn't proactively increased, the risk of an insufficient window remains."
       },
       {
         "text": "The risk only applies to sharded clusters, not to a plain replica set",
-        "wrong_answer_explanation": "oplog window 不足導致無法重放到目標復原時間點，這個風險在一般 replica set 與 sharded cluster 中都存在，並非只有 sharded cluster 才會遇到。"
+        "wrong_answer_explanation": "The risk of an insufficient oplog window preventing replay to the target recovery point exists in both an ordinary replica set and a sharded cluster — it isn't something only a sharded cluster would encounter."
       }
     ]
   },
@@ -405,11 +405,11 @@
     "distractor_pool": [
       {
         "text": "Write concern tuning",
-        "wrong_answer_explanation": "write concern 只控制一次寫入需要獲得多少節點確認才視為成功，屬於耐久性與一致性的權衡設定，並不會把資料或負載分散到更多伺服器上。"
+        "wrong_answer_explanation": "Write concern only controls how many nodes must acknowledge a write before it's considered successful — a durability/consistency trade-off setting; it doesn't distribute data or load to more servers."
       },
       {
         "text": "Read preference tuning",
-        "wrong_answer_explanation": "read preference 只決定讀取請求要路由到哪個角色的節點（primary/secondary），並不會增加叢集整體能容納的資料量或處理能力上限。"
+        "wrong_answer_explanation": "Read preference only determines which role of node (primary/secondary) a read request gets routed to — it doesn't increase the cluster's overall data capacity or processing power ceiling."
       }
     ]
   },
@@ -425,11 +425,11 @@
     "distractor_pool": [
       {
         "text": "How frequently the shard key's most common value appears relative to other values",
-        "wrong_answer_explanation": "這描述的是 frequency（某個特定數值出現的頻率分布），是與 cardinality 相關但不同的另一個 shard key 評估指標，並非 cardinality 本身的定義。"
+        "wrong_answer_explanation": "This describes frequency (the distribution of how often a particular value occurs) — a related but different shard key evaluation metric from cardinality, not the definition of cardinality itself."
       },
       {
         "text": "Whether the shard key field is indexed with a compound or single-field index",
-        "wrong_answer_explanation": "shard key 底層搭配的索引型態（單欄位或複合）與 cardinality（可能值的多樣性）是兩個不同的概念，索引型態本身不是 cardinality 的定義。"
+        "wrong_answer_explanation": "The type of index underlying a shard key (single-field or compound) and cardinality (the diversity of possible values) are two different concepts — the index type itself isn't the definition of cardinality."
       }
     ]
   },
@@ -445,11 +445,11 @@
     "distractor_pool": [
       {
         "text": "It is one of the replica set members that make up a shard",
-        "wrong_answer_explanation": "mongos 本身不是任何 shard 的 replica set 成員，也不儲存資料；它是獨立部署、專責路由查詢的元件，與構成 shard 的 mongod 成員是不同角色。"
+        "wrong_answer_explanation": "mongos itself isn't a replica set member of any shard, nor does it store data; it's an independently deployed component dedicated to routing queries — a different role from the mongod members that make up a shard."
       },
       {
         "text": "It performs the balancer's chunk migration work directly",
-        "wrong_answer_explanation": "chunk 搬移的協調工作是由 balancer（在 config server 的 replica set 上運作）負責，mongos 的角色是路由客戶端請求，並不直接執行 chunk 搬移。"
+        "wrong_answer_explanation": "Coordinating chunk migration is the balancer's job (running on the config server's replica set); mongos's role is routing client requests — it doesn't directly perform chunk migration."
       }
     ]
   },
@@ -465,11 +465,11 @@
     "distractor_pool": [
       {
         "text": "sharding",
-        "wrong_answer_explanation": "sharding 區段是用來設定該 mongod 是否作為 shard server（clusterRole）等分片相關參數，跟一般 replica set 的名稱設定（replication.replSetName）是不同的區段。"
+        "wrong_answer_explanation": "The sharding section configures sharding-related parameters like whether this mongod acts as a shard server (clusterRole) — a different section from the ordinary replica set name setting (replication.replSetName)."
       },
       {
         "text": "operationProfiling",
-        "wrong_answer_explanation": "operationProfiling 區段控制的是 database profiler 相關設定（例如 slowOpThresholdMs），與 replica set 名稱完全無關。"
+        "wrong_answer_explanation": "The operationProfiling section controls database-profiler-related settings (like slowOpThresholdMs) — completely unrelated to the replica set name."
       }
     ]
   },
@@ -485,11 +485,11 @@
     "distractor_pool": [
       {
         "text": "security",
-        "wrong_answer_explanation": "security 區段負責驗證與授權相關設定（例如 authorization、keyFile），與監聽的網路介面或連接埠設定無關。"
+        "wrong_answer_explanation": "The security section handles authentication and authorization settings (like authorization, keyFile) — unrelated to which network interface or port is being listened on."
       },
       {
         "text": "replication",
-        "wrong_answer_explanation": "replication 區段負責 replica set 名稱等複寫相關設定，與網路連線監聽設定無關。"
+        "wrong_answer_explanation": "The replication section handles replication-related settings like the replica set name — unrelated to network connection listening settings."
       }
     ]
   },
@@ -505,11 +505,11 @@
     "distractor_pool": [
       {
         "text": "Upgrade members in the order they were originally added to the replica set, regardless of their current role",
-        "wrong_answer_explanation": "官方建議的順序是依照『角色』（先 secondary 後 primary），而不是依照成員最初被加入 replica set 的先後順序；加入順序與角色可能並不一致。"
+        "wrong_answer_explanation": "The officially recommended order is based on \"role\" (secondaries first, then primary), not the order in which members were originally added to the replica set — the order added and the current role may not align."
       },
       {
         "text": "Upgrade whichever member currently has the highest priority value first",
-        "wrong_answer_explanation": "priority 值只影響選舉時被選為 primary 的傾向，官方 rolling upgrade 指南是依照『目前角色是 secondary 還是 primary』來決定升級順序，而不是依照 priority 數值高低。"
+        "wrong_answer_explanation": "The priority value only affects a member's tendency to be elected primary; the official rolling upgrade guide determines upgrade order based on \"whether the current role is secondary or primary\", not the priority value."
       }
     ]
   },
@@ -525,11 +525,11 @@
     "distractor_pool": [
       {
         "text": "The current lock status of every collection in the database",
-        "wrong_answer_explanation": "鎖定狀態需要透過 db.currentOp() 之類的工具搭配 waitingForLock 欄位查看，mongotop 只回報讀寫花費的時間，不回報鎖定狀態。"
+        "wrong_answer_explanation": "Lock status needs to be checked via a tool like db.currentOp() combined with the waitingForLock field; mongotop only reports time spent on reads and writes, not lock status."
       },
       {
         "text": "The number of documents inserted, updated, and deleted since mongod last started",
-        "wrong_answer_explanation": "累計自啟動以來的操作次數是 serverStatus 的 opcounters 欄位提供的資訊，mongotop 回報的是「花費的時間」而非「累計次數」。"
+        "wrong_answer_explanation": "The cumulative operation count since mongod last started is information provided by serverStatus's opcounters field; mongotop reports \"time spent\", not \"cumulative count\"."
       }
     ]
   },
@@ -545,11 +545,11 @@
     "distractor_pool": [
       {
         "text": "Records only operations issued by users with the dbAdmin role",
-        "wrong_answer_explanation": "profiler 的層級設定與執行操作的使用者角色權限無關，level 1 是依照操作耗時（slowms）或 filter 條件來決定是否記錄，不是依角色篩選。"
+        "wrong_answer_explanation": "The profiler's level setting is unrelated to the role privileges of the user issuing the operation; level 1 decides whether to record based on operation duration (slowms) or a filter condition, not by filtering on role."
       },
       {
         "text": "Records a random 10% sample of all operations regardless of duration",
-        "wrong_answer_explanation": "MongoDB 的 profiler 並沒有『隨機抽樣百分比』這種機制；level 1 是明確依照 slowms 門檻或 filter 條件判斷是否記錄，而不是隨機取樣。"
+        "wrong_answer_explanation": "MongoDB's profiler has no \"random sampling percentage\" mechanism; level 1 explicitly decides whether to record based on the slowms threshold or a filter condition, not random sampling."
       }
     ]
   },
@@ -565,11 +565,11 @@
     "distractor_pool": [
       {
         "text": "The mongod process has hit the operating system's file descriptor limit",
-        "wrong_answer_explanation": "檔案描述符（file descriptor）用盡通常會導致無法開啟新連線或新檔案的錯誤，與 page fault 上升、WiredTiger cache 逐出增加這類記憶體壓力的徵兆是不同層面的問題。"
+        "wrong_answer_explanation": "Exhausting file descriptors typically causes errors failing to open new connections or new files — a different kind of problem from memory-pressure symptoms like rising page faults and increased WiredTiger cache eviction."
       },
       {
         "text": "The mongod instance's log verbosity level has been set too high",
-        "wrong_answer_explanation": "log verbosity（詳細程度）只影響記錄檔中 Informational/Debug 等級訊息的數量，不會造成 page fault 或 WiredTiger cache 逐出上升，兩者沒有因果關係。"
+        "wrong_answer_explanation": "Log verbosity only affects the volume of Informational/Debug level messages in the log — it doesn't cause page faults or WiredTiger cache eviction to rise; the two have no causal relationship."
       }
     ]
   },
@@ -585,11 +585,11 @@
     "distractor_pool": [
       {
         "text": "To list all users and their assigned roles",
-        "wrong_answer_explanation": "使用者與角色清單需要透過 usersInfo 或 rolesInfo 指令查詢，currentOp 只回報目前執行中的操作，與使用者權限清單無關。"
+        "wrong_answer_explanation": "The user and role list needs to be queried via the usersInfo or rolesInfo command; currentOp only reports currently executing operations, unrelated to the user privilege list."
       },
       {
         "text": "To display the replica set's current voting configuration",
-        "wrong_answer_explanation": "replica set 的投票組態需要用 rs.conf() 或 rs.status() 查看，currentOp 回報的是目前執行中的操作，不是複寫組態。"
+        "wrong_answer_explanation": "A replica set's voting configuration needs to be viewed with rs.conf() or rs.status(); currentOp reports currently executing operations, not the replication configuration."
       }
     ]
   },
@@ -602,11 +602,11 @@
     "distractor_pool": [
       {
         "text": "The secondary member currently has a higher priority value than the primary",
-        "wrong_answer_explanation": "priority 數值只影響該成員在選舉中被選為 primary 的傾向，與該成員套用 oplog、跟上 primary 進度的速度沒有直接關係，不是複寫延遲的成因。"
+        "wrong_answer_explanation": "The priority value only affects that member's tendency to be elected primary in an election — it has no direct relationship to how fast that member applies the oplog and catches up to the primary; it isn't a cause of replication lag."
       },
       {
         "text": "The secondary is configured with hidden: true in the replica set configuration",
-        "wrong_answer_explanation": "hidden 成員只是被排除在客戶端的一般讀取路由與 isMaster/hello 回應之外，本身並不會讓該成員套用 oplog 的速度變慢，不是造成延遲增加的原因。"
+        "wrong_answer_explanation": "A hidden member configured with hidden: true is only excluded from ordinary client read routing and isMaster/hello responses — it doesn't by itself slow down how fast that member applies the oplog, so it isn't a cause of increasing lag."
       }
     ]
   },
@@ -622,7 +622,7 @@
     "distractor_pool": [
       {
         "text": "mongotop",
-        "wrong_answer_explanation": "mongotop 回報的是依 collection 劃分的讀寫花費時間，而不是整體資料庫層級的每秒操作次數與記憶體統計，兩者所回報的統計項目不同。"
+        "wrong_answer_explanation": "mongotop reports read/write time broken down by collection, not overall database-level per-second operation counts and memory statistics — the two report different sets of statistics."
       }
     ]
   }

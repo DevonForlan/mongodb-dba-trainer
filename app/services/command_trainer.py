@@ -1,8 +1,10 @@
-"""M16A Command Trainer：情境式 MongoDB 指令練習（「情境 → 該下什麼指令」、
-「指令輸出 → 代表什麼意思」），刻意跟 Certification Question Bank 完全分開——
-情境資料放在 `command_trainer/*.json`（不是 `questions/`），作答紀錄寫進
-`command_trainer_attempts`（不是 `quiz_sessions`/`mistake_book`），也不會被
-weakness/dashboard 的統計邏輯讀到。
+"""M16A Command Trainer: scenario-based MongoDB command practice ("given this
+scenario, what command should I run" / "given this command output, what does
+it mean"), deliberately kept fully separate from the Certification Question
+Bank — scenario data lives in `command_trainer/*.json` (not `questions/`),
+attempts are written to `command_trainer_attempts` (not
+`quiz_sessions`/`mistake_book`), and none of it is read by the
+weakness/dashboard stats logic.
 """
 
 from __future__ import annotations
@@ -36,7 +38,7 @@ def list_categories() -> list[str]:
 
 
 def list_scenarios(category: str | None = None) -> list[dict]:
-    """回傳給前端列表用的精簡欄位（不含 correct_answer/explanation，避免作答前洩題）。"""
+    """Return the trimmed-down fields for the frontend list view (no correct_answer/explanation, to avoid spoiling the answer before it's attempted)."""
     scenarios = load_scenarios()
     if category:
         scenarios = [s for s in scenarios if s["category"] == category]

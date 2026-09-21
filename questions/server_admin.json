@@ -14,11 +14,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "replication 區段底下的 replSetName 設定，用來指定這個 mongod 實例所屬的 replica set 名稱；同一個 replica set 底下所有成員都必須設定相同的名稱，否則該節點會以 standalone 模式啟動。",
+    "explanation": "The replSetName setting under the replication section specifies which replica set this mongod instance belongs to; every member of the same replica set must be configured with the same name, or that node will start in standalone mode instead.",
     "wrong_answer_explanations": {
-      "0": "net 區段控制的是網路相關設定，例如 port（連接埠）與 bindIp（監聽位址），與 replica set 名稱無關。",
-      "2": "storage 區段控制的是資料儲存相關設定，例如 dbPath（資料檔目錄）與儲存引擎，與 replica set 名稱無關。",
-      "3": "security 區段控制的是驗證與授權相關設定，例如 authorization 與 keyFile，與 replica set 名稱無關。"
+      "0": "The net section controls network-related settings, such as port and bindIp, unrelated to the replica set name.",
+      "2": "The storage section controls data-storage-related settings, such as dbPath and the storage engine, unrelated to the replica set name.",
+      "3": "The security section controls authentication and authorization settings, such as authorization and keyFile, unrelated to the replica set name."
     },
     "keywords": [
       "mongod.conf",
@@ -48,11 +48,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "官方部署流程說明，啟動好各個 mongod 成員後，只需要連線到其中一個實例，執行一次 rs.initiate() 並在其中列出所有成員，即可初始化整個 replica set；不需要、也不應該在每台伺服器上都重複執行。",
+    "explanation": "The official deployment procedure explains that once each mongod member has been started, you only need to connect to one instance and run rs.initiate() once, listing all the members, to initialize the entire replica set — there's no need, and it shouldn't be repeated, on every server.",
     "wrong_answer_explanations": {
-      "0": "rs.initiate() 只需要在其中一個成員上執行一次即可完成整個 replica set 的初始化，在多台伺服器上重複執行反而會造成設定衝突或錯誤。",
-      "2": "local.oplog.rs 是 replica set 建立之後由 MongoDB 自動維護與複製的內部集合，不需要、也不應該由 DBA 手動搬移或複製。",
-      "3": "--shardsvr 是用來將 mongod 標示為 sharded cluster 的 shard 成員，與建立一般 replica set 無關，這裡的情境並未提及 sharding。"
+      "0": "rs.initiate() only needs to run once on one member to complete initialization of the entire replica set; running it repeatedly on multiple servers can instead cause configuration conflicts or errors.",
+      "2": "local.oplog.rs is an internal collection automatically maintained and replicated by MongoDB once the replica set is created — it shouldn't, and doesn't need to, be manually moved or copied by the DBA.",
+      "3": "--shardsvr marks a mongod as a shard member of a sharded cluster, unrelated to creating an ordinary replica set — this scenario doesn't mention sharding."
     },
     "keywords": [
       "rs.initiate",
@@ -82,11 +82,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "replica set 的選舉需要取得多數票才能選出 primary。若投票成員數為偶數，遇到網路分割等情況時容易出現票數對半、無法產生多數的情況，導致選舉無法順利完成。維持奇數個投票成員，可以確保在大多數情境下都能明確產生多數，讓選舉順利進行。",
+    "explanation": "A replica set election requires a majority of votes to elect a primary. If the number of voting members is even, situations like a network partition can easily result in a tied vote where no majority can be reached, preventing the election from completing. Keeping an odd number of voting members ensures a majority can clearly be reached in most situations, letting elections proceed smoothly.",
     "wrong_answer_explanations": {
-      "0": "投票成員數量的奇偶與 oplog 所需的磁碟空間無關，oplog 大小是依可用磁碟空間或設定值決定的。",
-      "2": "MongoDB 並不會阻止你用偶數個成員啟動 replica set，只是官方建議維持奇數個投票成員以避免選舉時出現平票。",
-      "3": "這項建議適用於一般的 replica set，並非只針對 sharded cluster，任何 replica set 都建議維持奇數個投票成員。"
+      "0": "Whether the number of voting members is odd or even has no relationship to the disk space the oplog needs; oplog size is determined by available disk space or a configured value.",
+      "2": "MongoDB doesn't prevent you from starting a replica set with an even number of members — it's just officially recommended to keep an odd number of voting members to avoid a tied election.",
+      "3": "This recommendation applies to ordinary replica sets in general, not only sharded clusters — every replica set is recommended to keep an odd number of voting members."
     },
     "keywords": [
       "replica set elections",
@@ -117,10 +117,10 @@
       0,
       2
     ],
-    "explanation": "官方建議 production 部署時，應將 replica set 成員分散到不同的實體故障域（例如不同機架、供電迴路或資料中心），避免單一故障點就導致大多數投票成員一起失效。另外，自 MongoDB 5.0 起，成員設定建議使用可解析的 DNS 主機名稱而非純 IP 位址，若只用 IP 位址設定，節點甚至會在啟動驗證時失敗而無法啟動。",
+    "explanation": "Official guidance recommends that a production deployment distribute replica set members across separate physical failure domains (e.g., different racks, power circuits, or data centers) to avoid a single point of failure taking down a majority of voting members at once. In addition, since MongoDB 5.0, member hosts are recommended to be configured with a resolvable DNS hostname rather than a bare IP address — using only an IP address can even cause the node to fail startup validation and fail to start.",
     "wrong_answer_explanations": {
-      "1": "把所有成員放在同一台實體主機上，會讓這台主機成為單一故障點，一旦該主機故障就會讓整個 replica set 同時失去所有成員，完全違背高可用性的設計目的。",
-      "3": "arbiter 只參與投票、不儲存資料副本，若把大多數成員都設為 arbiter，將沒有足夠的資料節點提供備援與讀取，無法達到資料的高可用性，官方並不建議這樣的配置。"
+      "1": "Placing all members on the same physical host turns that host into a single point of failure — if that host fails, the entire replica set loses all its members at once, completely defeating the purpose of high-availability design.",
+      "3": "An arbiter only participates in voting and doesn't store a data copy; if most members were configured as arbiters, there wouldn't be enough data-bearing nodes to provide redundancy and serve reads, failing to achieve data high availability — this configuration is not recommended."
     },
     "keywords": [
       "replica set topology",
@@ -152,11 +152,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "官方文件指出，為了避免因為 IP 位址變動而需要頻繁更新設定，建議使用 DNS 主機名稱而非 IP 位址；自 MongoDB 5.0 起，若成員只用 IP 位址設定，該節點在啟動驗證階段就會失敗、無法啟動，而不是僅僅發出警告。",
+    "explanation": "The official documentation notes that to avoid needing to update configuration frequently due to changing IP addresses, a DNS hostname is recommended over a bare IP address; starting in MongoDB 5.0, if a member is configured with only an IP address, that node fails at the startup validation stage and doesn't start, rather than merely issuing a warning.",
     "wrong_answer_explanations": {
-      "0": "這項限制正是從 MongoDB 5.0 開始新增的行為，並非『一直以來都完全支援』，在此之前的版本允許用 IP 位址設定，但 5.0 之後會在啟動驗證失敗。",
-      "2": "MongoDB 不會自動把 IP 位址轉換成主機名稱，DBA 必須自行提供可解析的主機名稱設定。",
-      "3": "這個限制是啟動驗證層級的問題，節點根本無法啟動，而不是啟動後被限制不能當選 primary。"
+      "0": "This restriction is a behavior newly added starting in MongoDB 5.0 — it isn't that IP addresses have \"always been fully supported\"; earlier versions allowed configuring with an IP address, but 5.0 and later fail startup validation.",
+      "2": "MongoDB doesn't automatically convert an IP address into a hostname — the DBA must supply a resolvable hostname configuration themselves.",
+      "3": "This restriction is a startup-validation-level issue — the node simply can't start at all, rather than starting but being barred from being elected primary afterward."
     },
     "keywords": [
       "replica set configuration",
@@ -186,11 +186,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "net 區段負責網路連線相關設定，包含 port（用戶端連線的 TCP 連接埠，預設 27017）與 bindIp（mongod 要監聽的主機名稱或 IP 位址清單），這些都屬於網路層級的設定，因此歸類在 net 區段。",
+    "explanation": "The net section handles network-connection-related settings, including port (the TCP port for client connections, default 27017) and bindIp (the list of hostnames or IP addresses mongod should listen on) — both network-level settings, so they're grouped under the net section.",
     "wrong_answer_explanations": {
-      "1": "storage 區段負責資料儲存相關設定，例如 dbPath 與儲存引擎，與網路連線設定無關。",
-      "2": "systemLog 區段負責記錄檔相關設定，例如記錄檔路徑與詳細程度，與網路連線設定無關。",
-      "3": "processManagement 區段負責行程管理相關設定，例如是否以背景常駐程式（fork）執行，與網路連線設定無關。"
+      "1": "The storage section handles data-storage-related settings, such as dbPath and the storage engine, unrelated to network connection settings.",
+      "2": "The systemLog section handles logging-related settings, such as the log file path and verbosity, unrelated to network connection settings.",
+      "3": "The processManagement section handles process-management-related settings, such as whether to run as a background daemon (fork), unrelated to network connection settings."
     },
     "keywords": [
       "mongod.conf",
@@ -220,11 +220,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "官方文件明確說明，當設定檔與命令列選項同時指定同一項設定時，命令列上的選項優先權較高，會覆蓋設定檔中的對應值。因此在這個例子中，即使設定檔寫的是 27017，實際生效的仍是命令列指定的 27018。",
+    "explanation": "The official documentation explicitly states that when both a configuration file and a command-line option specify the same setting, the command-line option takes higher precedence and overrides the configuration file's corresponding value. So in this example, even though the config file says 27017, the effective setting is still the command-line-specified 27018.",
     "wrong_answer_explanations": {
-      "0": "官方文件的優先權規則剛好相反：命令列選項的優先權高於設定檔，而不是設定檔優先於命令列。",
-      "2": "mongod 並不會因為命令列與設定檔的同一項設定不同而拒絕啟動，而是依照優先權規則直接採用命令列的值。",
-      "3": "mongod 只會依照最終生效的那一個 port 設定值來監聽，不會同時監聽兩個不同的連接埠。"
+      "0": "The official precedence rule is exactly the opposite: command-line options take precedence over the configuration file, not the other way around.",
+      "2": "mongod doesn't refuse to start just because the same setting differs between the command line and the config file — it simply applies the command-line value per the precedence rule.",
+      "3": "mongod only listens on whichever single port value ultimately takes effect — it won't listen on two different ports simultaneously."
     },
     "keywords": [
       "mongod --config",
@@ -256,9 +256,9 @@
       1,
       3
     ],
-    "explanation": "--dbpath 對應設定檔中的 storage.dbPath，用來指定資料檔存放目錄；--logpath 對應 systemLog.path，用來指定記錄檔輸出位置；--port 對應 net.port，用來指定用戶端連線的連接埠。這些都是官方文件『設定檔設定與命令列選項對照表』中列出的對應關係。",
+    "explanation": "--dbpath corresponds to storage.dbPath in the config file, specifying the directory where data files are stored; --logpath corresponds to systemLog.path, specifying where log output goes; --port corresponds to net.port, specifying the port for client connections. These are all mappings listed in the official documentation's \"configuration file settings vs. command-line options\" reference table.",
     "wrong_answer_explanations": {
-      "2": "--bind_ip 對應的是 net.bindIp，而不是 storage.bindIp；bindIp 屬於網路連線設定，理應歸類在 net 區段，storage 底下並沒有 bindIp 這個設定。"
+      "2": "--bind_ip corresponds to net.bindIp, not storage.bindIp; bindIp is a network connection setting that properly belongs under the net section — there's no bindIp setting under storage."
     },
     "keywords": [
       "configuration file mapping",
@@ -289,11 +289,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "mongod 支援在不重啟的情況下對執行中的實例執行 db.adminCommand({ logRotate: 1 })，依照 systemLog.logRotate 設定（rename 或 reopen）完成記錄檔輪替，不會中斷服務。相對地，像 storage.dbPath、net.bindIp、replication.replSetName 這類設定，則需要重新啟動 mongod 才會生效。",
+    "explanation": "mongod supports running db.adminCommand({ logRotate: 1 }) against a running instance without restarting, completing log rotation according to the systemLog.logRotate setting (rename or reopen) without interrupting service. By contrast, settings like storage.dbPath, net.bindIp, or replication.replSetName require restarting mongod to take effect.",
     "wrong_answer_explanations": {
-      "1": "修改設定檔內容並不會讓正在執行中的 mongod 自動套用變更，設定檔只在啟動時被讀取一次；要讓新的設定值生效，一般仍需要重新啟動程序（logRotate 這類少數操作則另外提供不需重啟的指令）。",
-      "2": "SIGKILL 是強制終止程序的訊號，會直接讓 mongod 程序中止而非乾淨地重開記錄檔，也不是官方建議的記錄檔輪替方式，反而可能造成非乾淨關閉。",
-      "3": "logRotate 指令正是官方提供、不需要重啟 mongod 就能完成記錄檔輪替的方法。"
+      "1": "Editing the configuration file's contents doesn't make a running mongod automatically apply the change — the config file is only read once at startup; to apply a new setting value, a restart is generally still required (a small number of operations like logRotate provide a way to avoid a restart).",
+      "2": "SIGKILL is a signal that forcibly terminates a process — it would directly abort the mongod process rather than cleanly reopening the log file, and isn't the officially recommended way to rotate logs; it could instead cause an unclean shutdown.",
+      "3": "The logRotate command is exactly the officially provided way to rotate logs without restarting mongod."
     },
     "keywords": [
       "logRotate",
@@ -324,11 +324,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "官方的 rolling upgrade 流程是先逐一升級所有 secondary 成員，確認每個成員都回到 SECONDARY 狀態後再繼續下一個；等所有 secondary 都升級完成後，才讓 primary 讓位（step down），接著升級原本的 primary（此時它已經變成 secondary）。這樣的順序可以讓整個 replica set 在升級過程中大部分時間都維持可讀寫，只有在最後 failover 時有短暫的寫入中斷。",
+    "explanation": "The official rolling upgrade procedure is to upgrade all secondary members one at a time first, confirming each returns to SECONDARY state before moving to the next; only after every secondary has finished upgrading does the primary step down, after which the former primary (now a secondary) is upgraded. This ordering keeps most of the replica set readable and writable throughout the upgrade, with only a brief write interruption during the final failover.",
     "wrong_answer_explanations": {
-      "0": "先升級 primary 會讓整個 replica set 立即進行一次 failover，且此時還沒有任何已升級的 secondary 可以立刻接手驗證，風險較高，官方建議的順序相反。",
-      "2": "整個 replica set 一起停機升級，會造成一段完全無法讀寫的停機時間，失去了 rolling upgrade 原本要達成的『逐步升級、盡量維持服務可用』的目的。",
-      "3": "replication 只會複製資料庫的寫入操作，並不會複製或升級 mongod 的執行檔版本，每個成員的二進位檔案升級都必須由 DBA 個別執行。"
+      "0": "Upgrading the primary first would immediately trigger a failover for the whole replica set, with no already-upgraded secondary yet available to take over and be verified — higher risk; the official recommended order is the reverse.",
+      "2": "Shutting down the entire replica set to upgrade together would cause a period of complete read/write downtime, defeating the purpose of a rolling upgrade — upgrading gradually while keeping service available as much as possible.",
+      "3": "Replication only replicates database write operations — it doesn't replicate or upgrade the mongod binary version; each member's binary upgrade must be performed individually by the DBA."
     },
     "keywords": [
       "rolling upgrade",
@@ -357,11 +357,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "先升級 secondary 成員，可以讓 replica set 在整個升級過程中大部分時間都維持在有 primary 可以處理讀寫的狀態，只有到最後執行 primary 的 step down、failover 那短短十幾秒到數十秒之間才會出現短暫的寫入中斷。等所有 secondary 都升級並確認恢復正常後，再讓原本的 primary 完成升級，可以把服務中斷的時間降到最低。",
+    "explanation": "Upgrading secondary members first keeps the replica set available for reads and writes with a primary throughout most of the upgrade process, with only a brief write interruption of roughly ten to several dozen seconds during the final primary step-down/failover. Once all secondaries have upgraded and confirmed they've recovered normally, letting the original primary complete its upgrade last minimizes service disruption time.",
     "wrong_answer_explanations": {
-      "1": "技術上並沒有這種限制，secondary 與 primary 的二進位檔案升級是各自獨立的作業系統層級操作，先後順序是官方建議的最佳實務，而非技術上的強制限制。",
-      "2": "replication 只複製資料變更（oplog），並不會複製或升級 mongod 執行檔本身，每個成員的升級都必須由 DBA 手動個別進行。",
-      "3": "rs.status() 只是用來確認成員狀態的檢查指令，升級過程中通常建議搭配使用它來確認每個成員是否已回到 SECONDARY 狀態，並不是升級順序安排的原因。"
+      "1": "There's no such technical limitation — upgrading a secondary's and a primary's binaries are each independent, OS-level operations; the ordering is an officially recommended best practice, not a technical requirement.",
+      "2": "Replication only replicates data changes (the oplog) — it doesn't replicate or upgrade the mongod binary itself; each member's upgrade must be performed manually by the DBA.",
+      "3": "rs.status() is just a check command for confirming member status; it's generally recommended to use it during an upgrade to confirm each member has returned to SECONDARY state, but it isn't the reason for the upgrade ordering."
     },
     "keywords": [
       "rolling upgrade",
@@ -391,11 +391,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "官方文件特別提醒，若先前某次 FCV 升級並未成功完成，就直接用更高版本的 binary 重新啟動節點，可能導致節點當機。因此在進行下一輪 major version 的 binary 升級之前，應該先確認目前的 featureCompatibilityVersion 已經完整設定為目前執行中版本所對應的值，確保先前的升級狀態是乾淨、完整的，才能安全地繼續下一步升級。",
+    "explanation": "The official documentation specifically warns that if a prior FCV upgrade didn't complete successfully, restarting the node directly with a higher major version binary can cause the node to crash. So before proceeding with the next round of major-version binary upgrades, you should first confirm that the current featureCompatibilityVersion is already fully set to the value corresponding to the currently running version, ensuring the previous upgrade's state is clean and complete before safely continuing to the next upgrade step.",
     "wrong_answer_explanations": {
-      "1": "FCV 直接影響哪些新版資料格式或功能可以被啟用，若先前 FCV 升級未完成就進行 binary 升級，官方文件明確指出可能造成節點當機，並非只是形式上的檢查。",
-      "2": "FCV 是用來控制功能相容性與資料格式的設定，與 oplog 大小的設定（oplogSizeMB 或 replSetResizeOplog）是兩個完全不同的機制，彼此沒有關聯。",
-      "3": "FCV 應該對應『目前實際執行、且已確認穩定』的版本，而不是一律設成最新可用版本；升級後通常還會建議先觀察一段 burn-in 期間，確認穩定後才手動將 FCV 設為新版本。"
+      "1": "FCV directly affects which new data formats or features can be enabled; if a binary upgrade proceeds while a prior FCV upgrade is incomplete, the official documentation explicitly states this can cause the node to crash — it's not merely a formality check.",
+      "2": "FCV is a setting controlling feature compatibility and data format — a completely different mechanism from oplog size settings (oplogSizeMB or replSetResizeOplog), with no relationship between them.",
+      "3": "FCV should correspond to the version that's \"actually currently running and confirmed stable\" — not always set to the latest available version; after upgrading, it's generally recommended to observe a burn-in period first, and only manually set FCV to the new version once stability is confirmed."
     },
     "keywords": [
       "featureCompatibilityVersion",
@@ -427,9 +427,9 @@
       1,
       3
     ],
-    "explanation": "官方文件建議，binary 升級完成後應該先讓部署運作一段觀察期（burn-in period），確認穩定、不太可能需要降版之後，才手動將 FCV 設為新版本並啟用回溯不相容的功能。同時，升級後的部署預設仍會停留在升級前的 FCV 版本上，不會自動切換，必須由 DBA 明確執行 setFeatureCompatibilityVersion 才會生效。而自 MongoDB 7.0 起，呼叫這個指令時必須額外帶上 confirm: true 參數。",
+    "explanation": "The official documentation recommends that after a binary upgrade completes, the deployment should run for an observation period (a burn-in period) to confirm stability and that a downgrade is unlikely to be needed, before manually setting FCV to the new version and enabling backwards-incompatible features. At the same time, an upgraded deployment stays by default on the pre-upgrade FCV version — it doesn't switch automatically; the DBA must explicitly run setFeatureCompatibilityVersion for it to take effect. And since MongoDB 7.0, calling this command requires an additional confirm: true parameter.",
     "wrong_answer_explanations": {
-      "2": "FCV 的降版只能降到緊鄰的前一個版本，不能跨版本直接降級（例如需要先降回上一版，才能再繼續往更早版本降級），這點官方文件有明確限制。"
+      "2": "FCV can only be downgraded to the immediately preceding version — it can't skip directly across multiple versions (e.g. you must first downgrade to the previous version before continuing to an even earlier one) — the official documentation explicitly restricts this."
     },
     "keywords": [
       "featureCompatibilityVersion",
@@ -459,11 +459,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "rs.initiate() 沒有帶任何設定文件時，MongoDB 會用目前連線的這個 mongod 自己的 hostname，建立一個只含這一個成員的 replica set 設定——這是最簡單的初始化方式，之後可以再用 rs.add() 陸續加入其他成員。",
+    "explanation": "When rs.initiate() is called with no configuration document at all, MongoDB uses the hostname of the mongod it's currently connected to and creates a replica set configuration containing only that single member — the simplest way to initialize, after which other members can be added one by one with rs.add().",
     "wrong_answer_explanations": {
-      "0": "rs.initiate() 允許不帶參數呼叫，這時候會用預設的單一成員設定，不會直接失敗。",
-      "2": "rs.initiate() 不會自動探索同一台機器上其他的 mongod process，replica set 成員需要明確加入設定。",
-      "3": "沒有帶參數的 rs.initiate() 不會產生佔位用的假成員，只會加入目前這一個真正在運作的成員。"
+      "0": "rs.initiate() can be called with no arguments — in that case it uses a default single-member configuration rather than failing outright.",
+      "2": "rs.initiate() doesn't automatically discover other mongod processes running on the same machine — replica set members must be explicitly added to the configuration.",
+      "3": "rs.initiate() called without arguments doesn't generate placeholder fake members — it only adds the one member that's actually currently running."
     },
     "keywords": [
       "rs.initiate()",
@@ -492,11 +492,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "新加入且資料目錄是空的成員會執行 initial sync，從現有的某個成員複製全部資料，這個過程會對被同步的來源成員造成額外的讀取與網路負載，資料量越大，這個影響越明顯，是加入新成員時要事先評估的維運考量。",
+    "explanation": "A newly added member with an empty data directory performs an initial sync, copying all data from an existing member — this process can place significant additional read and network load on the source member being synced from, and the larger the data volume, the more pronounced this impact — an operational consideration to evaluate in advance when adding a new member.",
     "wrong_answer_explanations": {
-      "0": "新成員在完成 initial sync、資料追上之前，不會成為可以被選為 Primary 的候選人。",
-      "2": "Primary 不會因為有新成員在做 initial sync 就自動讓位，兩者是無關的行為。",
-      "3": "MongoDB 的 initial sync 機制會自動從現有成員複製資料，不需要 DBA 手動先還原備份。"
+      "0": "A new member isn't eligible to be elected Primary until it completes initial sync and catches up on data.",
+      "2": "The Primary doesn't automatically step down just because a new member is performing an initial sync — the two are unrelated behaviors.",
+      "3": "MongoDB's initial sync mechanism automatically copies data from an existing member — the DBA doesn't need to manually restore a backup first."
     },
     "keywords": [
       "rs.add()",
@@ -526,11 +526,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "使用 --fork 讓 mongod 以背景 daemon 方式啟動時，必須同時指定把 log 輸出導向檔案（例如透過 --logpath，對應設定檔的 systemLog.destination: file），因為 fork 之後終端機的標準輸出不再可用，如果沒有指定檔案型的 log 目的地，mongod 會拒絕啟動。",
+    "explanation": "When using --fork to start mongod as a background daemon, you must also direct log output to a file (e.g. via --logpath, corresponding to systemLog.destination: file in the config file), because standard output from the terminal is no longer available after forking — if no file-based log destination is specified, mongod refuses to start.",
     "wrong_answer_explanations": {
-      "1": "--fork 跟是否啟用驗證（authentication）沒有關聯，兩者是獨立的設定。",
-      "2": "--fork 是否要以背景執行，跟這個節點是不是 replica set 成員無關，standalone mongod 一樣可以用 --fork。",
-      "3": "--fork 不會自動代表這是一個 shard server，這兩個選項彼此獨立。"
+      "1": "--fork has no relationship to whether authentication is enabled — the two are independent settings.",
+      "2": "Whether --fork runs in the background has nothing to do with whether this node is a replica set member — a standalone mongod can equally use --fork.",
+      "3": "--fork doesn't automatically imply this is a shard server — the two options are independent of each other."
     },
     "keywords": [
       "--fork",
@@ -560,11 +560,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "net.bindIpAll: true 會讓 mongod 監聽主機上所有可用的網路介面，範圍最廣，但也代表任何能連到這台主機的網路都有機會連上 mongod（安全性風險較高）；相對地，明確在 net.bindIp 列出允許連線的特定 IP，是比較收斂、風險較低的做法，這是設計網路存取控制時的重要取捨。",
+    "explanation": "net.bindIpAll: true binds mongod to every available network interface on the host — the broadest scope, but also meaning any network that can reach this host has a chance of reaching mongod (higher security risk); by contrast, explicitly listing specific allowed IP addresses under net.bindIp is a more restrictive, lower-risk approach — an important trade-off when designing network access control.",
     "wrong_answer_explanations": {
-      "1": "bindIp/bindIpAll 的差異不是 IPv4 跟 IPv6 的差別，兩者都可以同時支援 IPv4/IPv6 位址。",
-      "2": "bindIpAll 跟 bindIp 是兩種不同語意的設定（全部介面 vs 明確列出的位址），不是同一個設定的新舊別名。",
-      "3": "bindIpAll 對 standalone、replica set、sharded cluster 都適用，不是只限定 sharded cluster 才有效果。"
+      "1": "The bindIp/bindIpAll difference isn't about IPv4 vs. IPv6 — both settings can support IPv4/IPv6 addresses simultaneously.",
+      "2": "bindIpAll and bindIp have different semantics (all interfaces vs. explicitly listed addresses) — they aren't old/new aliases for the same setting.",
+      "3": "bindIpAll applies to standalone, replica set, and sharded cluster deployments alike — it isn't limited to sharded clusters."
     },
     "keywords": [
       "net.bindIp",
@@ -594,11 +594,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "MongoDB 的伺服器參數（setParameter）分成兩類：一部分可以在 mongod 運作中用 db.adminCommand({setParameter:1, ...}) 動態調整，不需要重啟；另一部分則是 startup-only，只能在啟動時透過設定檔或命令列指定，運作中無法變更，必須重啟才能套用新值。DBA 在調整參數前需要先確認這個參數屬於哪一類。",
+    "explanation": "MongoDB's server parameters (setParameter) fall into two categories: some can be dynamically adjusted while mongod is running, using db.adminCommand({setParameter:1, ...}), without a restart; others are startup-only, settable only via the config file or command line at startup, unable to change while running, requiring a restart to apply a new value. A DBA needs to first confirm which category a parameter falls into before adjusting it.",
     "wrong_answer_explanations": {
-      "0": "確實有一部分參數是 startup-only，但並非全部——很多常用參數可以在運作中動態調整。",
-      "2": "setParameter 可以調整的範圍遠不只認證相關設定，還包含記錄層級、連線相關限制等多種伺服器行為。",
-      "3": "運作中透過 setParameter 動態調整的值不會自動寫回 mongod.conf，重啟後會恢復成設定檔裡原本的值，除非手動同步更新設定檔。"
+      "0": "Some parameters are indeed startup-only, but not all of them — many commonly used parameters can be adjusted dynamically while running.",
+      "2": "The scope setParameter can adjust goes far beyond authentication-related settings — it also includes log level, connection-related limits, and many other server behaviors.",
+      "3": "A value dynamically adjusted via setParameter while running isn't automatically written back into mongod.conf — after a restart it reverts to the original value in the config file, unless the config file is manually synced with the update."
     },
     "keywords": [
       "setParameter",
@@ -628,11 +628,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "mongod --repair 是用來嘗試修復因為沒有乾淨關閉（例如當機、被強制終止）而可能損毀的資料檔案，讓資料庫能重新正常啟動；這是一個維護性質、處理異常情況的工具，不是常規效能調校或版本升級的標準步驟。",
+    "explanation": "mongod --repair is used to attempt to fix data files that may have been corrupted due to an unclean shutdown (e.g. a crash or being forcibly terminated), letting the database start normally again — a maintenance tool for handling abnormal situations, not a standard step for routine performance tuning or version upgrades.",
     "wrong_answer_explanations": {
-      "0": "重建索引有專門的方式（例如建立新索引），不是 --repair 的主要用途。",
-      "2": "版本升級後的資料格式相容性議題有專門的升級流程（例如 FCV 機制），不是靠 --repair 處理。",
-      "3": "--repair 是針對單一 mongod 實例的資料檔案，不是用來對整個 replica set 執行滾動重啟的工具。"
+      "0": "Rebuilding indexes has its own dedicated approach (e.g. creating new indexes) — that isn't --repair's primary purpose.",
+      "2": "Data-format compatibility concerns after a version upgrade have a dedicated upgrade process (e.g. the FCV mechanism) — they aren't handled via --repair.",
+      "3": "--repair targets a single mongod instance's data files — it isn't a tool for performing a rolling restart across an entire replica set."
     },
     "keywords": [
       "mongod --repair",
@@ -662,11 +662,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "既然 replica set 裡還有其他健康成員持有正確的資料，一般建議的作法是直接清空這個成員的資料目錄、讓它透過 initial sync 從其他健康成員重新完整複製一份資料，這樣比對可能已經損毀的檔案執行 --repair 更可靠、也更符合 replica set「有多份副本」的設計精神。",
+    "explanation": "Since other healthy members of the replica set still hold correct copies of the data, the generally recommended approach is to simply wipe that member's data directory and let it fully re-copy the data from another healthy member via initial sync — more reliable than running --repair against files that may already be corrupted, and more in keeping with the replica set's design philosophy of \"having multiple copies\".",
     "wrong_answer_explanations": {
-      "0": "--repair 是在沒有其他好的資料來源時的次選方案；replica set 裡已經有健康副本時，優先選擇重新同步而不是修復可能已經損毀的檔案。",
-      "2": "一個資料可能已經損毀的成員不應該被推上 Primary，這樣反而有把不正確的資料傳播出去的風險。",
-      "3": "不需要關閉整個 replica set，其他健康成員可以繼續服務，只需要處理這一個有問題的成員。"
+      "0": "--repair is the fallback option when there's no other good data source available; when a replica set already has a healthy copy, resyncing is preferred over repairing files that may already be corrupted.",
+      "2": "A member whose data may already be corrupted shouldn't be pushed up to Primary — doing so instead risks propagating incorrect data outward.",
+      "3": "There's no need to shut down the entire replica set — the other healthy members can continue serving; only this one problematic member needs to be handled."
     },
     "keywords": [
       "replica set recovery",
@@ -696,11 +696,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "getParameter 搭配 '*' 會回傳目前所有可查詢的 server parameter 及其目前值，適合在不確定確切參數名稱時先做一次全量查詢，再從結果裡找到需要的那一個；如果已經知道確切名稱，也可以用 { getParameter: 1, <paramName>: 1 } 只查單一參數。",
+    "explanation": "getParameter combined with '*' returns all currently queryable server parameters and their current values, suitable for a bulk query first when you're not sure of the exact parameter name, then finding the one you need in the results; if you already know the exact name, you can also query just a single parameter with { getParameter: 1, <paramName>: 1 }.",
     "wrong_answer_explanations": {
-      "1": "serverStatus() 回傳的是執行期效能/連線/記憶體等統計指標，不是可設定的 server parameter 值。",
-      "2": "currentOp() 列出目前正在執行的操作，跟 server parameter 設定無關。",
-      "3": "rs.conf() 是 replica set 的成員設定，不是 server 層級的參數。"
+      "1": "serverStatus() returns runtime performance/connection/memory statistics, not configurable server parameter values.",
+      "2": "currentOp() lists currently executing operations, unrelated to server parameter configuration.",
+      "3": "rs.conf() is replica set member configuration, not a server-level parameter."
     },
     "keywords": [
       "getParameter",

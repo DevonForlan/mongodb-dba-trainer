@@ -1,11 +1,13 @@
-"""M18C Practical DBA Evaluation：根據一次 Incident 嘗試的操作時間軸評分。
+"""M18C Practical DBA Evaluation: scores an incident attempt based on its action timeline.
 
-刻意跟 `app/services/readiness.py`（Certification Readiness）完全分開、不
-共用任何計算邏輯——這裡評的是「這一次事故處理得好不好」（診斷順序、有沒有
-先蒐證再動手、動手動對了沒、有沒有做不必要/有風險的操作、修復後有沒有驗證、
-最後有沒有真的恢復），不是考試分數或及格率。**明確不宣稱這是 MongoDB
-官方的 DBA 能力評分**——只是這個訓練工具自己的內部評估，供使用者看
-Post-Incident Review 用。
+Deliberately kept fully separate from `app/services/readiness.py` (Certification
+Readiness) and shares no scoring logic with it — this module grades "how well was
+this particular incident handled" (diagnosis order, whether evidence was gathered
+before acting, whether the actions taken were correct, whether unnecessary/risky
+actions were avoided, whether the fix was verified afterward, and whether the
+system actually recovered), not an exam score or pass rate. **Explicitly not
+claimed to be an official MongoDB DBA competency score** — it's just this
+trainer's own internal evaluation, shown to the user in the Post-Incident Review.
 """
 
 from __future__ import annotations
@@ -23,7 +25,7 @@ def evaluate_timeline(incident: dict, timeline: list[dict], success_conditions_m
 
     criteria = []
 
-    # 1. Diagnosis：第一個 action 之前，有沒有先做過至少一次 observation？
+    # 1. Diagnosis: was at least one observation made before the first action?
     first_action_index = action_indices[0] if action_indices else None
     diagnosed_first = first_action_index is None or any(i < first_action_index for i in observe_indices)
     criteria.append(
@@ -38,7 +40,7 @@ def evaluate_timeline(incident: dict, timeline: list[dict], success_conditions_m
         }
     )
 
-    # 2. Evidence Gathering：至少跑過 incident 要求的最小 observation 數量。
+    # 2. Evidence Gathering: at least the minimum number of observations this incident requires.
     min_observations = incident.get("min_observations_before_action", 1)
     enough_evidence = len(observe_indices) >= min_observations
     criteria.append(
@@ -49,7 +51,7 @@ def evaluate_timeline(incident: dict, timeline: list[dict], success_conditions_m
         }
     )
 
-    # 3. Correct Action：有沒有至少做過一個 incident 標記為「正解」的 action？
+    # 3. Correct Action: was at least one action marked as "correct" for this incident taken?
     correct_action_ids = set(incident.get("correct_action_ids", []))
     correct_action_taken = bool(correct_action_ids & actions_taken_ids) if correct_action_ids else True
     criteria.append(
@@ -64,7 +66,7 @@ def evaluate_timeline(incident: dict, timeline: list[dict], success_conditions_m
         }
     )
 
-    # 4. Avoided Unnecessary Risk：有沒有做過 incident 標記為 risky 的 action？
+    # 4. Avoided Unnecessary Risk: was any action marked as risky for this incident taken?
     risky_action_ids = set(incident.get("risky_action_ids", []))
     risky_taken = sorted(actions_taken_ids & risky_action_ids)
     criteria.append(
@@ -79,7 +81,7 @@ def evaluate_timeline(incident: dict, timeline: list[dict], success_conditions_m
         }
     )
 
-    # 5. Verification：最後一個 action 之後，有沒有再 observe 過一次確認結果？
+    # 5. Verification: was another observation made after the last action to confirm the outcome?
     last_action_index = action_indices[-1] if action_indices else None
     verified_after = last_action_index is None or any(i > last_action_index for i in observe_indices)
     criteria.append(
@@ -94,7 +96,7 @@ def evaluate_timeline(incident: dict, timeline: list[dict], success_conditions_m
         }
     )
 
-    # 6. Recovery：最終 success_conditions 有沒有真的達成。
+    # 6. Recovery: whether the success_conditions were actually met in the end.
     criteria.append(
         {
             "criterion": "Recovery",

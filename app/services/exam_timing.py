@@ -1,7 +1,9 @@
-"""Mock Exam 計時的純函式：算 deadline、剩餘秒數、是否逾時。
+"""Pure functions for mock exam timing: computing the deadline, remaining seconds, and whether time is up.
 
-Server 端一律用這裡的函式當唯一權威來源。前端倒數只是顯示用，reload 後一律
-重新呼叫 API、由這裡重新算一次 remaining_seconds，不會因為重新整理頁面就重置時間。
+The server side always treats the functions here as the single source of
+truth. The frontend countdown is display-only — after a reload, it always
+calls the API again and has remaining_seconds recomputed here, so refreshing
+the page never resets the clock.
 """
 
 from datetime import datetime, timedelta, timezone
@@ -10,7 +12,7 @@ SQLITE_DATETIME_FORMAT = "%Y-%m-%d %H:%M:%S"
 
 
 def now_utc_naive() -> datetime:
-    """目前時間（UTC，不帶 tzinfo），跟 SQLite `datetime('now')` 存的格式一致，方便直接比較。"""
+    """Current time (UTC, no tzinfo), matching the format SQLite `datetime('now')` stores, so they can be compared directly."""
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 

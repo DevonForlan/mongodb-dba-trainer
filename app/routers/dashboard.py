@@ -1,8 +1,9 @@
-"""Progress Dashboard：把既有的 Weakness / Daily Review / Mock Exam / 錯題本資料
-彙整成一個畫面，讓使用者打開就能一目了然目前準備進度。
+"""Progress Dashboard: rolls up existing Weakness / Daily Review / Mock Exam / mistake
+book data into a single view, so the user can see their overall prep progress at a glance.
 
-這裡不重新計算任何統計邏輯，全部重用既有 router/service 的函式——
-Dashboard 只是「排版」既有資料，不是另一套統計引擎。
+No statistics are recomputed here — everything reuses existing router/service
+functions. The dashboard just "lays out" existing data; it is not a separate
+stats engine.
 """
 
 from datetime import date
@@ -59,12 +60,15 @@ def get_dashboard_summary():
         question_bank_size = conn.execute(
             "SELECT COUNT(*) AS n FROM questions WHERE is_active = 1"
         ).fetchone()["n"]
-        # M15：Readiness 是「使用者掌握度」，Objective Coverage 是「題庫覆蓋度」——
-        # 兩個概念刻意不合併，見 app/services/readiness.py 開頭的說明。
+        # M15: Readiness measures "how well the user has mastered the material",
+        # while Objective Coverage measures "how much of the material the question
+        # bank covers" — these two concepts are deliberately kept separate, see the
+        # notes at the top of app/services/readiness.py.
         readiness_report = readiness.compute_readiness(conn).to_dict()
-        # M19A/M19C：Practical DBA Readiness 整合題庫以外的動手做證據
-        # （Command Trainer/Labs/Incident），跟上面的 Certification Readiness
-        # 是兩個獨立指標，見 app/services/practical_readiness.py 開頭的說明。
+        # M19A/M19C: Practical DBA Readiness folds in hands-on evidence outside the
+        # question bank (Command Trainer/Labs/Incident) — it's a separate metric from
+        # the Certification Readiness above, see the notes at the top of
+        # app/services/practical_readiness.py.
         practical = practical_readiness.compute_practical_readiness(conn)
         recommendations = practical_readiness.build_recommendations(practical)
     finally:
@@ -72,14 +76,15 @@ def get_dashboard_summary():
 
     mock_exam_history = get_mock_exam_history()[:5]
 
-    # Objective Coverage 不是另一套新演算法——直接重用 M10/M11 就有的
-    # app/services/curriculum.py 計算函式（讀 curriculum/certification_objectives.json +
-    # curriculum/question_objective_map.json），Dashboard 只是把既有數字排版出來。
+    # Objective Coverage isn't a new algorithm — it directly reuses the M10/M11
+    # app/services/curriculum.py computation (reading
+    # curriculum/certification_objectives.json + curriculum/question_objective_map.json);
+    # the dashboard just lays out the existing numbers.
     objective_coverage = curriculum.compute_overall_coverage()
 
-    # M19B：Command Trainer/Labs/Incidents 的目前狀態，直接重用各自既有的
-    # list/stats 函式（command_trainer.py/lab_engine.py/incident_engine.py），
-    # Dashboard 只是把既有資料多排一份摘要出來，不重新計算。
+    # M19B: current status of Command Trainer/Labs/Incidents, reusing each one's
+    # existing list/stats functions (command_trainer.py/lab_engine.py/incident_engine.py) —
+    # the dashboard just assembles another summary from existing data, no recomputation.
     command_trainer_stats = command_trainer.get_stats()
     labs_summary = lab_engine.list_labs()
     incidents_summary = incident_engine.list_incidents()

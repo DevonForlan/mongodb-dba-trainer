@@ -1,6 +1,7 @@
-"""M15 Certification Readiness API。單一 summary endpoint——`app/services/readiness.py`
-已經把 domain/objective 明細都放進同一份回應裡，不需要拆成好幾支零碎的 API。
-純 read-only：只查詢，不寫入任何學習資料。
+"""M15 Certification Readiness API. A single summary endpoint —
+`app/services/readiness.py` already packs domain/objective detail into one
+response, so there's no need to split this into several small APIs.
+Read-only: only queries, never writes any learning data.
 """
 
 from fastapi import APIRouter

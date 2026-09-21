@@ -1,8 +1,9 @@
-"""Weakness 分析 API。
+"""Weakness analysis API.
 
-沿用既有的 `topic_stats` view 算整體正確率，另外用 quiz_session_answers /
-mistake_book 補上「最近表現」與「是否重複答錯」兩個訊號，餵給
-app.services.weakness 算出可解釋的 weakness_score。
+Reuses the existing `topic_stats` view for overall accuracy, and adds two
+more signals from quiz_session_answers / mistake_book — "recent performance"
+and "repeated wrong answers" — feeding them into app.services.weakness to
+produce an explainable weakness_score.
 """
 
 from fastapi import APIRouter
@@ -14,7 +15,7 @@ router = APIRouter(prefix="/api/stats", tags=["stats"])
 
 
 def _recent_signal(conn, topic_id: int) -> tuple[int, int]:
-    """該 topic 最近 RECENT_WINDOW 次作答的 (attempted, correct)。"""
+    """(attempted, correct) over the last RECENT_WINDOW answers for this topic."""
     rows = conn.execute(
         """
         SELECT qsa.is_correct
@@ -32,7 +33,7 @@ def _recent_signal(conn, topic_id: int) -> tuple[int, int]:
 
 
 def _repeat_wrong_ratio(conn, topic_id: int) -> float:
-    """該 topic 已作答過的相異題目中，被重複答錯（wrong_count >= 2）的比例。"""
+    """Fraction of this topic's distinct attempted questions that have been repeatedly missed (wrong_count >= 2)."""
     distinct_attempted = conn.execute(
         """
         SELECT COUNT(DISTINCT qsa.question_id) AS n
@@ -58,9 +59,9 @@ def _repeat_wrong_ratio(conn, topic_id: int) -> float:
 
 
 def build_topic_stats(conn) -> list[dict]:
-    """回傳各 topic 的 weakness 統計，依 weakness_score 由高到低排序。
+    """Return weakness stats per topic, sorted by weakness_score descending.
 
-    沒有資料的 topic（weakness_score is None）排在最後面，而不是排在最前面。
+    Topics with no data (weakness_score is None) sort to the end, not the front.
     """
     rows = conn.execute(
         """
@@ -128,7 +129,7 @@ def get_topic_stats():
 
 @router.get("/weaknesses")
 def get_weaknesses():
-    """只回傳目前有明顯弱點的 topic（Weak 或 Moderate），依 weakness_score 由高到低排序。"""
+    """Return only topics with a notable current weakness (Weak or Moderate), sorted by weakness_score descending."""
     conn = get_connection()
     try:
         stats = build_topic_stats(conn)

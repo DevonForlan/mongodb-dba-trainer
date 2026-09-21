@@ -1,5 +1,5 @@
-"""M16A Command Trainer API：情境式 MongoDB 指令練習，跟 Certification Question
-Bank（/api/quiz 等）完全獨立的一套端點與資料表。"""
+"""M16A Command Trainer API: scenario-based MongoDB command practice, with its own
+endpoints and tables completely separate from the certification question bank (/api/quiz etc)."""
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel

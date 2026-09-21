@@ -1,26 +1,35 @@
-"""M15 Certification Readiness：一個 read-only、可解釋的內部學習指標引擎。
+"""M15 Certification Readiness: a read-only, explainable internal learning-indicator engine.
 
-**這不是官方考試分數，也不是及格機率。** MongoDB 沒有公開官方及格分數、domain
-配分比重、或「準備好了沒」的官方判定標準（見 `docs/certification-readiness-evidence.md`
-的調查紀錄）。這裡的每一個 signal、weight、threshold、gate 都是本專案自訂的
-`INTERNAL_HEURISTIC`，完整設計理由與公式見 `docs/readiness-model.md`——請兩份文件
-一起讀，不要只看程式碼就假設某個數字有官方依據。
+**This is not an official exam score, nor a pass probability.** MongoDB does
+not publish an official passing score, domain weighting, or an official
+standard for "ready or not" (see the investigation notes in
+`docs/certification-readiness-evidence.md`). Every signal, weight, threshold,
+and gate here is a project-specific `INTERNAL_HEURISTIC`; the full design
+rationale and formulas live in `docs/readiness-model.md` — read both documents
+together, don't assume a number has an official basis just from reading the code.
 
-設計上刻意避免 double counting：
-- **Mastery** 直接重用 `app/services/weakness.py` 的 `compute_weakness_score()`
-  （M5 既有的 Weakness Engine），不是另一套獨立的「正確率」計算。Practice
-  Accuracy / Domain Consistency / Weakness 這三個看起來像三件事，實際上都是
-  同一份 `quiz_session_answers` 資料的不同粒度投影（topic 級、domain 級彙總），
-  所以只算「一個」Mastery signal，不會被同一批資料重複加權三次。
-- **Domain Consistency** 不是額外加分項，而是 gate（`_critical_weakness_gate`）：
-  只要有任何攻讀量足夠的 Domain 落在 Weak，就會讓最終 level 降一級，不論
-  Mastery 平均分數多高。
-- **Review Discipline**（Daily Review 到期狀況 + Mistake Book 累積掌握度）是唯一
-  真正跟「正確率」無關的獨立訊號——它衡量的是「有沒有跟上自己的複習排程」，
-  不是「答對率」，所以不會跟 Mastery 重疊。
-- 只有 Mastery / Mock Exam / Exposure / Review 四個訊號進入加權總分；
-  Objective-level 的細節只用來產生 risks/recommendations，不會再疊加進總分
-  （否則同一份資料會在 topic/domain/objective 三個粒度上被算三次）。
+Deliberately designed to avoid double counting:
+- **Mastery** directly reuses `compute_weakness_score()` from
+  `app/services/weakness.py` (the existing M5 Weakness Engine), rather than a
+  separate independent "accuracy rate" calculation. Practice Accuracy /
+  Domain Consistency / Weakness look like three separate things, but they're
+  actually all different-granularity projections of the same
+  `quiz_session_answers` data (aggregated at the topic level, at the domain
+  level), so only "one" Mastery signal is computed — the same underlying data
+  is never weighted three separate times.
+- **Domain Consistency** is not an extra bonus signal — it's a gate
+  (`_critical_weakness_gate`): if any domain with enough attempts falls into
+  Weak, the final level is downgraded by one, regardless of how high the
+  average Mastery score is.
+- **Review Discipline** (Daily Review overdue status + accumulated Mistake
+  Book mastery) is the only signal that's genuinely independent of "accuracy" —
+  it measures whether the user has kept up with their own review schedule,
+  not their answer-correctness rate, so it never overlaps with Mastery.
+- Only four signals — Mastery / Mock Exam / Exposure / Review — feed into the
+  weighted total score; Objective-level detail is only used to generate
+  risks/recommendations and is never additionally folded into the total score
+  (otherwise the same data would be counted three times across the topic/
+  domain/objective granularities).
 """
 
 from __future__ import annotations
@@ -34,36 +43,38 @@ from app.services.review_schedule import classify_mistake_status
 from app.services.weakness import classify_level, compute_weakness_score
 
 # ---------------------------------------------------------------------------
-# Thresholds — 全部是 INTERNAL_HEURISTIC，理由見 docs/readiness-model.md
+# Thresholds — all INTERNAL_HEURISTIC, see docs/readiness-model.md for rationale
 # ---------------------------------------------------------------------------
 
 MIN_ATTEMPTED_INSUFFICIENT = 15
-"""總作答題數低於這個門檻：直接判定 Insufficient Evidence，不計算分數。"""
+"""Below this many total answered questions: classified directly as Insufficient Evidence, no score computed."""
 
 MIN_ATTEMPTED_FOR_DEVELOPING_CEILING = 30
 MIN_DOMAINS_FOR_DEVELOPING_CEILING = 5
-"""任一條件不滿足：即使分數再高，level 也封頂在 Developing。"""
+"""If either condition isn't met: level is capped at Developing no matter how high the score is."""
 
 MIN_MOCK_FOR_READY_CEILING = 3
-"""Mock Exam 場次低於這個門檻：level 封頂在 Nearly Ready，不能到 Ready。"""
+"""Below this many mock exam sessions: level is capped at Nearly Ready, cannot reach Ready."""
 
 CRITICAL_DOMAIN_MIN_SAMPLE = 5
-"""Domain 至少要有這麼多次作答，才有資格觸發 critical weakness gate
-（樣本太少不該讓一兩題把整個 Domain 判成 Weak）。"""
+"""A domain needs at least this many attempts before it's eligible to trigger the
+critical weakness gate (too small a sample shouldn't let one or two questions
+condemn an entire domain as Weak)."""
 
 LEVELS = ["Not Ready", "Developing", "Nearly Ready", "Ready"]
 
 READY_SCORE_THRESHOLD = 82.0
 NEARLY_READY_SCORE_THRESHOLD = 62.0
 DEVELOPING_SCORE_THRESHOLD = 40.0
-"""score 對應到未套用任何 gate 前的「原始 level」。"""
+"""Maps score to the "raw level" before any gates are applied."""
 
 WEIGHT_MASTERY = 0.40
 WEIGHT_MOCK = 0.25
 WEIGHT_EXPOSURE = 0.20
 WEIGHT_REVIEW = 0.15
-"""四個訊號的預設權重（合計 1.0）；Mock 訊號缺席時會按比例重新分配剩下三個權重，
-不會讓分數因為「還沒考過 Mock」被空白值強制歸零。"""
+"""Default weights for the four signals (sum to 1.0); when the Mock signal is
+absent, the remaining three weights are rescaled proportionally, so the score
+is never forced to zero just because no mock exam has been taken yet."""
 
 RELEVANCE_PRIORITY = {
     "exam_objective": 3,
@@ -71,8 +82,9 @@ RELEVANCE_PRIORITY = {
     "supporting_documentation": 1,
     "NEEDS_VERIFICATION": 0,
 }
-"""只用來排序 risks/recommendations 的優先順序（exam_objective 的缺口更值得先處理），
-不影響任何分數計算——NEEDS_VERIFICATION 沒有被當成 confirmed official scope。"""
+"""Used only to order risks/recommendations by priority (exam_objective gaps
+are worth addressing first) — does not affect any score calculation.
+NEEDS_VERIFICATION is not treated as confirmed official scope."""
 
 
 def _clamp(value: float, lo: float = 0.0, hi: float = 100.0) -> float:
@@ -86,7 +98,7 @@ class DomainReadiness:
     correct: int
     accuracy_rate: float | None
     weakness_score: float | None
-    level: str  # Weak / Moderate / Strong / Not Enough Data（沿用 M5 的分類字串）
+    level: str  # Weak / Moderate / Strong / Not Enough Data (reuses M5's classification strings)
 
 
 @dataclass
@@ -108,8 +120,9 @@ def _fetch_topic_domain_map(conn: sqlite3.Connection) -> dict[int, str]:
 
 
 def _fetch_all_answers(conn: sqlite3.Connection) -> list[sqlite3.Row]:
-    """一次撈出所有作答紀錄（含 question_code/topic_id），後續全部在 Python 裡彙總，
-    避免對 10 個 Domain / 31 個 Objective 各自下一輪 SQL 造成 N+1。
+    """Fetches every answer record (including question_code/topic_id) in one
+    query; everything downstream is aggregated in Python to avoid N+1 queries
+    from running a separate SQL round-trip per domain (10) / objective (31).
     """
     return conn.execute(
         """
@@ -309,8 +322,9 @@ def _apply_gates(
     mock_count: int,
     critical_weak_domains: list[str],
 ) -> tuple[str, list[str]]:
-    """回傳 (level, gate_notes)。gate_notes 說明是哪個 gate 造成 level 被限制/降級，
-    讓 UI 跟 recommendation 都能解釋「為什麼」，不是黑箱。
+    """Returns (level, gate_notes). gate_notes explain which gate capped or
+    downgraded the level, so both the UI and recommendations can explain "why"
+    instead of being a black box.
     """
     notes = []
     if total_attempted < MIN_ATTEMPTED_INSUFFICIENT:
@@ -456,7 +470,7 @@ def compute_readiness(conn: sqlite3.Connection) -> ReadinessReport:
     exposure_signal = _exposure_signal(domain_readiness)
 
     mastery_values = [d.weakness_score for d in domain_readiness if d.weakness_score is not None]
-    # Mastery = 100 - 平均 weakness_score（weakness_score 愈高愈弱，反過來就是掌握度）。
+    # Mastery = 100 - average weakness_score (a higher weakness_score means weaker, so this inverts it into a mastery measure).
     mastery_score = round(100.0 - (sum(mastery_values) / len(mastery_values)), 1) if mastery_values else None
 
     score = _weighted_score(mastery_score, mock_signal["score"], exposure_signal["score"], review_signal["score"])

@@ -1,6 +1,7 @@
-"""共用的 pytest fixture：在 tmp_path 建一份全新的暫時 SQLite 檔案（套用
-database/schema.sql），monkeypatch app.db.connection.DB_PATH 指過去。任何需要
-碰 DB 的測試都用這個 fixture，確保不會動到真實的 database/trainer.db。
+"""Shared pytest fixture: creates a brand-new temporary SQLite file under tmp_path
+(applying database/schema.sql), and monkeypatches app.db.connection.DB_PATH to
+point at it. Any test that needs to touch the DB uses this fixture, to make sure
+the real database/trainer.db is never touched.
 """
 
 import json
@@ -15,10 +16,12 @@ SCHEMA_PATH = Path(__file__).resolve().parent.parent / "database" / "schema.sql"
 
 
 def map_canonical_to_display(conn, question_id: int, displayed_options: list[str], canonical_indices: list[int]) -> list[int]:
-    """M12 起 start_quiz/start_mock_exam 回傳的 options 已經洗牌，DB 原始（canonical）
-    index 不再等於畫面上的 index。測試如果需要「提交正確答案」或「提交某個確定錯誤的
-    選項」，不能直接拿 correct_answer_json 的原始 index 當 selected 送出，要先用選項
-    文字反查在這次呈現（displayed_options）裡的實際位置。
+    """Since M12, the options returned by start_quiz/start_mock_exam have already been
+    shuffled, so the DB's original (canonical) index no longer matches the on-screen
+    index. If a test needs to "submit the correct answer" or "submit a known-wrong
+    option", it can't just send the raw index from correct_answer_json as `selected` —
+    it must first look up the option text's actual position in this presentation
+    (displayed_options).
     """
     row = conn.execute("SELECT options_json FROM questions WHERE id = ?", (question_id,)).fetchone()
     canonical_options = json.loads(row["options_json"])

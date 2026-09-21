@@ -1,6 +1,7 @@
-"""M18 Incident Simulator API：情境目錄、啟動、observe/act、resolve/abandon、
-reset。跟 Lab Framework 的端點（`app/routers/labs.py`）分開，但底層共用同一套
-Docker 執行/驗證邏輯（見 `app/services/incident_engine.py` 的說明）。"""
+"""M18 Incident Simulator API: scenario catalog, start, observe/act, resolve/abandon,
+reset. Separate from the Lab Framework endpoints (`app/routers/labs.py`), but shares
+the same underlying Docker execution/verification logic (see the notes in
+`app/services/incident_engine.py`)."""
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel

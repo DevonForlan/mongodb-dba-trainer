@@ -1,8 +1,10 @@
-"""M13 AI Tutor API。
+"""M13 AI Tutor API.
 
-只做三件事：開始/resume 對話、送一則訊息、讀對話歷史。所有 grounding（正確答案、
-objective、source_refs、verification_status……）都由 `app/services/ai_tutor.py`
-從後端資料重新查詢，這裡完全不接受、也不使用前端傳來的任何題目內容欄位。
+Only does three things: start/resume a conversation, send a message, read
+conversation history. All grounding (correct answer, objective, source_refs,
+verification_status, ...) is re-fetched from backend data by
+`app/services/ai_tutor.py` — this router never accepts or uses any
+question-content fields sent from the frontend.
 """
 
 from fastapi import APIRouter, HTTPException
@@ -24,20 +26,24 @@ class TutorMessageRequest(BaseModel):
 
 
 def _assert_mock_exam_allows_tutor(conn, session_id: int) -> None:
-    """Mock Exam 進行中（尚未交卷）一律禁止 AI Tutor，避免透過 Tutor 洩題。
-    交卷之後（finished_at 不為 NULL）才開放。非 mock_exam 模式不受這個限制。
+    """AI Tutor is always blocked while a Mock Exam is in progress (not yet
+    submitted), to prevent leaking answers through the Tutor. It's only
+    allowed after submission (finished_at is not NULL). Non-mock_exam modes
+    aren't subject to this restriction.
     """
     session = conn.execute("SELECT mode, finished_at FROM quiz_sessions WHERE id = ?", (session_id,)).fetchone()
     if session is None:
-        raise HTTPException(status_code=404, detail="quiz session 不存在")
+        raise HTTPException(status_code=404, detail="Quiz session not found")
     if session["mode"] == "mock_exam" and session["finished_at"] is None:
         raise HTTPException(status_code=403, detail="AI Tutor is available after the mock exam is submitted.")
 
 
 @router.post("/start")
 def start_tutor(req: StartTutorRequest):
-    """開始（或 resume）針對某一題的對話。同一個 (session_id, question_id) 永遠是同一個
-    conversation——回到同一題會看到先前對話，不同題目一定是不同 conversation。
+    """Start (or resume) the conversation for a given question. The same
+    (session_id, question_id) always maps to the same conversation — going
+    back to the same question shows the prior conversation, and a different
+    question is always a different conversation.
     """
     conn = get_connection()
     try:
@@ -73,7 +79,7 @@ def get_tutor_conversation(conversation_id: int):
             "SELECT id, quiz_session_id, question_id FROM tutor_conversations WHERE id = ?", (conversation_id,)
         ).fetchone()
         if conv is None:
-            raise HTTPException(status_code=404, detail="tutor conversation 不存在")
+            raise HTTPException(status_code=404, detail="Tutor conversation not found")
 
         _assert_mock_exam_allows_tutor(conn, conv["quiz_session_id"])
 
@@ -91,7 +97,7 @@ def get_tutor_conversation(conversation_id: int):
 @router.post("/{conversation_id}/message")
 def post_tutor_message(conversation_id: int, req: TutorMessageRequest):
     if not req.content or not req.content.strip():
-        raise HTTPException(status_code=400, detail="訊息內容不能是空的")
+        raise HTTPException(status_code=400, detail="Message content cannot be empty")
 
     conn = get_connection()
     try:
@@ -99,15 +105,17 @@ def post_tutor_message(conversation_id: int, req: TutorMessageRequest):
             "SELECT id, quiz_session_id, question_id FROM tutor_conversations WHERE id = ?", (conversation_id,)
         ).fetchone()
         if conv is None:
-            raise HTTPException(status_code=404, detail="tutor conversation 不存在")
+            raise HTTPException(status_code=404, detail="Tutor conversation not found")
 
         _assert_mock_exam_allows_tutor(conn, conv["quiz_session_id"])
 
         try:
             reply = ai_tutor.send_message(conn, conversation_id, req.content.strip())
         except ai_tutor.TutorUnavailableError:
-            # AI 失敗絕對不能影響 Quiz/Weakness/Mistake Book/Mock Exam/Dashboard——
-            # 這裡只是回一個友善訊息，使用者剛剛提交的訊息已經存進 DB，可以直接重試。
+            # An AI failure must never affect Quiz/Weakness/Mistake
+            # Book/Mock Exam/Dashboard — this just returns a friendly
+            # message; the user's just-submitted message is already saved to
+            # the DB, so they can simply retry.
             raise HTTPException(
                 status_code=503,
                 detail="AI Tutor is temporarily unavailable. Your quiz progress is unaffected.",

@@ -1,8 +1,9 @@
-"""M12 Question Variation & Randomization 測試。
+"""M12 Question Variation & Randomization tests.
 
-涵蓋純函式層級（app/services/question_variation.py）與跟 Quiz/Mock Exam/Daily Review/
-Weakness/Mistake Book 整合後的行為，全部使用 tests/conftest.py 的 temp_db fixture 或
-自建的暫時 sqlite，不碰真實 trainer.db。
+Covers both the pure-function layer (app/services/question_variation.py) and its
+integrated behavior with Quiz/Mock Exam/Daily Review/Weakness/Mistake Book — all
+using either tests/conftest.py's temp_db fixture or a self-built temporary
+sqlite, never touching the real trainer.db.
 """
 
 import json
@@ -13,7 +14,7 @@ from app.db.connection import get_connection
 from app.services import question_variation as qv
 
 # ---------------------------------------------------------------------------
-# 純函式層級（build_presentation / shuffle_options）
+# Pure-function layer (build_presentation / shuffle_options)
 # ---------------------------------------------------------------------------
 
 BASE = {
@@ -22,9 +23,9 @@ BASE = {
     "options": ["Primary", "Secondary", "Arbiter", "Hidden Secondary"],
     "correct_answer": [0],
     "wrong_answer_explanations": {
-        "1": "Secondary 一般只複寫資料，不接受一般 client 寫入。",
-        "2": "Arbiter 只參與投票，不儲存資料也不接受寫入。",
-        "3": "Hidden Secondary 對 client 隱藏，不接受一般寫入。",
+        "1": "A Secondary normally only replicates data and does not accept ordinary client writes.",
+        "2": "An Arbiter only participates in voting; it stores no data and does not accept writes.",
+        "3": "A Hidden Secondary is hidden from clients and does not accept ordinary writes.",
     },
 }
 
@@ -33,7 +34,7 @@ MULTI = {
     "question_text": "Which of the following can trigger an election?",
     "options": ["Primary unreachable", "rs.stepDown()", "Higher priority member joins", "Creating an index"],
     "correct_answer": [0, 1, 2],
-    "wrong_answer_explanations": {"3": "建索引是一般維運操作，不會觸發選舉。"},
+    "wrong_answer_explanations": {"3": "Creating an index is a routine operational action and does not trigger an election."},
 }
 
 VARIANTS = {
@@ -45,15 +46,15 @@ VARIANTS = {
         ],
         "answer_variants": ["The primary member"],
         "distractor_pool": [
-            {"text": "Delayed Secondary", "wrong_answer_explanation": "Delayed secondary 延遲複寫，也不接受一般寫入。"},
-            {"text": "Non-voting member", "wrong_answer_explanation": "Non-voting member 一樣不能成為 Primary 接受寫入。"},
+            {"text": "Delayed Secondary", "wrong_answer_explanation": "A delayed secondary replicates with a delay and also does not accept ordinary writes."},
+            {"text": "Non-voting member", "wrong_answer_explanation": "A non-voting member likewise cannot become Primary and accept writes."},
         ],
     }
 }
 
 
 def test_single_choice_shuffle_is_correct():
-    """洗牌後，正解永遠指向文字內容正確的選項，不管落在第幾個位置。"""
+    """After shuffling, the correct answer must always point at the option whose text is actually correct, no matter which position it lands in."""
     for seed in range(20):
         p = qv.build_presentation(
             question_code=BASE["question_code"],
@@ -68,7 +69,7 @@ def test_single_choice_shuffle_is_correct():
 
 
 def test_multiple_choice_shuffle_preserves_correct_set():
-    """複選題洗牌後，正解數量不變，且每個正解位置對應的文字都在原本正確集合裡。"""
+    """After shuffling a multiple-choice question, the count of correct answers stays the same, and the text at every correct-answer position is in the original correct set."""
     correct_texts = {MULTI["options"][i] for i in MULTI["correct_answer"]}
     for seed in range(20):
         p = qv.build_presentation(
@@ -85,9 +86,10 @@ def test_multiple_choice_shuffle_preserves_correct_set():
 
 
 def test_shuffle_does_not_change_which_concept_is_correct():
-    """跟 test_single_choice_shuffle_is_correct 語意相同，但明確用不同 seed 交叉驗證
-    「正解的語意」而不是位置——20 個 seed 裡至少要出現兩種不同的位置排列，
-    否則 shuffle 根本沒有真的在動。
+    """Semantically the same as test_single_choice_shuffle_is_correct, but explicitly
+    cross-checks across different seeds for "the meaning of the correct answer"
+    rather than its position — at least two different position arrangements must
+    appear across the 20 seeds, otherwise the shuffle isn't actually doing anything.
     """
     positions = set()
     for seed in range(20):
@@ -163,8 +165,10 @@ def test_distractor_pool_no_duplicate_options_in_one_presentation():
 
 
 def test_wrong_answer_explanations_match_option_identity():
-    """每個顯示位置的 wrong_answer_explanations 內容要跟該位置實際顯示的選項文字對得起來
-    （用 base 題目 + pool 兩邊各自的 explanation 反查，確認沒有版位錯位）。
+    """The wrong_answer_explanations content at every displayed position must match
+    the option text actually shown at that position (looks up the explanations
+    from both the base question and the pool, to confirm there's no positional
+    misalignment).
     """
     canonical_expl = {BASE["options"][int(k)]: v for k, v in BASE["wrong_answer_explanations"].items()}
     pool_expl = {d["text"]: d["wrong_answer_explanation"] for d in VARIANTS["TEST-001"]["distractor_pool"]}
@@ -194,8 +198,10 @@ def test_multiple_choice_option_count_unchanged_by_shuffle():
 
 
 def test_answer_variant_only_applied_when_single_correct_answer():
-    """MULTI 沒有配 answer_variants，但即使配了，多選題也不該套用（見 build_presentation
-    的 k == 1 限制）——這裡用一個帶 answer_variants 的假 variants dict 驗證複選題不受影響。
+    """MULTI has no answer_variants configured, but even if it did, a multiple-choice
+    question should never apply them (see the k == 1 restriction in
+    build_presentation) — this uses a fake variants dict with answer_variants to
+    verify multiple-choice questions are unaffected.
     """
     fake_variants = {
         MULTI["question_code"]: {
@@ -219,7 +225,7 @@ def test_validate_question_variant_flags_duplicate_distractor():
         "distractor_pool": [{"text": "Primary", "wrong_answer_explanation": "some reason here"}],
     }
     errors = qv.validate_question_variant("TEST-001", entry, BASE["options"])
-    assert any("重複" in e for e in errors)
+    assert any("duplicates" in e for e in errors)
 
 
 def test_validate_question_variant_flags_missing_explanation():
@@ -238,7 +244,7 @@ def test_variation_not_recommended_requires_reason():
 
 
 # ---------------------------------------------------------------------------
-# 真正的 pilot variants.json 內容驗證（結構層級）
+# Actual validation of the real pilot variants.json content (structural level)
 # ---------------------------------------------------------------------------
 
 
@@ -284,7 +290,7 @@ def test_pilot_covers_at_least_30_questions_across_all_10_domains():
 
 
 # ---------------------------------------------------------------------------
-# 跟 Quiz / Mock Exam / Daily Review / Mistake Book / Weakness 整合
+# Integration with Quiz / Mock Exam / Daily Review / Mistake Book / Weakness
 # ---------------------------------------------------------------------------
 
 
@@ -305,18 +311,19 @@ def test_quiz_start_and_answer_uses_variation_and_stays_correct(temp_db):
         conn.close()
 
     q = result["questions"][0]
-    correct_index = 0 if q["question_id"] % 2 == 0 else 1  # 隨便選一個，反正下面用回傳值判斷
+    correct_index = 0 if q["question_id"] % 2 == 0 else 1  # arbitrary choice; the returned value is what's actually checked below
     resp = submit_answer(session_id, AnswerRequest(question_id=q["question_id"], selected=[correct_index]))
     assert "is_correct" in resp
     assert isinstance(resp["correct_answer"], list)
-    # correct_answer 一定是「顯示座標系」裡有效的 index
+    # correct_answer must always be a valid index in the "display coordinate system"
     assert all(0 <= i < len(q["options"]) for i in resp["correct_answer"])
 
 
 def test_start_quiz_includes_question_metadata_for_ui(temp_db):
-    """M14：題目 metadata（domain/topic/difficulty/objective_id）要能直接從
-    /api/quiz/start 的回應拿到，前端才能顯示，不用另外呼叫 API 或自己猜。
-    objective_id 對 conftest 的假題目來說會是 None（UNMAPPED），這是預期行為。
+    """M14: question metadata (domain/topic/difficulty/objective_id) must be
+    directly available from the /api/quiz/start response, so the frontend can
+    display it without an extra API call or guessing it itself. objective_id will
+    be None (UNMAPPED) for conftest's fake questions — this is expected behavior.
     """
     from app.routers.quiz import StartQuizRequest, start_quiz
 
@@ -329,8 +336,10 @@ def test_start_quiz_includes_question_metadata_for_ui(temp_db):
 
 
 def test_reload_does_not_reshuffle_same_session(temp_db):
-    """同一個 session 呼叫兩次 start_quiz 邏輯等價於 reload：這裡直接驗證同一個
-    session_id 的 variation_seed 不變，且用它重算出的 presentation 也不變（deterministic）。
+    """Calling start_quiz twice for the same session is logically equivalent to a
+    reload: this directly verifies that the same session_id's variation_seed
+    stays unchanged, and the presentation recomputed from it also stays unchanged
+    (deterministic).
     """
     from app.routers.quiz import StartQuizRequest, start_quiz
 
@@ -347,18 +356,20 @@ def test_reload_does_not_reshuffle_same_session(temp_db):
         ).fetchone()["variation_seed"]
     finally:
         conn.close()
-    assert seed1 == seed2  # reload 讀到的是同一個 seed，重算出的 presentation 必然相同
+    assert seed1 == seed2  # reload reads back the same seed, so the recomputed presentation is necessarily identical
 
 
 def test_mistake_book_tracks_by_base_question_id_not_variant(temp_db):
-    """答錯同一題兩次（即使兩次 session 的 variation_seed 不同、呈現不同），
-    mistake_book 只會有一筆，wrong_count 累加，不會因為 presentation 不同產生多筆。
+    """Answering the same question wrong twice (even across two sessions with
+    different variation_seed and different presentations) should produce only one
+    mistake_book row with wrong_count accumulated — never multiple rows just
+    because the presentation differed.
     """
     from app.routers.quiz import AnswerRequest, StartQuizRequest, start_quiz, submit_answer
 
     r1 = start_quiz(StartQuizRequest(topic_ids=[1], count=1))
     q1 = r1["questions"][0]
-    submit_answer(r1["session_id"], AnswerRequest(question_id=q1["question_id"], selected=[999]))  # 故意答錯
+    submit_answer(r1["session_id"], AnswerRequest(question_id=q1["question_id"], selected=[999]))  # deliberately wrong answer
 
     r2 = start_quiz(StartQuizRequest(topic_ids=[1], count=1))
     q2 = r2["questions"][0]
@@ -376,8 +387,9 @@ def test_mistake_book_tracks_by_base_question_id_not_variant(temp_db):
 
 
 def test_weakness_counts_by_question_not_by_presentation(temp_db):
-    """Weakness 是從 quiz_session_answers 彙總，presentation 不是額外維度，
-    多次作答同一題只會累加 attempted，不會被當成不同題。
+    """Weakness is aggregated from quiz_session_answers, and presentation is not an
+    extra dimension — answering the same question multiple times only accumulates
+    attempted, never treated as different questions.
     """
     from app.routers.quiz import AnswerRequest, StartQuizRequest, start_quiz, submit_answer
     from app.routers.stats import build_topic_stats
@@ -405,15 +417,17 @@ def test_mock_exam_draws_unique_base_questions_not_inflated_by_variants(temp_db)
 
 
 def test_daily_review_can_use_different_presentation(temp_db):
-    """兩次 Daily Review（模擬兩個不同 session）對同一題，last_variant_index 機制至少
-    運作正常（不噴例外、有寫回 mistake_book），不強制斷言一定不同（那是 best-effort）。
+    """For the same question across two Daily Reviews (simulating two different
+    sessions), the last_variant_index mechanism should at least work normally (no
+    exception raised, written back to mistake_book) — this does not force an
+    assertion that they must differ (that's best-effort).
     """
     from app.routers.quiz import AnswerRequest, StartQuizRequest, start_quiz, submit_answer
     from app.routers.review import start_review
 
     r0 = start_quiz(StartQuizRequest(topic_ids=[1], count=1))
     q0 = r0["questions"][0]
-    submit_answer(r0["session_id"], AnswerRequest(question_id=q0["question_id"], selected=[999]))  # 製造錯題
+    submit_answer(r0["session_id"], AnswerRequest(question_id=q0["question_id"], selected=[999]))  # force a wrong answer
 
     conn = get_connection()
     try:
@@ -439,8 +453,9 @@ def test_daily_review_can_use_different_presentation(temp_db):
 
 
 def test_result_review_reproduces_original_presentation(temp_db):
-    """Mock Exam 交卷後的 review，跟作答當下看到的 correct_answer 位置必須一致
-    （因為兩者都是用同一個 session variation_seed 重算出來的）。
+    """The review after submitting a Mock Exam must show the same correct_answer
+    position that was seen at the time of answering (because both are recomputed
+    from the same session variation_seed).
     """
     from app.routers.mock_exam import finish_mock_exam, get_mock_exam_review, start_mock_exam
     from app.routers.quiz import AnswerRequest, submit_answer

@@ -14,11 +14,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "mongotop 以每個 collection（namespace）為單位，回報 mongod 花在讀取與寫入操作上的時間（read、write、total 欄位），因此能協助 DBA 找出讀寫時間集中在哪個 collection，藉此定位 I/O 熱點。",
+    "explanation": "mongotop reports, per collection (namespace), how much time mongod spends on read and write operations (the read, write, and total fields), helping a DBA find which collection is concentrating read/write time and thereby locate I/O hotspots.",
     "wrong_answer_explanations": {
-      "1": "伺服器層級的操作計數（inserts、queries、updates、deletes 等每秒次數）是 mongostat 的輸出內容，而不是 mongotop。",
-      "2": "replica set 成員狀態與投票組態屬於 rs.status() 的內容，mongotop 不回報這類資訊。",
-      "3": "索引使用統計並非 mongotop 的輸出項目；mongotop 只回報讀寫花費的時間，不涉及索引細節。"
+      "1": "Server-wide operation counts (inserts, queries, updates, deletes per second, etc.) are mongostat's output, not mongotop's.",
+      "2": "Replica set member state and voting configuration are the content of rs.status(); mongotop doesn't report that kind of information.",
+      "3": "Index usage statistics aren't part of mongotop's output; mongotop only reports time spent on reads and writes, not index details."
     },
     "keywords": [
       "mongotop",
@@ -49,11 +49,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "mongostat 的 `dirty` 表示 WiredTiger cache 中「已修改但尚未寫回磁碟」的資料所佔百分比，`used` 表示目前 WiredTiger cache 使用中的百分比，兩者都是描述 WiredTiger cache 的使用狀況，而不是磁碟容量或連線池。",
+    "explanation": "mongostat's `dirty` represents the percentage of the WiredTiger cache holding data that's been \"modified but not yet written back to disk\"; `used` represents the percentage of the WiredTiger cache currently in use. Both describe the WiredTiger cache's utilization, not disk capacity or the connection pool.",
     "wrong_answer_explanations": {
-      "1": "磁碟總容量的使用情形應該透過 dbStats／collStats 的 storageSize 或作業系統層級的磁碟監控工具查看，不是 mongostat 的 dirty/used 欄位。",
-      "2": "oplog 的時間窗口需要用 rs.printReplicationInfo() 之類的指令查看，與 mongostat 的 dirty/used 欄位無關。",
-      "3": "連線池的使用情形在 mongostat 中是由 conn（目前連線數）欄位呈現，而不是 dirty 或 used。"
+      "1": "Overall disk capacity usage should be checked via dbStats/collStats's storageSize or OS-level disk monitoring tools, not mongostat's dirty/used fields.",
+      "2": "The oplog time window needs to be checked with a command like rs.printReplicationInfo(), unrelated to mongostat's dirty/used fields.",
+      "3": "Connection pool usage in mongostat is shown by the conn (current connection count) field, not dirty or used."
     },
     "keywords": [
       "mongostat",
@@ -85,10 +85,10 @@
       0,
       1
     ],
-    "explanation": "conn 顯示目前開啟的連線總數，qr/qw 顯示等待讀取或寫入的排隊客戶端數量，兩者都直接反映連線與排隊壓力；當 qr/qw 持續升高，代表伺服器處理不過來，客戶端開始排隊等候。",
+    "explanation": "conn shows the total number of currently open connections, and qr/qw show the number of clients queued waiting to read or write — both directly reflect connection and queuing pressure; when qr/qw keep rising, it means the server can't keep up and clients are starting to queue.",
     "wrong_answer_explanations": {
-      "2": "dirty 反映的是 WiredTiger cache 中尚未寫回磁碟的資料比例，屬於記憶體／寫入壓力的指標，並非連線排隊狀況。",
-      "3": "flushes 記錄 WiredTiger checkpoint 的次數，屬於持久化（checkpoint）活動的指標，與連線排隊無直接關係。"
+      "2": "dirty reflects the percentage of data in the WiredTiger cache not yet written back to disk — a memory/write pressure indicator, not a connection-queuing condition.",
+      "3": "flushes records the number of WiredTiger checkpoints — a persistence (checkpoint) activity indicator, not directly related to connection queuing."
     },
     "keywords": [
       "mongostat",
@@ -119,11 +119,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "serverStatus 的 connections 區塊中，current 是目前使用中的連線數，available 是尚可建立的連線數上限剩餘量；當 available 趨近於零、current 維持在高檔，代表連線數正逼近伺服器（或 net.maxIncomingConnections 設定）的上限，需要評估連線池設定或擴充容量。",
+    "explanation": "In serverStatus's connections section, current is the number of connections currently in use, and available is how many more connections can still be opened before the limit; when available approaches zero while current stays high, it means the connection count is approaching the server's (or net.maxIncomingConnections's) limit, and connection pool settings or capacity should be evaluated.",
     "wrong_answer_explanations": {
-      "1": "WiredTiger cache 使用與逐出情形應觀察 serverStatus.wiredTiger.cache 底下的欄位（如 bytes_currently_in_cache、eviction 相關計數），而不是 connections 區塊。",
-      "2": "oplog 視窗大小需透過 rs.printReplicationInfo() 或 replSetGetStatus 查看，與 connections.available 無關。",
-      "3": "查詢是否使用 COLLSCAN 需要透過 explain() 或 profiler 的 planSummary 判斷，connections 欄位不會反映查詢計畫的選擇。"
+      "1": "WiredTiger cache usage and eviction should be observed via fields under serverStatus.wiredTiger.cache (like bytes_currently_in_cache, eviction-related counters), not the connections section.",
+      "2": "The oplog window size needs to be checked via rs.printReplicationInfo() or replSetGetStatus, unrelated to connections.available.",
+      "3": "Whether a query uses COLLSCAN needs to be judged via explain() or the profiler's planSummary; the connections field doesn't reflect query plan choices."
     },
     "keywords": [
       "serverStatus",
@@ -154,11 +154,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "collStats（或其現代替代方式 $collStats aggregation stage）針對單一 collection 回傳文件數、size、avgObjSize、storageSize，以及各索引大小（indexSizes）等細節，granularity 是 collection 層級；dbStats 則只提供整個資料庫的彙總數字，看不到單一 collection 的細節。",
+    "explanation": "collStats (or its modern alternative, the $collStats aggregation stage) returns, for a single collection, details like document count, size, avgObjSize, storageSize, and per-index sizes (indexSizes) — collection-level granularity; dbStats only provides aggregate numbers for the whole database, without visibility into a single collection's details.",
     "wrong_answer_explanations": {
-      "1": "dbStats 的 scale 參數只是改變回傳數值的單位（例如 bytes 改成 KB），granularity 仍然是整個資料庫層級，不會顯示單一 collection 的細節。",
-      "2": "mongostat 提供的是伺服器整體每秒操作次數等即時指標，並不提供 collection 的儲存空間或索引大小資訊。",
-      "3": "serverStatus 提供的是 mongod 行程層級的狀態（連線數、opcounters、WiredTiger cache 等），不包含個別 collection 的儲存統計。"
+      "1": "dbStats's scale parameter only changes the unit of the returned values (e.g. bytes to KB); the granularity remains whole-database level and doesn't show a single collection's details.",
+      "2": "mongostat provides real-time metrics like server-wide operations per second; it doesn't provide a collection's storage space or index size information.",
+      "3": "serverStatus provides mongod process-level status (connections, opcounters, WiredTiger cache, etc.), not individual collection storage statistics."
     },
     "keywords": [
       "collStats",
@@ -190,11 +190,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "Profiler 分為三個層級：0（關閉）、1（只記錄超過 slowms 門檻或符合 filter 條件的操作）、2（記錄所有操作）。Level 1 是預設在需要時最常使用的層級，因為它只捕捉「慢」的操作，減少不必要的紀錄與額外負擔。",
+    "explanation": "The profiler has three levels: 0 (off), 1 (records only operations exceeding the slowms threshold or matching a filter), and 2 (records every operation). Level 1 is the most commonly used level when needed, since it only captures \"slow\" operations, reducing unnecessary logging and overhead.",
     "wrong_answer_explanations": {
-      "1": "記錄「所有」操作而不論快慢，是 level 2 的行為，不是 level 1。",
-      "2": "完全關閉 profiling 是 level 0 的行為。",
-      "3": "level 1 並不限定只記錄寫入操作；只要操作（讀或寫）超過 slowms 門檻，或符合設定的 filter，就會被記錄。"
+      "1": "Recording \"every\" operation regardless of speed is level 2's behavior, not level 1's.",
+      "2": "Turning off profiling entirely is level 0's behavior.",
+      "3": "Level 1 isn't limited to recording only write operations; any operation (read or write) exceeding the slowms threshold, or matching the configured filter, gets recorded."
     },
     "keywords": [
       "profiler",
@@ -224,11 +224,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "啟用 profiler 之後，捕捉到的操作資料會寫入該資料庫底下的 system.profile collection，這是一個 capped collection（預設大小約 1MB），採先進先出方式循環覆寫，因此可以直接用 db.system.profile.find() 查詢。",
+    "explanation": "Once the profiler is enabled, the captured operation data is written to the system.profile collection within that database — a capped collection (default size about 1MB) that's overwritten in a first-in-first-out manner, so it can be queried directly with db.system.profile.find().",
     "wrong_answer_explanations": {
-      "1": "profiler 的資料是寫入 system.profile collection，而不是只寫進 log 檔；log 檔另外有 slow query 的日誌訊息，但 profiler 的詳細資料仍以 system.profile 為主。",
-      "2": "profiler 設定與資料是 per-database 的，system.profile 存在於每個被啟用 profiling 的資料庫中，並沒有一個跨資料庫共用的 admin.profileLog collection。",
-      "3": "system.profile 是一般的 capped collection，不是時間序列 (time-series) collection，也不會在分片叢集中自動於每個 shard 建立特殊的彙總 collection。"
+      "1": "The profiler's data is written to the system.profile collection, not only to the log file; the log file separately has slow-query log messages, but the profiler's detailed data still primarily lives in system.profile.",
+      "2": "Profiler settings and data are per-database; system.profile exists within each database that has profiling enabled — there's no shared, cross-database admin.profileLog collection.",
+      "3": "system.profile is an ordinary capped collection, not a time-series collection, and no special aggregate collection is automatically created on each shard in a sharded cluster."
     },
     "keywords": [
       "profiler",
@@ -258,11 +258,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "官方文件明確警告 level 2 會對效能造成顯著影響（每一個操作都要寫入 system.profile 及可能寫入 log），不建議長時間在 production 上開啟；正確做法是短時間開啟以蒐集所需資料，蒐集完立即改回 level 0 或 level 1，或改用 Atlas Query Profiler / Performance Advisor / $queryStats 等替代方案。",
+    "explanation": "The official documentation explicitly warns that level 2 has a noticeable performance impact (every operation must be written to system.profile and possibly to the log) and isn't recommended to leave running in production for extended periods; the correct approach is to enable it briefly to collect the needed data, then immediately switch back to level 0 or 1, or use an alternative like the Atlas Query Profiler / Performance Advisor / $queryStats.",
     "wrong_answer_explanations": {
-      "1": "level 2 需要對每一筆操作額外寫入 system.profile（並可能增加磁碟 I/O），官方文件明確指出這會造成顯著的效能負擔，並非「無成本」。",
-      "2": "profiler 並沒有依負載自動調整或節流的機制；level 設定是手動控制的，不會因為負載升高而自動改變。",
-      "3": "profiling level 本身不會依 appName 篩選；appName 只是記錄在 profiler 文件裡的其中一個欄位，若要限制範圍需另外搭配 filter 條件，而不是 level 2 本身內建的限制。"
+      "1": "Level 2 requires an extra write to system.profile for every single operation (and may increase disk I/O); the official documentation explicitly states this causes noticeable performance overhead, not that it's \"cost-free\".",
+      "2": "The profiler has no mechanism to automatically adjust or throttle based on load; the level setting is manually controlled and doesn't automatically change as load rises.",
+      "3": "The profiling level itself doesn't filter by appName; appName is just one of the fields recorded in a profiler document — limiting scope requires a separate filter condition, not something built into level 2 itself."
     },
     "keywords": [
       "profiler",
@@ -295,9 +295,9 @@
       1,
       3
     ],
-    "explanation": "planSummary 為 COLLSCAN 代表沒有使用索引、必須掃描整個 collection；docsExamined 遠大於 nreturned（50萬 vs 3）代表這個查詢效率很差，建立符合查詢條件的索引可以大幅降低需要檢查的文件數，讓查詢改用 IXSCAN。",
+    "explanation": "planSummary of COLLSCAN means no index was used and the entire collection had to be scanned; docsExamined being far larger than nreturned (500,000 vs. 3) means this query is very inefficient — creating an index matching the query condition could substantially reduce the number of documents that need to be examined, letting the query switch to IXSCAN.",
     "wrong_answer_explanations": {
-      "2": "即使掃描的文件都已經在 WiredTiger cache 中（不需要磁碟 I/O），逐一檢查 50 萬筆文件仍然需要消耗 CPU 時間，會反映在 profiler 的 millis 欄位上；「在 cache 中」不代表全表掃描沒有成本。"
+      "2": "Even if all the scanned documents were already in the WiredTiger cache (no disk I/O needed), examining 500,000 documents one by one still consumes CPU time, which shows up in the profiler's millis field; being \"in cache\" doesn't mean a full table scan has no cost."
     },
     "keywords": [
       "profiler",
@@ -328,11 +328,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "MongoDB 的 slowms 預設值是 100 毫秒；換句話說，在 profiling level 1 下，執行時間超過 100 毫秒的操作才會被視為「慢查詢」而記錄下來，這個門檻可以用 db.setProfilingLevel(1, { slowms: <值> }) 調整。",
+    "explanation": "MongoDB's default slowms value is 100 milliseconds; in other words, at profiling level 1, only operations taking longer than 100 milliseconds are considered \"slow queries\" and recorded — this threshold can be adjusted with db.setProfilingLevel(1, { slowms: <value> }).",
     "wrong_answer_explanations": {
-      "1": "1000 毫秒不是預設值，是比預設值寬鬆許多的門檻，會漏掉許多實際偏慢的操作。",
-      "2": "10 毫秒不是預設值，比官方預設的 100 毫秒嚴格，若真的設成這麼低，在忙碌系統中會記錄大量操作。",
-      "3": "500 毫秒同樣不是官方預設值。"
+      "1": "1000 milliseconds is not the default — it's a much looser threshold than default and would miss many operations that are actually slow.",
+      "2": "10 milliseconds is not the default — it's stricter than the official default of 100 milliseconds, and setting it this low would record a huge volume of operations on a busy system.",
+      "3": "500 milliseconds is likewise not the official default."
     },
     "keywords": [
       "profiler",
@@ -362,11 +362,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "page fault 上升、cache eviction 增加、且 cache 使用量長期貼近上限，是「working set 超出可用 cache 容量」的典型徵兆；官方效能調校指南建議此時檢查是否有缺少索引導致掃描過多資料，或文件過度肥大（bloated documents）佔用過多 working set，這些都會加重 cache 壓力。",
+    "explanation": "Rising page faults, increasing WiredTiger cache eviction rate, and cache usage staying near its limit long-term are the classic signs of \"the working set no longer fitting in available cache\"; the official performance-tuning guide recommends checking whether relevant indexes are missing (causing excessive scanning), or whether documents have become unnecessarily bloated and are taking up too much of the working set — both of which add to cache pressure.",
     "wrong_answer_explanations": {
-      "1": "投票成員數量奇偶與否是高可用性設計的考量（避免選舉平手），與 cache 逐出、page fault 沒有因果關係。",
-      "2": "oplog 大小與初始同步失敗屬於複寫層面的問題，需要查看 rs.printReplicationInfo() 等指標，並非 cache 逐出上升的直接原因。",
-      "3": "mongos 路由設定錯誤屬於分片叢集查詢路由的問題，與單一 mongod 上的 cache 使用率沒有直接關聯。"
+      "1": "Whether the number of voting members is even or odd is a high-availability design consideration (avoiding tied elections), with no causal relationship to cache eviction or page faults.",
+      "2": "Oplog size and initial sync failures are replication-layer issues that require checking metrics like rs.printReplicationInfo() — not a direct cause of rising cache eviction.",
+      "3": "Misconfigured mongos routing is a sharded-cluster query-routing issue, unrelated to cache usage on a single mongod."
     },
     "keywords": [
       "working set",
@@ -398,11 +398,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "官方文件的 bloated documents 反模式指出，文件變大會佔用更多 RAM／working set 空間，也代表每次讀寫需要搬動更多資料，進而拖慢效能；建議把不常一起存取的欄位拆到不同 collection，讓常用的核心文件維持精簡，working set 才容易留在記憶體中。",
+    "explanation": "The official documentation's bloated documents anti-pattern notes that larger documents take up more RAM/working set space, and also mean more data must be moved on every read or write, which slows performance down; the recommendation is to split infrequently-co-accessed fields into a different collection, keeping the frequently used core document lean so the working set can more easily stay in memory.",
     "wrong_answer_explanations": {
-      "1": "BSON 文件確實有 16MB 的大小上限，但這是單一文件的上限，並不是「文件不能成長」；集合層級也沒有在建立時鎖定文件大小的機制。",
-      "2": "文件成長本身不會觸發整個索引重建；索引只是需要視情況更新對應的索引項目，並非「每次更新都重建整個索引」。",
-      "3": "WiredTiger 雖然支援壓縮，但壓縮並不會讓所有文件在邏輯與快取層面變成「相同大小」；文件愈大，仍然需要更多空間與頻寬，效能影響依然存在。"
+      "1": "BSON documents do have a 16MB size limit, but that's a limit on a single document — it isn't that \"documents can't grow\"; there's also no mechanism that locks a document's size at collection-creation time.",
+      "2": "Document growth by itself doesn't trigger a full index rebuild; indexes just need their corresponding entries updated as needed, not \"a full rebuild on every update\".",
+      "3": "Although WiredTiger supports compression, compression doesn't make every document \"the same size\" logically or in cache; larger documents still require more space and bandwidth, so the performance impact remains."
     },
     "keywords": [
       "document growth",
@@ -433,11 +433,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "官方效能調校指南把「缺少索引導致大量 collection scan」列為常見的效能瓶頸，建議的解法是建立能支援該查詢篩選條件（以及排序需求）的索引，讓查詢改用 index scan，大幅減少需要檢查的文件數。",
+    "explanation": "The official performance-tuning guide lists \"missing index causing excessive collection scans\" as a common performance bottleneck, and recommends creating an index that supports the query's filter conditions (and sort requirement) so the query switches to an index scan, greatly reducing the number of documents examined.",
     "wrong_answer_explanations": {
-      "1": "調高 slowms 只是讓這個查詢不再被記錄成「慢查詢」，並不會讓查詢實際變快，問題依然存在，只是變得不可見。",
-      "2": "把 collection 改成 capped collection 會限制其大小並依插入順序覆寫舊資料，這通常會改變應用行為，並非解決「缺少索引」問題的正確做法。",
-      "3": "關閉 profiler 只是停止蒐集效能資料，並不會讓查詢本身變快，反而讓 DBA 更難觀察問題。"
+      "1": "Raising slowms only stops this query from being logged as a \"slow query\"; it doesn't actually make the query faster — the problem still exists, just becomes invisible.",
+      "2": "Turning the collection into a capped collection limits its size and overwrites old data by insertion order, which typically changes application behavior — not the correct way to solve a \"missing index\" problem.",
+      "3": "Disabling the profiler only stops collecting performance data; it doesn't make the query itself faster, and instead makes it harder for the DBA to observe the problem."
     },
     "keywords": [
       "missing index",
@@ -470,9 +470,9 @@
       1,
       3
     ],
-    "explanation": "working set 是指「經常被存取」的資料與索引，並不等於資料庫的全部資料；當 working set 大於可用的 WiredTiger cache 時，MongoDB 需要更頻繁地從磁碟讀取資料，延遲會因此增加。減少文件肥大（bloated documents）並建立有效的索引，能降低需要常駐記憶體的資料量，讓 working set 更容易完全放進 cache。",
+    "explanation": "The working set refers to \"frequently accessed\" data and indexes, and is not equal to the database's entire dataset; when the working set exceeds the available WiredTiger cache, MongoDB must read from disk more often, increasing latency. Reducing bloated documents and building effective indexes can lower the amount of data that needs to stay resident in memory, making it easier for the working set to fit entirely in cache.",
     "wrong_answer_explanations": {
-      "2": "working set 通常只是資料庫中「常被存取」的資料與索引子集，不需要等於整個資料庫的全部資料與索引大小；很多資料可能很少被查詢，不必常駐在 cache 中。"
+      "2": "The working set is usually just the subset of \"frequently accessed\" data and indexes in the database; it doesn't need to equal the entire database's data and index size — much data may rarely be queried and doesn't need to stay resident in cache."
     },
     "keywords": [
       "working set",
@@ -503,11 +503,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "docsExamined／nreturned 的比例反映的是查詢計畫需要檢查多少文件才能找到符合條件的結果，這與是否有合適的索引直接相關（COLLSCAN 或選錯索引都會讓比例偏高）。既然文件平均大小與 cache 指標都維持穩定，就可以排除「文件變大造成 working set 壓力」這個解釋，剩下最合理的原因是該查詢缺少或使用了不合適的索引。",
+    "explanation": "The docsExamined/nreturned ratio reflects how many documents the query plan needs to check to find matching results, which is directly related to whether a suitable index exists (COLLSCAN or choosing the wrong index both push this ratio up). Since average document size and cache metrics stayed stable, \"documents growing larger causing working set pressure\" can be ruled out as an explanation, leaving the most reasonable cause as that query lacking, or using an unsuitable, index.",
     "wrong_answer_explanations": {
-      "1": "docsExamined 是指查詢執行時實際檢查的文件『數量』，與單一文件的平均大小沒有直接換算關係；題目也說明文件平均大小維持穩定，因此不支持這個解釋。",
-      "2": "docsExamined／nreturned 是在執行查詢的節點（無論是 primary 或 secondary）上計算的查詢執行統計，並非「只在 secondary 上計算」，與複寫延遲無直接關聯。",
-      "3": "docsExamined 反映的是查詢實際掃描的文件數，不是連線排隊狀況；連線是否被佇列（qr/qw）需要另外從 mongostat 或 serverStatus 觀察。"
+      "1": "docsExamined refers to the \"number\" of documents actually examined during query execution, with no direct conversion relationship to a single document's average size; the question also states average document size stayed stable, so this explanation isn't supported.",
+      "2": "docsExamined/nreturned are query-execution statistics computed on whichever node executes the query (primary or secondary) — not \"computed only on secondaries\" — and have no direct relationship to replication lag.",
+      "3": "docsExamined reflects the number of documents actually scanned by a query, not connection-queuing status; whether connections are queued (qr/qw) needs to be observed separately via mongostat or serverStatus."
     },
     "keywords": [
       "missing index",
@@ -539,11 +539,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "db.currentOp() 回傳目前正在 mongod 上執行中的操作清單，內容包含 opid、secs_running、op 類型、ns、是否 waitingForLock 等欄位，是 DBA 用來找出長時間執行或被鎖住（blocking）操作的主要工具。",
+    "explanation": "db.currentOp() returns a list of operations currently in progress on the mongod instance, including fields like opid, secs_running, operation type, ns, and whether waitingForLock — the main tool a DBA uses to find long-running or blocked (locked) operations.",
     "wrong_answer_explanations": {
-      "1": "查看『過去』已完成的慢查詢紀錄，應該查詢 system.profile collection，而不是 currentOp（currentOp 只看「目前正在跑」的操作）。",
-      "2": "oplog 視窗大小需要用 rs.printReplicationInfo() 或 replSetGetStatus 查看，currentOp 不提供這項資訊。",
-      "3": "collection／索引的磁碟使用量是 collStats 或 dbStats 的職責，currentOp 只回傳操作進度資訊，不含儲存空間統計。"
+      "1": "To view \"historical\", already-completed slow query records, you should query the system.profile collection, not currentOp (currentOp only shows operations \"currently running\").",
+      "2": "The oplog window size needs to be checked with rs.printReplicationInfo() or replSetGetStatus; currentOp doesn't provide this information.",
+      "3": "Disk usage for a collection/its indexes is collStats's or dbStats's job; currentOp only returns operation-progress information, not storage statistics."
     },
     "keywords": [
       "currentOp",
@@ -573,11 +573,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "currentOp() 的輸出包含 active（是否正在執行）與 secs_running（已執行秒數）欄位，因此用 { active: true, secs_running: { $gt: 30 } } 這樣的 filter，可以精準找出「正在執行且已跑超過 30 秒」的操作，是官方文件示範的長時間操作查找方式。",
+    "explanation": "currentOp()'s output includes active (whether it's currently executing) and secs_running (seconds elapsed) fields, so a filter like { active: true, secs_running: { $gt: 30 } } precisely finds operations \"currently running and already running for more than 30 seconds\" — the way the official documentation demonstrates finding long-running operations.",
     "wrong_answer_explanations": {
-      "1": "opid 是操作的識別碼，不是執行時間；用 $gt: 30 比較 opid 的大小沒有意義，也篩選不出「執行超過 30 秒」的操作。",
-      "2": "ns 是 namespace（database.collection）字串欄位，不能用 $gt: 30 這種數值比較方式來篩選執行時間。",
-      "3": "client 欄位是連線來源資訊（如 IP:port），把它拿來跟字串 \"30\" 比對，並不能篩選出執行超過 30 秒的操作。"
+      "1": "opid is an operation's identifier, not its running time; comparing opid with $gt: 30 is meaningless and won't filter for \"running longer than 30 seconds\".",
+      "2": "ns is a namespace (database.collection) string field; it can't be filtered by running time using a numeric comparison like $gt: 30.",
+      "3": "The client field is connection-source information (like IP:port); comparing it to the string \"30\" won't filter for operations running longer than 30 seconds."
     },
     "keywords": [
       "currentOp",
@@ -609,9 +609,9 @@
       1,
       3
     ],
-    "explanation": "killOp() 需要先透過 currentOp() 或 $currentOp 取得目標操作的 opid；官方文件強調終止是「盡力而為」（best-effort），操作不一定會立即停止，某些內部操作也無法被終止；在分片叢集中，也可以在 mongos 上對跨多個 shard 的查詢下達 killOp。",
+    "explanation": "killOp() first requires obtaining the target operation's opid via currentOp() or the $currentOp aggregation stage; the official documentation emphasizes that termination is \"best-effort\" — the operation may not stop immediately, and some internal operations can't be killed at all; on a sharded cluster, killOp can also be issued on mongos to terminate a query spanning multiple shards.",
     "wrong_answer_explanations": {
-      "2": "官方文件明確警告只應該終止『使用者端發起』的操作，對於資料庫內部操作要極度謹慎，並不是可以隨意對任何內部操作使用 killOp，這麼做可能造成非預期的副作用。"
+      "2": "The official documentation explicitly warns that only \"user-initiated\" operations should be terminated, and extreme caution is needed for internal database operations — it isn't fine to use killOp freely on any internal operation, as doing so could cause unintended side effects."
     },
     "keywords": [
       "killOp",
@@ -641,11 +641,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "在 MongoDB 的結構化 JSON log 格式中，`s` 欄位代表 severity（嚴重等級），可能的值包含 F（Fatal）、E（Error）、W（Warning）、I（Informational）以及 D1 到 D5（Debug）。",
+    "explanation": "In MongoDB's structured JSON log format, the `s` field represents severity, with possible values including F (Fatal), E (Error), W (Warning), I (Informational), and D1 through D5 (Debug).",
     "wrong_answer_explanations": {
-      "1": "`c` 欄位代表 component（元件類別，例如 NETWORK、STORAGE、REPL），描述的是訊息所屬的功能區塊，不是嚴重等級。",
-      "2": "`ctx` 欄位記錄的是產生該訊息的執行緒（thread）名稱，屬於情境資訊，不是嚴重等級。",
-      "3": "`attr` 欄位是附加的鍵值對屬性，用來補充訊息的細節內容，不代表嚴重等級。"
+      "1": "The `c` field represents component (the functional category, e.g. NETWORK, STORAGE, REPL) — describing which functional area the message belongs to, not its severity.",
+      "2": "The `ctx` field records the name of the thread that produced the message — contextual information, not severity.",
+      "3": "The `attr` field holds additional key-value attributes supplementing the message's details — it doesn't represent severity."
     },
     "keywords": [
       "log messages",
@@ -675,11 +675,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "官方文件說明 verbosity（詳細程度）只影響 Informational 與 Debug（D1–D5）等級訊息的數量；Fatal、Error、Warning 等級的訊息無論 verbosity 設定為何，都一定會被記錄下來。",
+    "explanation": "The official documentation explains that verbosity only affects the volume of Informational and Debug (D1-D5) level messages; Fatal, Error, and Warning level messages are always logged regardless of the verbosity setting.",
     "wrong_answer_explanations": {
-      "1": "Fatal 等級訊息不受 verbosity 設定影響，一律會被記錄，並非 verbosity 主要控制的對象。",
-      "2": "Warning 等級訊息同樣不受 verbosity 控制，一律會被記錄。",
-      "3": "verbosity 並非對所有嚴重等級『一視同仁』地生效；Fatal、Error、Warning 這三個等級不受 verbosity 影響，只有 Informational 與 Debug 才會隨 verbosity 增減。"
+      "1": "Fatal-level messages aren't affected by the verbosity setting — they're always logged, and aren't the main target of verbosity control.",
+      "2": "Warning-level messages likewise aren't controlled by verbosity — they're always logged.",
+      "3": "Verbosity doesn't apply \"equally\" to every severity level; Fatal, Error, and Warning aren't affected by verbosity — only Informational and Debug scale with the verbosity setting."
     },
     "keywords": [
       "log verbosity",
@@ -711,9 +711,9 @@
       1,
       3
     ],
-    "explanation": "官方複寫故障排除指南列出的常見延遲成因包括：主從節點間的網路延遲或封包遺失、secondary 硬體（尤其磁碟 I/O）跟不上 primary 的寫入量、以及長時間執行的操作或大量批次寫入拖慢 oplog 套用速度，這些都應該是 DBA 優先檢查的方向。",
+    "explanation": "The official replication troubleshooting guide lists common causes of lag including: network latency or packet loss between the primary and secondary, the secondary's hardware (especially disk I/O) failing to keep up with the primary's write volume, and a long-running operation or large batch write slowing down oplog application on the secondary — these should all be priority areas for a DBA to check.",
     "wrong_answer_explanations": {
-      "2": "secondary 的可用連線數比 primary 多，只是連線容量的差異，並不是官方文件列出的複寫延遲成因，與 oplog 套用速度沒有直接關聯。"
+      "2": "The secondary having more available connection slots than the primary is just a difference in connection capacity — it isn't a cause of replication lag listed in the official documentation, and has no direct relationship to oplog application speed."
     },
     "keywords": [
       "replication lag",
@@ -743,11 +743,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "面對突然的連線被拒絕，合理的排查順序是先確認 mongod 行程本身是否還在執行、有沒有正確監聽在預期的 port 與 bindIp；接著查看 serverStatus 的 connections.current／available 與 net.maxIncomingConnections，確認是否已達連線數上限；最後再檢查是否有防火牆規則或網路設定異動導致連線被擋。這是循序漸進、由伺服器自身狀態往外圍網路排查的合理流程。",
+    "explanation": "Facing sudden connection-refused errors, a reasonable investigation order is to first confirm whether the mongod process is still running and correctly listening on the expected port/bindIp; then check serverStatus's connections.current/available and net.maxIncomingConnections to confirm whether the connection limit has been reached; and finally check for any firewall rule or network configuration changes blocking connections. This is a reasonable, step-by-step process moving from the server's own state outward to the surrounding network.",
     "wrong_answer_explanations": {
-      "1": "直接重建整個 replica set 是成本極高且具破壞性的做法，在還沒確認根本原因（行程狀態、連線數、防火牆）之前，不應該作為第一步。",
-      "2": "缺少索引造成的是查詢『變慢』，而不是連線『被拒絕』；explain() 對於診斷連線層級的問題沒有幫助。",
-      "3": "oplog 大小問題影響的是複寫延遲或初始同步，而不是新連線是否能被接受；把它當成連線被拒絕的預設原因並不合理。"
+      "1": "Rebuilding the entire replica set outright is an extremely costly and destructive approach, and shouldn't be the first step before confirming the root cause (process state, connection count, firewall).",
+      "2": "A missing index causes queries to \"slow down\", not connections to be \"refused\"; explain() doesn't help diagnose a connectivity-level problem.",
+      "3": "Oplog size problems affect replication lag or initial sync, not whether new connections can be accepted; treating it as the default cause of refused connections isn't reasonable."
     },
     "keywords": [
       "connectivity",
@@ -781,9 +781,9 @@
       1,
       3
     ],
-    "explanation": "連線可用額度趨近於零、WiredTiger cache 逐出與 page fault 在負載未明顯變化下持續上升、以及行程因作業系統檔案描述符（file descriptor）上限而無法開新連線，都是資源即將耗盡（連線、記憶體、檔案描述符）的典型徵兆，官方診斷 FAQ 與監控文件都提到需要留意這些指標。",
+    "explanation": "Available connection headroom approaching zero while current stays high, WiredTiger cache eviction and page faults steadily rising under an otherwise stable workload, and the process failing to open new connections because of the OS file descriptor (ulimit) limit are all classic signs of approaching resource exhaustion (connections, memory, file descriptors) — the official diagnostics FAQ and monitoring documentation both mention watching these indicators.",
     "wrong_answer_explanations": {
-      "2": "opcounters.query 是操作『次數』的累計計數器，與 nreturned（單筆查詢回傳的文件數）是不同層面的指標，兩者的組合變化並不是官方文件用來判斷資源耗盡的依據。"
+      "2": "opcounters.query is a cumulative counter of operation \"counts\", a different dimension of metric from nreturned (documents returned per query) — the combination of the two isn't a basis the official documentation uses to judge resource exhaustion."
     },
     "keywords": [
       "resource exhaustion",
@@ -815,11 +815,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "官方診斷 FAQ 指出，作業系統預設的 TCP keepalive 時間（例如 Linux 常見的 7200 秒／2 小時）對 MongoDB 而言太長，建議調整為 120 秒左右，讓系統能更快偵測到已經失效的連線；如果這個設定沒有在所有相關主機上一致調整，就可能出現間歇性、看似無網路問題卻仍然斷線的情形。",
+    "explanation": "The official diagnostics FAQ notes that the operating system's default TCP keepalive time (e.g. the common Linux default of 7200 seconds/2 hours) is too long for MongoDB's purposes, and recommends adjusting it to around 120 seconds so the system can detect dead connections faster; if this setting isn't consistently adjusted across all relevant hosts, intermittent disconnections can occur that look like there's no network problem.",
     "wrong_answer_explanations": {
-      "1": "slowms 是資料庫 profiler 用來判斷『慢查詢』的門檻，與 TCP 連線的建立或保持機制無關。",
-      "2": "wiredTigerCacheSizeGB 控制的是 WiredTiger 儲存引擎的記憶體快取大小，與作業系統層級的 TCP socket 緩衝區或連線存活機制無關。",
-      "3": "oplogMinRetentionHours 是控制 oplog 最少保留時間的設定，用來避免複寫視窗過小，並不是控制連線重試次數的參數。"
+      "1": "slowms is the threshold the database profiler uses to determine \"slow queries\" — unrelated to how TCP connections are established or kept alive.",
+      "2": "wiredTigerCacheSizeGB controls the WiredTiger storage engine's memory cache size — unrelated to OS-level TCP socket buffers or connection-keepalive mechanisms.",
+      "3": "oplogMinRetentionHours controls the minimum oplog retention time, used to avoid too small a replication window — it isn't a parameter controlling connection retry counts."
     },
     "keywords": [
       "connectivity",
@@ -850,11 +850,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "count 是文件數，avgObjSize 是平均文件大小（bytes），storageSize 是資料實際佔用的儲存空間，totalIndexSize 是所有索引加總的大小；1073741824 大約是 3221225472 的三分之一，代表索引開銷大約是資料儲存空間的三分之一，這是判斷索引是否過度肥大、或評估容量規劃時常用的比例讀法。",
+    "explanation": "count is the document count, avgObjSize is the average document size (bytes), storageSize is the actual storage space the data occupies, and totalIndexSize is the combined size of all indexes; 1073741824 is roughly one-third of 3221225472, meaning index overhead is roughly one-third of the data storage size — a ratio commonly used to judge whether indexes have become excessively bloated, or for capacity planning.",
     "wrong_answer_explanations": {
-      "1": "totalIndexSize 是 1073741824 bytes（約 1GB），大於 0，代表確實存在索引，不是零索引。",
-      "2": "avgObjSize 才是平均文件大小（512 bytes），5000000 是 count（文件數量），兩者是不同的欄位。",
-      "3": "stats() 只回傳目前的靜態統計快照，不會顯示是否正在執行背景重建索引之類的進行中操作。"
+      "1": "totalIndexSize is 1073741824 bytes (about 1GB), greater than 0, meaning indexes do exist — it isn't zero indexes.",
+      "2": "avgObjSize is the average document size (512 bytes); 5000000 is count (the document count) — they're different fields.",
+      "3": "stats() only returns a static statistics snapshot at the current moment; it doesn't show whether an in-progress operation like a background index rebuild is happening."
     },
     "keywords": [
       "collection stats",
@@ -885,11 +885,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "db.stats()（不指定 collection）回傳整個資料庫層級的彙總統計，包含 collections 數量、dataSize、indexSize 等；db.<collection>.stats() 則只針對單一 collection 統計，範圍不同。",
+    "explanation": "db.stats() (without specifying a collection) returns aggregate statistics at the whole-database level, including the number of collections, dataSize, indexSize, etc.; db.<collection>.stats() only gives statistics for a single collection — a different scope.",
     "wrong_answer_explanations": {
-      "1": "db.orders.stats() 只回傳 orders 這一個 collection 的統計，不是整個資料庫層級的彙總。",
-      "2": "getCollectionNames() 只列出集合名稱清單，不含容量/大小統計。",
-      "3": "rs.status() 是 replica set 成員狀態，跟資料庫容量統計無關。"
+      "1": "db.orders.stats() only returns statistics for the single orders collection, not an aggregate at the whole-database level.",
+      "2": "getCollectionNames() only lists collection names, without capacity/size statistics.",
+      "3": "rs.status() is replica set member status, unrelated to database capacity statistics."
     },
     "keywords": [
       "db.stats",

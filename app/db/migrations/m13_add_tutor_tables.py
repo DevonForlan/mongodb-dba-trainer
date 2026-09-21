@@ -1,10 +1,11 @@
-"""M13 AI Tutor：對既有 `database/trainer.db` 新增 `tutor_conversations` /
-`tutor_messages` 兩個資料表。
+"""M13 AI Tutor: adds two tables, `tutor_conversations` and `tutor_messages`,
+to the existing `database/trainer.db`.
 
-Idempotent：用 `CREATE TABLE IF NOT EXISTS` / 手動檢查 index 是否存在，可以重複執行。
-不修改、不刪除任何既有資料表或資料列。
+Idempotent: uses `CREATE TABLE IF NOT EXISTS` and manually checks whether the index already
+exists, so this can be run more than once safely. Never modifies or deletes any existing
+tables or rows.
 
-執行：python -m app.db.migrations.m13_add_tutor_tables
+Run: python -m app.db.migrations.m13_add_tutor_tables
 """
 
 from app.db.connection import get_connection

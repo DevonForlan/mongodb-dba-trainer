@@ -1,18 +1,23 @@
-"""M17B Security Lab 專用、獨立的 Docker 環境控制層。
+"""M17B Security Lab's dedicated, standalone Docker environment control layer.
 
-跟 M16C/M17A/M17C 共用的 replica set lab（`app/services/docker_lab.py`）刻意
-分開成完全獨立的 compose project/container/volume/port——因為 Security Lab
-需要示範真的認證失敗與 SCRAM，這個節點必須從一開始就用 `--auth` 啟動；如果
-直接把 `--auth` 加到共用的 replica set 上，會讓 M16C/M17A/M17C 既有、已測試
-過的每一個 mongosh/mongodump/mongorestore 呼叫都需要額外帶使用者名稱密碼，
-牽動範圍跟風險不成比例（這是跟使用者確認過的架構決策）。
+Deliberately kept as a completely separate compose project/container/volume/
+port from the replica set lab shared by M16C/M17A/M17C (`app/services/docker_lab.py`) —
+because the Security Lab needs to demonstrate real authentication failures and
+SCRAM, this node must be started with `--auth` from the very beginning; if
+`--auth` were added directly to the shared replica set, every existing,
+already-tested mongosh/mongodump/mongorestore call in M16C/M17A/M17C would
+need to additionally pass a username and password, which is a disproportionate
+amount of blast radius and risk for the change (this was an architectural
+decision confirmed with the user).
 
-安全原則跟 docker_lab.py 一致：所有函式先檢查 is_docker_available()；
-reset 只刪除這個 compose project 自己的 volume（security_data），完全不會碰
-`database/trainer.db`，也不會碰 M16C/M17A/M17C 用的另一個 Docker 環境。
+Safety principles are the same as docker_lab.py: every function checks
+is_docker_available() first; reset only deletes this compose project's own
+volume (security_data), and never touches `database/trainer.db` nor the
+separate Docker environment used by M16C/M17A/M17C.
 
-`ROOT_USERNAME`/`ROOT_PASSWORD` 只是本機 lab 固定示範用的假帳密，不是真的
-公司帳密，不應該用在任何真實系統上。
+`ROOT_USERNAME`/`ROOT_PASSWORD` are just a fixed fake credential for local lab
+demo purposes — not a real company credential, and should never be used on
+any real system.
 """
 
 from __future__ import annotations
@@ -30,13 +35,13 @@ ROOT_PASSWORD = "labadminpass123"
 
 
 class DockerUnavailableError(Exception):
-    """Docker daemon 沒有在跑，或 docker CLI 不存在。"""
+    """The Docker daemon isn't running, or the docker CLI doesn't exist."""
 
 
 def is_docker_available(timeout: float = 25.0) -> bool:
-    """跟 `docker_lab.is_docker_available()` 同理（M17.5 live 驗證時實測到
-    `docker info` 偶爾要 20 秒以上才回應）——5 秒 timeout 會把「還在忙」誤判成
-    「不可用」。"""
+    """Same reasoning as `docker_lab.is_docker_available()` (M17.5 live
+    verification found that `docker info` can occasionally take 20+ seconds to
+    respond) — a 5-second timeout would misclassify "still busy" as "unavailable"."""
     try:
         result = subprocess.run(["docker", "info"], capture_output=True, timeout=timeout, text=True)
         return result.returncode == 0
@@ -69,8 +74,8 @@ def stop_lab() -> dict:
 
 
 def reset_lab() -> dict:
-    """只刪除這個 compose project 自己的 volume，不會碰 trainer.db，也不會碰
-    M16C/M17A/M17C 用的 replica set 環境。"""
+    """Only deletes this compose project's own volume — never touches
+    trainer.db, nor the replica set environment used by M16C/M17A/M17C."""
     _require_docker()
     result = _compose("down", "-v", timeout=60)
     return {"ok": result.returncode == 0, "stdout": result.stdout.strip(), "stderr": result.stderr.strip()}
@@ -91,8 +96,9 @@ def get_status() -> dict:
 
 
 def run_mongosh_as_root(js_expr: str, timeout: float = 20.0) -> dict:
-    """用 bootstrap 好的 root 帳號（labadmin）連線執行 mongosh 指令——給
-    createUser/createRole/grantRolesToUser 這類需要管理權限的操作用。"""
+    """Connects using the bootstrapped root account (labadmin) to run a mongosh
+    command — for operations that need admin privileges, like createUser/
+    createRole/grantRolesToUser."""
     _require_docker()
     cmd = [
         "docker", "exec", CONTAINER, "mongosh", "--quiet",
@@ -107,10 +113,13 @@ def run_mongosh_as_root(js_expr: str, timeout: float = 20.0) -> dict:
 
 
 def run_mongosh_as_user(username: str, password: str, js_expr: str, timeout: float = 20.0) -> dict:
-    """用指定的（非 root）使用者帳密連線——用來示範「這個使用者的權限夠不夠」，
-    或刻意用錯密碼示範認證失敗。回傳的 `ok`/`stderr` 直接反映 mongosh 的連線/
-    執行結果，失敗（例如 Authentication failed / not authorized）本身就是這個
-    練習要觀察的教學內容，不是這個函式的錯誤。"""
+    """Connects using the given (non-root) user credentials — used to
+    demonstrate whether this user's privileges are sufficient, or to
+    deliberately use the wrong password to demonstrate an authentication
+    failure. The returned `ok`/`stderr` directly reflects mongosh's
+    connection/execution result — a failure (e.g. Authentication failed / not
+    authorized) is itself the teaching content this exercise is meant to
+    surface, not an error in this function."""
     _require_docker()
     cmd = [
         "docker", "exec", CONTAINER, "mongosh", "--quiet",

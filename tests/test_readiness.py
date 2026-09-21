@@ -1,9 +1,11 @@
-"""M15 Certification Readiness 測試。
+"""M15 Certification Readiness tests.
 
-不用 tests/conftest.py 的 `temp_db`（那個 fixture 只建 2 個 topic，測不出「10 個
-Domain 裡有幾個被攻讀過」這種 gate），改用這裡自建的 10-domain 暫時 SQLite，
-才能真正建構 Scenario A-D 這種需要多 Domain、多 Mock Exam 的情境。全部測試都在
-自己建立的暫時檔案上跑，不會碰真實 database/trainer.db。
+Doesn't use tests/conftest.py's `temp_db` (that fixture only creates 2 topics,
+which can't test a gate like "how many of the 10 Domains have been studied") —
+instead uses a 10-domain temporary SQLite built here, so Scenario A-D situations
+that genuinely need multiple Domains and multiple Mock Exams can actually be
+constructed. All tests run on their own self-built temporary file and never
+touch the real database/trainer.db.
 """
 
 import json
@@ -16,7 +18,7 @@ import pytest
 from app.services import readiness
 
 SCHEMA_PATH = Path(__file__).resolve().parent.parent / "database" / "schema.sql"
-DOMAINS = [f"Domain{i}" for i in range(1, 11)]  # 10 個 Domain，湊足 exposure/gate 測試需要的數量
+DOMAINS = [f"Domain{i}" for i in range(1, 11)]  # 10 Domains, enough to cover what the exposure/gate tests need
 
 
 @pytest.fixture()
@@ -34,7 +36,7 @@ def db(tmp_path):
         )
         topic_id = conn.execute("SELECT id FROM topics WHERE code = ?", (f"T{i}",)).fetchone()[0]
         ids = []
-        for q in range(1, 21):  # 每個 domain 準備 20 題可用
+        for q in range(1, 21):  # prepare 20 available questions per domain
             code = f"{domain}-{q:03d}"
             conn.execute(
                 """
@@ -52,8 +54,10 @@ def db(tmp_path):
 
 
 def _answer(conn, question_ids, n_correct, n_wrong, mode="practice"):
-    """建一個 quiz_session，直接寫入 n_correct+n_wrong 筆作答紀錄（is_correct 直接指定，
-    不透過 quiz.py 的 submit_answer，因為這裡測的是 readiness 彙總邏輯，不是作答流程本身）。
+    """Creates a quiz_session and directly writes n_correct+n_wrong answer records
+    (is_correct is specified directly, without going through quiz.py's
+    submit_answer, since what's being tested here is the readiness aggregation
+    logic, not the answering flow itself).
     """
     ids = question_ids[: n_correct + n_wrong]
     assert len(ids) >= n_correct + n_wrong, "question pool too small for this scenario"
@@ -89,7 +93,7 @@ def _mistake(conn, question_id, mastered=False, consecutive_correct=0, overdue=F
 
 
 # ---------------------------------------------------------------------------
-# 1. 無學習資料
+# 1. No learning data
 # ---------------------------------------------------------------------------
 
 
@@ -100,7 +104,7 @@ def test_no_data_is_insufficient_evidence(db):
 
 
 # ---------------------------------------------------------------------------
-# 2. 少量高分不可直接 Ready / Scenario A
+# 2. A small amount of high scores must not directly reach Ready / Scenario A
 # ---------------------------------------------------------------------------
 
 
@@ -113,13 +117,13 @@ def test_scenario_a_small_sample_is_insufficient(db):
 
 def test_small_sample_above_insufficient_floor_cannot_reach_ready(db):
     conn, qids = db
-    _answer(conn, qids["Domain1"], n_correct=20, n_wrong=0)  # >15 但遠低於 30 題/5 domain 門檻
+    _answer(conn, qids["Domain1"], n_correct=20, n_wrong=0)  # >15 but far below the 30-question/5-domain threshold
     report = readiness.compute_readiness(conn)
-    assert report.level in ("Developing",)  # 封頂，不能是 Nearly Ready / Ready
+    assert report.level in ("Developing",)  # capped — must not be Nearly Ready / Ready
 
 
 # ---------------------------------------------------------------------------
-# 3. 足量高分 readiness 提升 / Scenario B
+# 3. Sufficient high scores raise readiness / Scenario B
 # ---------------------------------------------------------------------------
 
 
@@ -154,7 +158,7 @@ def test_scenario_c_critical_weak_domain_blocks_ready(db):
 
 
 # ---------------------------------------------------------------------------
-# 5/6/7. Mock exam count 對 confidence / ceiling / trend 的影響
+# 5/6/7. The effect of mock exam count on confidence / ceiling / trend
 # ---------------------------------------------------------------------------
 
 
@@ -176,7 +180,7 @@ def test_one_mock_exam_is_limited_confidence(db):
     report = readiness.compute_readiness(conn)
     assert report.signals["mock_exam"]["count"] == 1
     assert "one mock exam" in report.signals["mock_exam"]["trend"].lower()
-    assert report.level == "Nearly Ready"  # 仍然沒到 3 場，封頂
+    assert report.level == "Nearly Ready"  # still hasn't reached 3 exams, so it's capped
 
 
 def test_multiple_stable_high_mocks_is_positive_signal(db):
@@ -260,9 +264,10 @@ def test_unattempted_domain_is_a_risk(db):
 
 
 def test_objective_readiness_uses_confidence_aware_scoring():
-    """用真實題庫的 question_code（例如 SHARD-001）確認 objective 彙總抓得到
-    objective_id，且低樣本數時 classify_level 仍然是 Not Enough Data（不會因為
-    1 題答對就宣稱 Strong）。
+    """Uses a real question bank question_code (e.g. SHARD-001) to confirm the
+    objective aggregation can pick up objective_id, and that with a low sample
+    size classify_level is still Not Enough Data (it won't claim Strong just
+    because 1 question was answered correctly).
     """
     from app.services import curriculum
 
@@ -270,7 +275,7 @@ def test_objective_readiness_uses_confidence_aware_scoring():
     assert "SHARD-001" in all_questions
     assert all_questions["SHARD-001"]["objective_id"] == "DBA-SHARD-001"
 
-    # 1 題正確也不該被判定 Strong —— 直接用 weakness 引擎驗證這個既有規則仍然成立
+    # 1 correct question should also not be judged Strong — directly verify this existing rule still holds using the weakness engine
     from app.services.weakness import classify_level, compute_weakness_score
 
     score = compute_weakness_score(attempted=1, correct=1)
@@ -302,7 +307,7 @@ def test_level_mapping_matches_thresholds():
 
 
 # ---------------------------------------------------------------------------
-# 17. Recommendation 有依據
+# 17. Recommendations are grounded in evidence
 # ---------------------------------------------------------------------------
 
 
@@ -323,15 +328,17 @@ def test_recommendations_are_grounded_in_actual_signals(db):
 
 
 # ---------------------------------------------------------------------------
-# 18. 不 double count mistake + weakness
+# 18. mistake + weakness must not be double counted
 # ---------------------------------------------------------------------------
 
 
 def test_review_signal_and_mastery_signal_are_independent(db):
-    """答錯的題目同時進了 mistake_book 又算進 mastery——這是預期的（同一個事實，
-    兩個不同維度各自解讀），但兩個訊號不能被同一個 weight 重複疊加：mastery 只吃
-    accuracy，review 只吃 mistake_book 的 mastered/overdue 狀態，兩者的 weight
-    (0.40 vs 0.15) 各自獨立，總和不超過 1.0。
+    """A wrong answer both goes into mistake_book and counts toward mastery — this
+    is expected (the same fact, interpreted separately by two different
+    dimensions), but the two signals must not be double-stacked under the same
+    weight: mastery only consumes accuracy, review only consumes mistake_book's
+    mastered/overdue status, and their weights (0.40 vs 0.15) are each
+    independent, summing to no more than 1.0.
     """
     total_weight = (
         readiness.WEIGHT_MASTERY + readiness.WEIGHT_MOCK + readiness.WEIGHT_EXPOSURE + readiness.WEIGHT_REVIEW
@@ -340,7 +347,7 @@ def test_review_signal_and_mastery_signal_are_independent(db):
 
 
 # ---------------------------------------------------------------------------
-# 19. Dashboard readiness 整合
+# 19. Dashboard readiness integration
 # ---------------------------------------------------------------------------
 
 
@@ -354,7 +361,7 @@ def test_dashboard_summary_includes_readiness(temp_db):
 
 
 # ---------------------------------------------------------------------------
-# 20. 真實 DB 不被修改（readiness 是 read-only）
+# 20. The real DB is never modified (readiness is read-only)
 # ---------------------------------------------------------------------------
 
 

@@ -14,11 +14,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "當單一伺服器的資料量或負載已經超出垂直擴展（增加 CPU、RAM、儲存空間）的實務上限時，MongoDB 官方文件建議採用 Sharding（水平擴展），將資料集與負載分散到多台伺服器上。",
+    "explanation": "When a single server's data volume or load has exceeded the practical limit of vertical scaling (adding CPU, RAM, or storage), the official MongoDB documentation recommends Sharding (horizontal scaling) to distribute the dataset and load across multiple servers.",
     "wrong_answer_explanations": {
-      "0": "Replication 主要提供資料備援與高可用性，而不是分散資料量或負載以增加容量。",
-      "2": "Journaling 是為了確保寫入操作的持久性與當機後復原，與擴展容量無關。",
-      "3": "Compaction 是回收儲存空間碎片的維運操作，不會增加叢集的整體容量或處理能力。"
+      "0": "Replication mainly provides data redundancy and high availability, not distributing data volume or load to increase capacity.",
+      "2": "Journaling ensures write durability and crash recovery, unrelated to scaling capacity.",
+      "3": "Compaction is a maintenance operation that reclaims fragmented storage space; it doesn't increase the cluster's overall capacity or processing power."
     },
     "keywords": [
       "sharding",
@@ -47,11 +47,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "根據官方文件，Vertical Scaling 是透過增加單一伺服器的 CPU、RAM 或儲存空間來提升容量，但受限於硬體上限；Horizontal Scaling 則是將資料集與負載分散到多台伺服器上，這正是 Sharding 採用的方式。",
+    "explanation": "According to the official documentation, vertical scaling increases a single server's capacity by adding more CPU, RAM, or storage, but is limited by hardware ceilings; horizontal scaling distributes the dataset and load across multiple servers — exactly the approach sharding takes.",
     "wrong_answer_explanations": {
-      "0": "此選項把兩種擴展方式的定義互換了，Horizontal scaling 才是分散到多台伺服器，Vertical scaling 才是增加單機資源。",
-      "2": "Vertical scaling（例如加大單機 RAM）並不需要 Sharding 就能實現，兩者是不同的擴展策略。",
-      "3": "文件指出 Vertical scaling 才受限於硬體與雲端供應商規格的實務上限，而非 Horizontal scaling。"
+      "0": "This option swaps the definitions of the two scaling approaches — horizontal scaling is the one that distributes across multiple servers, and vertical scaling is the one that increases single-machine resources.",
+      "2": "Vertical scaling (e.g. adding more RAM to a single machine) doesn't require sharding to implement — the two are different scaling strategies.",
+      "3": "The documentation states that vertical scaling is the one limited by the practical hardware and cloud-provider spec ceiling, not horizontal scaling."
     },
     "keywords": [
       "horizontal scaling",
@@ -80,11 +80,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "當 working set 超出可用 RAM 時，會造成大量磁碟 I/O，效能因而下降。官方文件建議透過 Sharding 將資料（進而是 working set）分散到多個 shard，藉此降低單一節點需要負擔的 working set 大小。",
+    "explanation": "When the working set exceeds available RAM, it causes heavy disk I/O and degrades performance. The official documentation recommends sharding to distribute data (and thus the working set) across multiple shards, reducing the working set burden any single node needs to carry.",
     "wrong_answer_explanations": {
-      "0": "Journaling 只影響寫入的持久性保證，不會減少 working set 對 RAM 的壓力。",
-      "2": "新增 secondary 成員可以提升讀取分散與可用性，但每個成員仍需負擔完整資料集，並不會減少 working set 超出 RAM 的問題。",
-      "3": "重建索引可能暫時改善查詢效率，但無法解決資料量長期超出可用 RAM 容量的根本問題。"
+      "0": "Journaling only affects the durability guarantee of writes; it doesn't reduce the working set's pressure on RAM.",
+      "2": "Adding a secondary member can improve read distribution and availability, but each member still needs to carry the full dataset — it doesn't reduce the problem of the working set exceeding RAM.",
+      "3": "Rebuilding indexes might temporarily improve query efficiency, but it can't solve the underlying problem of data volume permanently exceeding available RAM capacity."
     },
     "keywords": [
       "scenario",
@@ -115,11 +115,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "當所有寫入都必須經過單一 replica set 的 primary，且該 primary 的 CPU 已經飽和時，代表寫入吞吐量受限於單一伺服器的處理能力。Sharding 可以將寫入負載分散到多個 shard 上，突破單一 primary 的效能上限。",
+    "explanation": "When all writes must go through a single replica set's primary, and that primary's CPU is already saturated, it means write throughput is capped by a single server's processing capacity. Sharding can distribute the write load across multiple shards, breaking through the performance ceiling of a single primary.",
     "wrong_answer_explanations": {
-      "0": "調整 read preference 只影響讀取請求的路由方式，不會改變所有寫入仍集中在單一 primary 的事實。",
-      "2": "增加 oplog 大小只影響複寫歷史保留的時間長度，不會提升寫入吞吐量。",
-      "3": "啟用壓縮可能減少儲存空間或網路傳輸量，但不會解決 CPU 因單一 primary 處理所有寫入而飽和的問題。"
+      "0": "Adjusting read preference only affects how read requests are routed; it doesn't change the fact that all writes are still concentrated on a single primary.",
+      "2": "Increasing oplog size only affects how long replication history is retained; it doesn't improve write throughput.",
+      "3": "Enabling compression may reduce storage space or network transfer volume, but it doesn't solve the problem of CPU saturation from a single primary handling all writes."
     },
     "keywords": [
       "scenario",
@@ -151,9 +151,9 @@
       2,
       3
     ],
-    "explanation": "Sharding 本身只負責將資料與負載做水平分散；根據官方文件，唯有將每個 shard（以及 config server）部署為 replica set，才能提供資料備援與高可用性。此外，即使叢集已經 sharded，若 shard key 選擇不當，仍可能造成資料分佈不均或熱點，形成擴展瓶頸；config server 也必須以 replica set 形式部署才能提供中繼資料的備援。",
+    "explanation": "Sharding by itself is only responsible for horizontally distributing data and load; according to the official documentation, only deploying each shard (and the config server) as a replica set provides data redundancy and high availability. In addition, even in a sharded cluster, a poorly chosen shard key can still cause uneven data distribution or hotspots, creating a scaling bottleneck; config servers must likewise be deployed as a replica set to provide metadata redundancy.",
     "wrong_answer_explanations": {
-      "1": "沒有包含 shard key 的查詢會變成 scatter-gather 查詢，必須廣播到所有 shard 上執行，並非 mongos 能夠『最佳化平行處理』成如同單一 shard 般高效，因此這句敘述是錯誤的。"
+      "1": "A query without the shard key becomes a scatter-gather query, which must be broadcast to every shard for execution — mongos doesn't \"optimally parallelize\" it into something as efficient as a single-shard query, so this statement is false."
     },
     "keywords": [
       "sharding",
@@ -184,11 +184,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "Sharding 提供的是資料與負載的水平擴展；根據官方文件，高可用性是透過將每個 shard 以及 config server 都部署為 replica set 來達成，而不是 Sharding 機制本身自動提供的。",
+    "explanation": "Sharding provides horizontal scaling for data and load; according to the official documentation, high availability is achieved by deploying each shard, as well as the config servers, as a replica set — it isn't automatically provided by the sharding mechanism itself.",
     "wrong_answer_explanations": {
-      "0": "Sharding 並不會自動在 shard 之間複寫 chunk 做備援，資料備援仍需仰賴每個 shard 各自的 replica set。",
-      "2": "文件指出即使有 shard 的 replica set 完全無法使用，sharded cluster 仍可以繼續執行部分讀寫操作，而非完全無法服務。",
-      "3": "mongos 沒有持久化狀態，不會儲存叢集資料的完整複本；它只是快取來自 config server 的中繼資料。"
+      "0": "Sharding doesn't automatically replicate chunks between shards for redundancy — data redundancy still relies on each shard's own replica set.",
+      "2": "The documentation states that even if one shard's replica set becomes completely unavailable, the sharded cluster can continue performing some read and write operations — it isn't entirely unable to serve.",
+      "3": "mongos has no persistent state and doesn't store a full copy of the cluster's data — it only caches metadata from the config servers."
     },
     "keywords": [
       "sharding",
@@ -218,11 +218,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "根據官方文件，Sharding 會將資料分散到各個 shard 上，讓每個 shard 只保存整體資料的一部分；隨著資料集成長，增加更多 shard 就能持續提升叢集整體的儲存容量。",
+    "explanation": "According to the official documentation, sharding distributes data across shards so each shard holds only a portion of the overall data; as the dataset grows, adding more shards keeps increasing the cluster's overall storage capacity.",
     "wrong_answer_explanations": {
-      "1": "Sharding 不會對資料進行自動壓縮，儲存容量的提升來自於將資料分散到多台伺服器，而非壓縮技術。",
-      "2": "Sharding 機制本身不包含自動刪除舊資料的功能，TTL 索引是獨立的功能，需另外設定。",
-      "3": "Sharding 不會合併或去除重複文件，它只是依 shard key 將現有文件分散儲存。"
+      "1": "Sharding doesn't automatically compress data — the increase in storage capacity comes from distributing data across multiple servers, not compression technology.",
+      "2": "The sharding mechanism itself doesn't include automatically deleting old data — a TTL index is a separate feature that must be configured independently.",
+      "3": "Sharding doesn't merge or deduplicate documents — it simply distributes existing documents for storage based on the shard key."
     },
     "keywords": [
       "sharding",
@@ -251,11 +251,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "當查詢速率過高導致單一伺服器 CPU 持續滿載，但資料量與 working set 並不大時，代表瓶頸來自處理查詢請求的運算資源。Sharding（水平擴展）能將查詢負載分散到多個 shard 上處理，直接針對這種因查詢速率過高造成的 CPU 瓶頸。",
+    "explanation": "When a high query rate causes a single server's CPU to stay constantly saturated, but data size and working set aren't large, it means the bottleneck comes from the compute resources handling query requests. Sharding (horizontal scaling) can distribute the query load across multiple shards, directly targeting this kind of CPU bottleneck caused by a high query rate.",
     "wrong_answer_explanations": {
-      "0": "官方文件明確指出高查詢速率會耗盡單一伺服器的 CPU 容量，而 Sharding 正是設計來透過水平擴展分散這類負載，並非只能靠垂直擴展解決。",
-      "2": "增加索引可以降低個別查詢的成本，但當瓶頸是整體查詢速率超出單機 CPU 處理能力時，並無法從架構層面分散負載。",
-      "3": "更換儲存引擎與 CPU 因高查詢速率而飽和的問題無直接關聯，並非官方文件建議的解法。"
+      "0": "The official documentation explicitly states that a high query rate can exhaust a single server's CPU capacity, and sharding is exactly designed to distribute this kind of load via horizontal scaling — it's not something only vertical scaling can solve.",
+      "2": "Adding indexes can reduce the cost of individual queries, but when the bottleneck is the overall query rate exceeding a single machine's CPU capacity, it can't distribute the load at an architectural level.",
+      "3": "Switching storage engines has no direct relationship to CPU saturation caused by a high query rate, and isn't a solution recommended in the official documentation."
     },
     "keywords": [
       "scenario",
@@ -286,11 +286,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "當單一 replica set 同時出現 working set 超出 RAM、單一 primary 無法負荷寫入量、以及資料量逼近儲存上限等多重徵兆時，代表垂直擴展已經無法因應，官方文件建議採用 Sharding，將資料與負載水平分散到多個各自為 replica set 的 shard 上，同時解決容量、吞吐量與 working set 的問題。",
+    "explanation": "When a single replica set shows multiple symptoms at once — the working set no longer fitting in RAM, a single primary unable to keep up with write volume, and data size approaching storage limits — it means vertical scaling can no longer keep up. The official documentation recommends adopting sharding, horizontally distributing data and load across multiple shards each backed by their own replica set, addressing capacity, throughput, and working-set problems all at once.",
     "wrong_answer_explanations": {
-      "0": "增加 secondary 成員可以分擔讀取與提升可用性，但所有寫入仍必須透過同一個 primary 處理，無法解決寫入吞吐量的瓶頸。",
-      "2": "增加 WiredTiger cache 只能在一定程度內緩解 working set 壓力，但如果資料量持續成長且超出單機可用 RAM 與儲存上限，仍無法從根本解決容量與吞吐量問題。",
-      "3": "更快的網路介面卡可能改善資料傳輸速度，但不會解決 CPU 運算能力、RAM 容量或磁碟儲存空間這些根本性的擴展瓶頸。"
+      "0": "Adding secondary members can share read load and improve availability, but all writes still must go through the same primary — it doesn't solve the write throughput bottleneck.",
+      "2": "Increasing the WiredTiger cache size can only relieve working-set pressure to a certain degree; if data continues growing and exceeds a single machine's available RAM and storage limits, it still can't fundamentally solve capacity and throughput problems.",
+      "3": "A faster network interface card might improve data transfer speed, but it doesn't solve fundamental scaling bottlenecks like CPU compute capacity, RAM capacity, or disk storage space."
     },
     "keywords": [
       "scenario",
@@ -323,9 +323,9 @@
       1,
       3
     ],
-    "explanation": "根據官方文件，Sharding 能將讀寫負載分散到多個 shard 上執行；隨著新增 shard，叢集整體的儲存容量也隨之增加；此外，因為資料（進而是 working set）被分散到多台伺服器，也能降低單一伺服器 RAM 需要負擔的 working set 壓力。",
+    "explanation": "According to the official documentation, sharding can distribute read and write workload across multiple shards to execute; as shards are added, the cluster's overall storage capacity also increases; in addition, because data (and thus the working set) is distributed across multiple servers, it also reduces the working-set pressure any single server's RAM needs to carry.",
     "wrong_answer_explanations": {
-      "2": "Sharding 並不會自動保證所有讀取在任何 read concern 設定下都具有跨 shard 的強一致性，一致性與隔離層級仍取決於所設定的 read/write concern。"
+      "2": "Sharding doesn't automatically guarantee strong cross-shard consistency for every read regardless of read concern setting — consistency and isolation level still depend on the configured read/write concern."
     },
     "keywords": [
       "sharding",
@@ -355,11 +355,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "根據官方文件，shard key 的 cardinality 指的是該欄位可能出現的不同數值數量，這決定了 balancer 最多能建立多少個 chunk，進而影響叢集能有效利用的分散程度。",
+    "explanation": "According to the official documentation, a shard key's cardinality refers to the number of distinct values that field can possibly take, which determines the maximum number of chunks the balancer can create, thereby affecting how much the cluster can effectively be distributed.",
     "wrong_answer_explanations": {
-      "0": "這描述的是 frequency（某個 shard key 數值出現的頻率），而不是 cardinality 的定義。",
-      "2": "shard key 欄位的資料大小與 cardinality 的定義無關，cardinality 談的是可能值的多樣性而非儲存大小。",
-      "3": "叢集中 shard 的數量是叢集架構的設定，與 shard key 本身的 cardinality 定義無關。"
+      "0": "This describes frequency (how often a given shard key value occurs), not the definition of cardinality.",
+      "2": "The shard key field's data size is unrelated to the definition of cardinality — cardinality is about the diversity of possible values, not storage size.",
+      "3": "The number of shards in a cluster is a cluster architecture setting, unrelated to the shard key's own cardinality definition."
     },
     "keywords": [
       "cardinality",
@@ -388,11 +388,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "根據官方文件，shard key 的 cardinality 過低（例如只有 5 種可能值）時，balancer 最多只能依照這些不同數值建立對應數量的 chunk，這會限制叢集實際能有效水平擴展的程度，即使叢集中有更多 shard，也無法充分利用。",
+    "explanation": "According to the official documentation, when a shard key's cardinality is too low (e.g. only 5 possible values), the balancer can create at most that many corresponding chunks based on those distinct values, which limits how much the cluster can actually effectively scale horizontally — even with more shards in the cluster, they can't be fully utilized.",
     "wrong_answer_explanations": {
-      "0": "MongoDB 並不會在建立 collection 時因為 shard key cardinality 過低而直接拒絕，這種限制是之後在資料分佈與擴展性上顯現的問題。",
-      "2": "低 cardinality 不代表所有文件會被路由到單一 shard，資料仍會依照現有的數值分散，只是分散的粒度受限。",
-      "3": "查詢是否會變成 scatter-gather，取決於查詢是否包含 shard key，而不是 shard key 的 cardinality 高低本身直接決定。"
+      "0": "MongoDB doesn't reject a shard key outright at collection creation time due to low cardinality — this limitation shows up later as a problem in data distribution and scalability.",
+      "2": "Low cardinality doesn't mean all documents get routed to a single shard — data still gets distributed according to the existing values, just with limited granularity.",
+      "3": "Whether a query becomes scatter-gather depends on whether the query includes the shard key, not directly determined by the shard key's cardinality level."
     },
     "keywords": [
       "cardinality",
@@ -422,11 +422,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "根據官方文件，當 shard key 的值持續遞增時，新插入的文件其 shard key 值幾乎都會落在目前範圍最高的 chunk 中，導致所有新的寫入集中路由到同一個 shard，形成寫入的『熱點 shard』。",
+    "explanation": "According to the official documentation, when a shard key's value keeps increasing, newly inserted documents' shard key values almost always fall into the chunk currently holding the highest range, causing all new writes to be routed to the same shard, forming a write \"hot shard\".",
     "wrong_answer_explanations": {
-      "1": "shard key 本身作為索引欄位仍可正常查詢，遞增的 shard key 並不會讓讀取變成不可能，問題出在寫入集中於單一 shard。",
-      "2": "shard key 是否遞增與該欄位是否可被索引或是否為 immutable 無關，遞增值本身仍然可以被索引。",
-      "3": "MongoDB 並不會在插入時自動拒絕遞增的 shard key，這種設計在技術上是允許的，只是會造成效能上的熱點問題。"
+      "1": "The shard key itself, as an indexed field, can still be queried normally — an increasing shard key doesn't make reads impossible; the problem is writes concentrating on a single shard.",
+      "2": "Whether a shard key is increasing has no relationship to whether that field can be indexed or is immutable — an increasing value can still be indexed just fine.",
+      "3": "MongoDB doesn't automatically reject an increasing shard key at insert time — this design is technically allowed, it just causes a performance hotspot problem."
     },
     "keywords": [
       "scenario",
@@ -456,11 +456,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "官方文件建議，若資料模型必須使用單調遞增（或遞減）的欄位作為 shard key，可以改用 Hashed Sharding，讓 MongoDB 對 shard key 值計算雜湊後再分散到各個 chunk，使新寫入能均勻分佈到不同 shard，避免熱點問題。",
+    "explanation": "The official documentation recommends that if the data model must use a monotonically increasing (or decreasing) field as the shard key, switch to hashed sharding instead, letting MongoDB compute a hash of the shard key value before distributing it across chunks, so new writes are evenly distributed across different shards, avoiding the hotspot problem.",
     "wrong_answer_explanations": {
-      "1": "永久停用 balancer 只會讓 chunk 無法在 shard 之間重新平衡，並不能解決新寫入集中在同一個 chunk 的熱點問題。",
-      "2": "官方文件並沒有建議透過『反轉插入順序』來解決這個問題，這不是有效或文件記載的做法。",
-      "3": "限制只對不會成長的 collection 進行 Sharding 並不符合實務需求，也不是官方文件提出的解法。"
+      "1": "Permanently disabling the balancer only prevents chunks from being rebalanced across shards — it doesn't solve the hotspot problem of new writes concentrating on the same chunk.",
+      "2": "The official documentation doesn't recommend \"reversing insert order\" to solve this problem — this isn't an effective or documented approach.",
+      "3": "Restricting sharding to only collections that never grow doesn't match practical needs and isn't a solution proposed in the official documentation."
     },
     "keywords": [
       "scenario",
@@ -490,11 +490,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "根據官方文件，除非 shard key 欄位就是 `_id` 欄位，否則可以修改 collection 中任一文件的 shard key 欄位值；但若 shard key 是 `_id` 欄位，則該值不可被修改。",
+    "explanation": "According to the official documentation, unless the shard key field is the _id field, the shard key field's value on any document in the collection can be changed; but if the shard key is the _id field, that value cannot be changed.",
     "wrong_answer_explanations": {
-      "1": "文件明確指出，只要 shard key 欄位不是 `_id`，其值是可以被修改的，因此『在任何情況下都不能修改』的說法並不正確。",
-      "2": "文件並未描述需要透過特定的 mongos 管理指令才能修改 shard key 值，一般文件更新操作即可，只是有 `_id` 這個例外限制。",
-      "3": "修改 shard key 值並非在任何情況下都毫無限制，`_id` 欄位作為 shard key 時即為例外，其值不可變更。"
+      "1": "The documentation explicitly states that as long as the shard key field isn't _id, its value can be changed — so \"can never be changed under any circumstances\" is incorrect.",
+      "2": "The documentation doesn't describe needing a special mongos administrative command to change a shard key value — a normal document update operation works, with the _id exception being the only restriction.",
+      "3": "Changing a shard key value isn't unrestricted under all circumstances — the _id field as a shard key is the exception, where its value can't be changed."
     },
     "keywords": [
       "shard key",
@@ -523,11 +523,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "根據官方文件，mongos 扮演查詢路由器（query router）的角色，作為客戶端應用程式與 sharded cluster 之間唯一的溝通介面。",
+    "explanation": "According to the official documentation, mongos acts as a query router, serving as the interface between client applications and the sharded cluster.",
     "wrong_answer_explanations": {
-      "1": "mongos 沒有持久化狀態，並不會儲存叢集資料的完整備份複本。",
-      "2": "mongos 不是任何 shard 的 replica set 成員，它是獨立的路由元件，不參與 replica set 的選舉或資料儲存。",
-      "3": "chunk 中繼資料是儲存在 config server 上，mongos 只是快取這些資訊，並不會將其永久儲存在本機磁碟。"
+      "1": "mongos has no persistent state and doesn't store a full backup copy of the cluster's data.",
+      "2": "mongos isn't a replica set member of any shard — it's an independent routing component that doesn't participate in a replica set's elections or data storage.",
+      "3": "Chunk metadata is stored on the config server; mongos only caches this information and doesn't permanently store it on local disk."
     },
     "keywords": [
       "mongos",
@@ -557,11 +557,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "根據官方文件，mongos 沒有持久化狀態，只消耗極少量的系統資源，它透過快取 config server 的中繼資料來得知資料分佈情形，藉此路由客戶端的請求。",
+    "explanation": "According to the official documentation, mongos has no persistent state and consumes minimal system resources; it learns the data distribution by caching metadata from the config servers, using that to route client requests.",
     "wrong_answer_explanations": {
-      "1": "文件要求以 replica set 形式部署的是 config server（且生產環境通常為 3 節點），而不是 mongos；mongos 沒有這樣的部署限制。",
-      "2": "mongos 並不會儲存每個 shard 的完整資料複本，它只快取中繼資料，資料本身仍儲存在各個 shard 上。",
-      "3": "叢集中可以部署多個 mongos 實例以提升可擴展性與高可用性，並不限制只能有一個。"
+      "1": "The documentation requires config servers to be deployed as a replica set (typically 3 nodes in production), not mongos — mongos has no such deployment restriction.",
+      "2": "mongos doesn't store a full copy of every shard's data — it only caches metadata; the data itself remains stored on the individual shards.",
+      "3": "Multiple mongos instances can be deployed in a cluster to improve scalability and high availability — it isn't limited to just one."
     },
     "keywords": [
       "mongos",
@@ -590,11 +590,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "根據官方文件，config server 儲存 sharded cluster 的中繼資料，包括每個 shard 上的 chunk 清單、定義這些 chunk 範圍的資訊，以及其他叢集組態設定。",
+    "explanation": "According to the official documentation, config servers store the sharded cluster's metadata, including the list of chunks on every shard, the information defining those chunks' ranges, and other cluster configuration settings.",
     "wrong_answer_explanations": {
-      "1": "config server 儲存的是叢集的中繼資料（如 chunk 範圍），而不是每個 shard 上實際文件資料的完整複本。",
-      "2": "config server 儲存的是叢集組態與中繼資料，並非用來記錄客戶端應用程式的連線字串。",
-      "3": "查詢執行計畫是由執行查詢的 mongod（shard）在本地產生與使用，並非儲存在 config server 中的中繼資料。"
+      "1": "Config servers store the cluster's metadata (like chunk ranges), not a full copy of the actual document data on every shard.",
+      "2": "Config servers store cluster configuration and metadata — they aren't used to record client application connection strings.",
+      "3": "Query execution plans are generated and used locally by the mongod (shard) executing the query — they aren't metadata stored on the config server."
     },
     "keywords": [
       "config server",
@@ -623,11 +623,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "官方文件指出，通常不應該直接對 shard 執行操作，因為這可能造成資料損毀或遺失；直接連線到組成某個 shard 的 mongod 並查詢 sharded collection，只會取得剛好儲存在該 shard 上的那一部分資料，而非整個叢集的完整結果。",
+    "explanation": "The official documentation states that operations generally shouldn't be performed directly against a shard, since this can cause data corruption or loss; connecting directly to a mongod that's a member of a shard's replica set and querying a sharded collection only returns the subset of data that happens to reside on that particular shard, not the complete result for the whole cluster.",
     "wrong_answer_explanations": {
-      "0": "直接連到單一 shard 只能看到該 shard 所保存的資料子集，並不等同於透過 mongos 查詢所得到的完整叢集結果。",
-      "2": "MongoDB 不會自動把直接連到 shard 的連線重新導向到 mongos，兩者是完全獨立的連線路徑。",
-      "3": "shard 本身不會自動轉換角色成為 mongos，mongos 是獨立部署、專責路由的元件。"
+      "0": "Connecting directly to a single shard only shows the subset of data that shard holds — it isn't equivalent to the complete cluster-wide result obtained by querying through mongos.",
+      "2": "MongoDB doesn't automatically redirect a connection made directly to a shard over to mongos — the two are completely independent connection paths.",
+      "3": "The shard itself doesn't automatically switch roles to become a mongos — mongos is an independently deployed, dedicated routing component."
     },
     "keywords": [
       "scenario",
@@ -659,9 +659,9 @@
       1,
       3
     ],
-    "explanation": "根據官方文件，每個 shard 都必須部署為 replica set 以提供備援與高可用性；config server 也必須部署為 replica set（CSRS），生產環境中通常建議使用 3 節點的 replica set；此外，應用程式應該透過 mongos 進行叢集層級的操作，而不是直接連線到個別的 shard。",
+    "explanation": "According to the official documentation, each shard must be deployed as a replica set to provide redundancy and high availability; config servers must also be deployed as a replica set (CSRS), typically recommended as a 3-node replica set in production; in addition, applications should perform cluster-level operations through mongos rather than connecting directly to individual shards.",
     "wrong_answer_explanations": {
-      "2": "mongos 沒有持久化狀態，並不會維護一份獨立於各個 shard 之外的叢集資料完整複本，它只快取來自 config server 的中繼資料。"
+      "2": "mongos has no persistent state and doesn't maintain a full copy of the cluster's data independent of the shards — it only caches metadata from the config servers."
     },
     "keywords": [
       "shard",
@@ -694,11 +694,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "把低基數的 region 欄位跟一個高基數、分布均勻的欄位（例如 hash 過的使用者 ID）組成複合 shard key，可以同時兼顧兩個目的：高基數欄位確保寫入能分散到夠多的 shard key 值，避免熱點；而查詢時如果有帶 region 條件，仍然可以利用複合鍵的前綴縮小需要查詢的 shard 範圍。",
+    "explanation": "Combining the low-cardinality region field with a high-cardinality, well-distributed field (such as a hashed user ID) into a compound shard key serves both goals at once: the high-cardinality field ensures writes are spread across enough shard key values to avoid hotspots, while a query filtering by region can still use the compound key's prefix to narrow the shard range it needs to query.",
     "wrong_answer_explanations": {
-      "0": "只用 region 當 shard key，因為只有 6 個可能值，基數太低，會導致資料集中在少數幾個 chunk/shard。",
-      "2": "單獨用遞增的 _id 當 shard key 會造成新寫入全部集中在同一個 shard 上，正是題目要避免的熱點問題。",
-      "3": "題目情境是資料量已經需要用 sharding 解決的規模，垂直擴展有其硬體上限，不是這裡要討論的解法。"
+      "0": "Using only region as the shard key, since it has only 6 possible values, has too low a cardinality and would cause data to concentrate on just a few chunks/shards.",
+      "2": "Using only the increasing _id field as the shard key would cause all new writes to concentrate on the same shard — exactly the hotspot problem the question wants to avoid.",
+      "3": "The scenario is at a data scale that already requires sharding to solve; vertical scaling has its own hardware ceiling and isn't the solution being discussed here."
     },
     "keywords": [
       "compound shard key",
@@ -728,11 +728,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "對一個遞增欄位建立 hashed shard key，會讓連續的值經過雜湊後分散到不同的 shard key 範圍，藉此把原本會集中在同一個 shard 的寫入平均分散開來，是解決「遞增欄位當 shard key 造成單一 shard 熱點」這個問題最直接的做法。",
+    "explanation": "Building a hashed shard key on an increasing field distributes consecutive values pseudo-randomly (and therefore evenly) across different shard key ranges after hashing, spreading out writes that would otherwise concentrate on the same shard — the most direct way to solve the problem of \"an increasing field as shard key causing a single-shard hotspot\".",
     "wrong_answer_explanations": {
-      "1": "增加 mongos router 只是增加接受連線請求的入口，不會改變資料實際的分佈方式，無法解決熱點問題。",
-      "2": "調整 chunk size 只影響 chunk 分裂的頻率，不會改變遞增欄位造成的寫入集中問題。",
-      "3": "關閉 balancer 只是停止 chunk 搬移，不會解決新寫入持續集中在同一個 shard 的根本原因。"
+      "1": "Adding a mongos router only adds another entry point for accepting connection requests — it doesn't change how data is actually distributed, so it can't solve the hotspot problem.",
+      "2": "Adjusting chunk size only affects how often chunks split — it doesn't change the write concentration problem caused by the increasing field.",
+      "3": "Disabling the balancer only stops chunks from moving — it doesn't address the root cause of new writes continuing to concentrate on the same shard."
     },
     "keywords": [
       "hashed shard key",
@@ -762,11 +762,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "自 MongoDB 3.4 起，config server 必須以 replica set 的形式部署（Config Server Replica Set, CSRS），確保儲存 cluster metadata 的這一層本身也具備高可用性，不會因為單一 config server 故障就讓整個 sharded cluster 的 metadata 無法存取。",
+    "explanation": "Since MongoDB 3.4, config servers must be deployed as a replica set (a Config Server Replica Set, CSRS), ensuring the layer storing cluster metadata itself also has high availability, so a single config server failing doesn't make the entire sharded cluster's metadata inaccessible.",
     "wrong_answer_explanations": {
-      "0": "單一 standalone config server 是 MongoDB 3.4 之前允許的舊架構，3.4 之後已經要求必須是 replica set。",
-      "2": "config server 並沒有被移除，它仍然是 sharded cluster 架構中儲存 cluster metadata 的必要元件。",
-      "3": "config server 儲存的是叢集自己的 metadata，不是把 metadata 當成一般的應用程式資料進行 sharding 分散。"
+      "0": "A single standalone config server was the older architecture allowed before MongoDB 3.4 — 3.4 and later require it to be a replica set.",
+      "2": "Config servers haven't been removed — they remain a necessary component storing cluster metadata in a sharded cluster's architecture.",
+      "3": "Config servers store the cluster's own metadata — this metadata isn't distributed via sharding as if it were regular application data."
     },
     "keywords": [
       "config server",
@@ -796,11 +796,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "Balancer 負責在 sharded cluster 運作期間持續監控各 shard 之間的資料分佈，並自動把 chunk 從資料量較多的 shard 遷移到較少的 shard，維持整體平衡。DBA 常見的維運考量是：在維護窗口或大量資料匯入期間，可以暫時關閉 balancer 避免遷移作業增加額外負載，事後再重新啟用。",
+    "explanation": "The balancer continuously monitors data distribution across shards while the sharded cluster is running, and automatically migrates chunks from shards with more data to shards with less, maintaining overall balance. A common DBA operational consideration: during a maintenance window or bulk data import, the balancer can be temporarily disabled to avoid migration adding extra load, then re-enabled afterward.",
     "wrong_answer_explanations": {
-      "1": "把查詢路由到正確 shard 的是 mongos 的職責，不是 balancer。",
-      "2": "Balancer 是持續性的背景程序，只要叢集在運作、資料分佈不均，就會持續評估是否需要遷移 chunk，不是只執行一次。",
-      "3": "Replica set 內部的 Primary 選舉是各自 replica set 自己的機制，跟 balancer 的職責無關。"
+      "1": "Routing queries to the correct shard is mongos's job, not the balancer's.",
+      "2": "The balancer is a continuously running background process — as long as the cluster is running and data is unevenly distributed, it keeps evaluating whether chunks need to be migrated; it doesn't run only once.",
+      "3": "Primary election within a replica set is each replica set's own mechanism, unrelated to the balancer's responsibilities."
     },
     "keywords": [
       "balancer",

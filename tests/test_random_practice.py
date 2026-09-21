@@ -1,6 +1,7 @@
-"""V1.1 Random Practice：抽題方式改成 random（跨 domain），但完全沿用既有的
-quiz session / answer / mistake_book / weakness / readiness / variation 流程，
-不是第二套 quiz engine——這些測試專門驗證「沿用」這件事本身。
+"""V1.1 Random Practice: the question-drawing method changes to random (across
+domains), but fully reuses the existing quiz session / answer / mistake_book /
+weakness / readiness / variation flow — it is not a second quiz engine. These
+tests specifically verify that reuse itself.
 """
 
 from app.routers.dashboard import get_dashboard_summary
@@ -17,7 +18,7 @@ def test_random_practice_requires_no_domain(temp_db):
 
 
 def test_random_practice_pulls_across_domains(temp_db):
-    # temp_db fixture 有 Architecture(2 題) + Security(3 題) = 5 題全題庫。
+    # The temp_db fixture has Architecture(2 questions) + Security(3 questions) = 5 questions total.
     r = start_quiz(StartQuizRequest(random=True, count=5))
     domains = {q["domain"] for q in r["questions"]}
     assert domains == {"Architecture", "Security"}
@@ -30,7 +31,7 @@ def test_random_practice_no_duplicate_question_id_in_one_session(temp_db):
 
 
 def test_random_practice_requested_count_over_available_is_capped(temp_db):
-    # 題庫總共只有 5 題，要求 50 題要安全限制在可用題數以內，不能報錯也不能灌水。
+    # The question bank has only 5 questions total; requesting 50 must be safely capped at the available count, without erroring or padding.
     r = start_quiz(StartQuizRequest(random=True, count=50))
     assert len(r["questions"]) == 5
     ids = [q["question_id"] for q in r["questions"]]
@@ -51,7 +52,7 @@ def test_random_practice_session_mode_defaults_to_practice(temp_db):
     finally:
         conn.close()
     assert row["mode"] == "practice"
-    assert row["topic_id"] is None  # 跨 domain，不綁單一 topic
+    assert row["topic_id"] is None  # spans domains, not tied to a single topic
 
 
 def test_random_practice_answer_persists_and_finishes(temp_db):
@@ -73,7 +74,7 @@ def test_random_practice_answer_persists_and_finishes(temp_db):
 def test_random_practice_mistake_book_integration(temp_db):
     r = start_quiz(StartQuizRequest(random=True, count=1))
     q = r["questions"][0]
-    submit_answer(r["session_id"], AnswerRequest(question_id=q["question_id"], selected=[999]))  # 故意答錯
+    submit_answer(r["session_id"], AnswerRequest(question_id=q["question_id"], selected=[999]))  # deliberately wrong answer
 
     from app.routers.mistakes import list_mistakes
 
@@ -94,8 +95,9 @@ def test_random_practice_weakness_integration(temp_db):
 
     weaknesses = get_weaknesses()
     assert isinstance(weaknesses, list)
-    # 全部答錯，橫跨 Architecture/Security 兩個 domain，兩者都應該被既有的
-    # weakness 統計判定成 Weak（沿用同一套 topic 層級統計，不是為 random 開一套新邏輯）。
+    # All answered wrong, spanning the Architecture/Security domains — both should
+    # be judged Weak by the existing weakness stats (reusing the same topic-level
+    # stats, not a new logic path opened just for random).
     domains_seen = {row["domain"] for row in weaknesses}
     assert domains_seen == {"Architecture", "Security"}
 
@@ -105,8 +107,9 @@ def test_random_practice_readiness_integration_does_not_error(temp_db):
     submit_answer(r["session_id"], AnswerRequest(question_id=r["questions"][0]["question_id"], selected=[0]))
     finish_quiz(r["session_id"])
 
-    # Readiness 目前只認 mock_exam session，這裡只驗證 random practice 的既有資料
-    # 不會讓 readiness 端點壞掉（沿用既有邏輯、不需要為 random 特別處理）。
+    # Readiness currently only recognizes mock_exam sessions; this only verifies
+    # that existing random practice data doesn't break the readiness endpoint
+    # (reusing existing logic, no special handling needed for random).
     result = get_readiness()
     assert "readiness_score" in result or isinstance(result, dict)
 
@@ -121,8 +124,10 @@ def test_random_practice_dashboard_integration(temp_db):
 
 
 def test_random_practice_variation_and_shuffle_compatible(temp_db):
-    # variation_seed 有寫進 quiz_sessions，且用同一套 build_presentation 產生呈現
-    # 順序——跟 by-domain practice 共用同一段程式碼，這裡確認欄位存在且答案仍可對上。
+    # variation_seed is written into quiz_sessions, and the same build_presentation
+    # is used to generate the display order — sharing the same code path as
+    # by-domain practice. This just confirms the field exists and the answer can
+    # still be matched up.
     r = start_quiz(StartQuizRequest(random=True, count=1))
     q = r["questions"][0]
     assert "options" in q and len(q["options"]) >= 2

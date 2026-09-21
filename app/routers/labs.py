@@ -1,6 +1,6 @@
-"""M16B Practical Lab Framework API：Lab 目錄、單一 Lab 詳情、執行/驗證某個 step、
-完成/重設進度。跟 Docker lab 本身的生命週期管理（start/stop/reset container）
-是分開的端點，見 `app/routers/docker_lab.py`。"""
+"""M16B Practical Lab Framework API: lab catalog, single-lab details, run/verify a
+given step, complete/reset progress. Separate from the endpoints that manage the
+Docker lab's own container lifecycle (start/stop/reset), see `app/routers/docker_lab.py`."""
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
@@ -45,8 +45,9 @@ def complete_lab(lab_id: str):
 
 @router.post("/{lab_id}/reset")
 def reset_lab_progress(lab_id: str):
-    """只重設這個 Lab 的完成度紀錄（lab_progress），不會動到 Docker
-    container/volume——底層 Docker 環境的重設是 `/api/docker-lab/reset`。"""
+    """Only resets this lab's progress record (lab_progress), doesn't touch the
+    Docker container/volume — resetting the underlying Docker environment is
+    `/api/docker-lab/reset`."""
     if lab_engine.get_lab(lab_id) is None:
         raise HTTPException(status_code=404, detail=f"Unknown lab: {lab_id}")
     return lab_engine.reset_progress(lab_id)

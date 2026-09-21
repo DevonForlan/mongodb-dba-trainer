@@ -13,11 +13,11 @@
     "correct_answer": [
       0
     ],
-    "explanation": "mongostat 會即時顯示每秒的資料庫操作統計（insert/query/update 等）與記憶體使用狀況，常用於快速健檢。",
+    "explanation": "mongostat displays real-time per-second database operation statistics (insert/query/update, etc.) and memory usage, commonly used for a quick health check.",
     "wrong_answer_explanations": {
-      "1": "mongodump 是備份工具，不提供即時操作統計。",
-      "2": "mongoimport 是資料匯入工具。",
-      "3": "mongofiles 是操作 GridFS 的工具。"
+      "1": "mongodump is a backup tool; it doesn't provide real-time operation statistics.",
+      "2": "mongoimport is a data import tool.",
+      "3": "mongofiles is a tool for operating on GridFS."
     },
     "keywords": [
       "mongostat",
@@ -44,11 +44,11 @@
     "correct_answer": [
       1
     ],
-    "explanation": "COLLSCAN 代表查詢沒有使用索引，而是逐一掃描整個集合的文件，通常是效能不佳的警訊，應考慮建立適當索引。",
+    "explanation": "COLLSCAN means the query didn't use an index, and instead scanned every document in the collection one by one — usually a sign of poor performance, and creating an appropriate index should be considered.",
     "wrong_answer_explanations": {
-      "0": "若有效使用索引，執行計畫應顯示 IXSCAN 而非 COLLSCAN。",
-      "2": "只掃描索引、不需讀取文件的情況稱為 covered query，執行計畫會顯示 IXSCAN 且沒有額外的 FETCH 階段。",
-      "3": "執行計畫中的 COLLSCAN 與是否命中快取沒有直接對應關係。"
+      "0": "If an index were used effectively, the execution plan should show IXSCAN rather than COLLSCAN.",
+      "2": "A case where only the index is scanned and no documents need to be read is called a covered query; the execution plan would show IXSCAN with no additional FETCH stage.",
+      "3": "COLLSCAN in the execution plan has no direct correspondence to whether the data was served from cache."
     },
     "keywords": [
       "COLLSCAN",
@@ -78,9 +78,9 @@
       1,
       3
     ],
-    "explanation": "缺少索引、working set 超出記憶體容量、文件內陣列無限增長導致文件搬移，都是常見的效能問題成因。",
+    "explanation": "Missing indexes, a working set that exceeds available memory, and unbounded array growth in documents causing frequent document moves are all common causes of performance problems.",
     "wrong_answer_explanations": {
-      "2": "投票成員數量是奇數是高可用性設計的建議做法（避免選舉平手），並不會造成效能低落。"
+      "2": "Having an odd number of voting members is a recommended high-availability design practice (to avoid tied elections); it doesn't cause poor performance."
     },
     "keywords": [
       "performance",

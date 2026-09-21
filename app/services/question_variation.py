@@ -1,18 +1,29 @@
-"""M12 Question Presentation Variation：把一個 Base Question 呈現成「這一次要顯示的樣子」。
+"""M12 Question Presentation Variation: renders a Base Question into "how it
+should be shown this time".
 
-設計原則（避免 runtime LLM 改寫題目）：
-- 所有 wording variant / distractor pool 都是**開發期預先寫好、驗證過**的內容，存在
-  `questions/variants/pilot.json`，runtime 只挑選、不生成。
-- Option 順序永遠是 runtime 洗牌（shuffle_options），套用在所有模式（Practice / Weak
-  Review / Daily Review / Mock Exam），不需要預先authored 內容。
-- 正確性判定完全在「這一次呈現」的座標系裡進行（見 build_presentation 的
-  correct_answer 欄位是「這次顯示的第幾個選項」），不依賴 Base Question 在資料庫裡
-  原始的選項順序，也不需要把選到的順序另外存回資料庫——只要有 (variation_seed,
-  question_code) 就能重新算出完全一樣的呈現，reload / review 都靠重新計算，不是靠存檔。
-- variation_seed 是每個 session 建立時隨機產生的整數；同一個 session 對同一題永遠重算出
-  同一個結果（deterministic），不同 session（不同 seed）通常會算出不同結果。
-- variation_seed 是 None 時（M12 之前建立的舊 session），回傳的呈現等於 Base Question
-  原始內容、原始順序，不洗牌、不變換 wording——這是刻意的 backward-compat fallback。
+Design principles (avoiding runtime LLM rewriting of questions):
+- Every wording variant / distractor pool entry is content that was **written
+  and vetted ahead of time during development**, stored in
+  `questions/variants/pilot.json` — runtime only selects among them, never
+  generates new content.
+- Option order is always shuffled at runtime (shuffle_options), applied
+  uniformly across every mode (Practice / Weak Review / Daily Review / Mock
+  Exam), so no pre-authored content is needed for it.
+- Correctness is judged entirely within "this presentation's" coordinate
+  system (see build_presentation's correct_answer field, which is "the index
+  of the option as shown this time") — it never depends on the Base
+  Question's original option order in the database, and the shuffled order
+  never needs to be persisted separately: given just (variation_seed,
+  question_code), the exact same presentation can always be recomputed, so
+  reload/review rely on recomputation, not on a saved record.
+- variation_seed is a random integer generated when each session is created;
+  the same session recomputes the same result for the same question every
+  time (deterministic), while different sessions (different seeds) will
+  typically compute different results.
+- When variation_seed is None (sessions created before M12), the returned
+  presentation is exactly the Base Question's original content in its
+  original order — no shuffling, no wording variation. This is a deliberate
+  backward-compat fallback.
 """
 
 import json
@@ -26,8 +37,10 @@ _variants_cache: dict | None = None
 
 
 def load_variants(force_reload: bool = False) -> dict:
-    """讀取 `questions/variants/pilot.json`（不存在就回傳空 dict）。有簡單的 process 內快取，
-    測試如果需要換內容請用 force_reload=True 或直接把 variants 參數傳給下面的函式。
+    """Reads `questions/variants/pilot.json` (returns an empty dict if it doesn't
+    exist). There's a simple in-process cache — if a test needs to swap content,
+    use force_reload=True, or just pass the variants argument directly to the
+    functions below.
     """
     global _variants_cache
     if _variants_cache is None or force_reload:
@@ -39,8 +52,9 @@ def load_variants(force_reload: bool = False) -> dict:
 
 
 def _seeded_rng(variation_seed: int | None, question_code: str) -> random.Random | None:
-    """每個 (variation_seed, question_code) 組合對應一個獨立的 RNG stream。
-    variation_seed 是 None 就回傳 None（呼叫端據此走 no-variation 的 fallback 路徑）。
+    """Each (variation_seed, question_code) pair maps to its own independent
+    RNG stream. Returns None when variation_seed is None (callers use this to
+    take the no-variation fallback path).
     """
     if variation_seed is None:
         return None
@@ -48,8 +62,9 @@ def _seeded_rng(variation_seed: int | None, question_code: str) -> random.Random
 
 
 def shuffle_options(n: int, rng: random.Random | None) -> list[int]:
-    """回傳長度 n 的排列：order[display_position] = pre_shuffle_index。
-    rng 是 None 時回傳 identity（不洗牌），這是舊 session fallback 用的。
+    """Returns a permutation of length n: order[display_position] = pre_shuffle_index.
+    Returns the identity permutation (no shuffling) when rng is None — used for
+    the legacy-session fallback.
     """
     order = list(range(n))
     if rng is not None:
@@ -68,23 +83,26 @@ def build_presentation(
     variants: dict | None = None,
     avoid_question_variant_index: int | None = None,
 ) -> dict:
-    """把一題 Base Question 轉成「這次要呈現的樣子」。
+    """Turns a Base Question into "how it should be shown this time".
 
-    輸入的 options/correct_answer/wrong_answer_explanations 都是 Base Question 在
-    `questions.*` 裡的原始（canonical）內容，索引空間互相對應（跟 questions/*.json 的
-    格式完全一致）。
+    The input options/correct_answer/wrong_answer_explanations are all the
+    Base Question's original (canonical) content from `questions.*`, with
+    indices that correspond to each other (matching the questions/*.json
+    format exactly).
 
-    回傳：
+    Returns:
         {
-            "question_text": str,                       # 這次呈現的題目文字（可能是 variant）
-            "options": list[str],                        # 這次呈現的選項文字，已經洗牌
-            "correct_answer": list[int],                  # 正解在「這次呈現」的 index（不是 DB 原始 index）
-            "wrong_answer_explanations": dict[str, str],  # key 是「這次呈現」的 index（字串）
-            "question_variant_index": int,                # 0 = base wording，>=1 = 用了第幾個 variant
+            "question_text": str,                       # the question text shown this time (may be a variant)
+            "options": list[str],                        # the option text shown this time, already shuffled
+            "correct_answer": list[int],                  # correct index within "this presentation" (not the original DB index)
+            "wrong_answer_explanations": dict[str, str],  # key is the index within "this presentation" (as a string)
+            "question_variant_index": int,                # 0 = base wording, >=1 = which variant was used
         }
 
-    正確性判斷只需要比較使用者選的 index 跟這裡回傳的 correct_answer，兩者都在同一個
-    「這次呈現」座標系裡，不需要換算回 DB 原始 index。
+    Checking correctness only requires comparing the user's chosen index
+    against the correct_answer returned here — both live in the same
+    "this presentation" coordinate system, no conversion back to the original
+    DB index is needed.
     """
     variants = variants if variants is not None else load_variants()
     entry = variants.get(question_code) or {}
@@ -96,7 +114,8 @@ def build_presentation(
     correct_set = sorted(set(correct_answer))
     k = len(correct_set)
 
-    # 1) 正解文字（可能套用 answer_variants，只有單一正解時才做，避免多選題語意複雜化）
+    # 1) Correct-answer text (may apply answer_variants; only done for single-answer
+    #    questions, to avoid complicating the semantics of multi-select questions)
     correct_texts = []
     for idx in correct_set:
         text = options[idx]
@@ -105,7 +124,7 @@ def build_presentation(
             text = rng.choice([text] + answer_variants)
         correct_texts.append(text)
 
-    # 2) 錯誤選項池：canonical 的錯誤選項 + variants.json 額外提供的 distractor_pool
+    # 2) Wrong-option pool: the canonical wrong options + any extra distractor_pool from variants.json
     wrong_pool: list[tuple[str, str]] = []
     for idx in range(len(options)):
         if idx in correct_set:
@@ -120,7 +139,8 @@ def build_presentation(
     else:
         chosen_wrong = wrong_pool[:n_wrong_needed]
 
-    # 3) 題目文字（可能套用 question_variants），順便處理 Daily Review 的「避免連續同一個 variant」
+    # 3) Question text (may apply question_variants), while also handling Daily
+    #    Review's "avoid picking the same variant twice in a row" requirement
     question_variant_index = 0
     text = question_text
     question_variants = entry.get("question_variants") or []
@@ -136,7 +156,8 @@ def build_presentation(
         question_variant_index = pick
         text = choices[pick]
 
-    # 4) 組出「洗牌前」清單：正解 slot 在前（0..k-1），錯誤 slot 在後，再統一洗牌
+    # 4) Assemble the "pre-shuffle" list: correct-answer slots first (0..k-1),
+    #    wrong-answer slots after, then shuffle the whole thing together
     assembled_texts = correct_texts + [w[0] for w in chosen_wrong]
     assembled_explanations: list[str | None] = [None] * k + [w[1] for w in chosen_wrong]
 
@@ -159,9 +180,11 @@ def build_presentation(
 
 
 def select_variant(question_code: str, variation_seed: int | None, variants: dict | None = None) -> int:
-    """只回傳「會選中第幾個 question wording variant」，不組完整 presentation。
-    給只需要知道 variant index、不需要完整呈現的呼叫端用（目前沒有呼叫端需要單獨用它，
-    保留是因為驗收要求裡明確列了 select_variant() 這個函式名稱）。
+    """Only returns "which question wording variant would be picked", without
+    assembling the full presentation. For callers that only need the variant
+    index and not the full presentation (no caller currently needs this on its
+    own — it's kept because the acceptance requirements explicitly list the
+    function name select_variant()).
     """
     variants = variants if variants is not None else load_variants()
     entry = variants.get(question_code) or {}
@@ -173,28 +196,29 @@ def select_variant(question_code: str, variation_seed: int | None, variants: dic
 
 
 def validate_question_variant(question_code: str, entry: dict, base_options: list[str]) -> list[str]:
-    """結構驗證（不驗證語意漂移——那需要人工判斷，見 docs/question-variation-review.md）。
-    回傳錯誤清單，空清單代表通過。
+    """Structural validation only (does not check for semantic drift — that
+    requires human judgment, see docs/question-variation-review.md).
+    Returns a list of errors; an empty list means it passed.
     """
     errors: list[str] = []
     status = entry.get("variation_status")
     if status == "VARIATION_NOT_RECOMMENDED":
         if not entry.get("reason"):
-            errors.append(f"{question_code}: VARIATION_NOT_RECOMMENDED 但沒有寫 reason")
+            errors.append(f"{question_code}: VARIATION_NOT_RECOMMENDED but no reason given")
         return errors
 
     if status != "PILOT":
-        errors.append(f"{question_code}: 未知的 variation_status: {status}")
+        errors.append(f"{question_code}: unknown variation_status: {status}")
 
     seen_texts = {opt.strip().lower() for opt in base_options}
 
     for i, qv in enumerate(entry.get("question_variants") or []):
         if not isinstance(qv, str) or not qv.strip():
-            errors.append(f"{question_code}: question_variants[{i}] 是空字串")
+            errors.append(f"{question_code}: question_variants[{i}] is an empty string")
 
     for i, av in enumerate(entry.get("answer_variants") or []):
         if not isinstance(av, str) or not av.strip():
-            errors.append(f"{question_code}: answer_variants[{i}] 是空字串")
+            errors.append(f"{question_code}: answer_variants[{i}] is an empty string")
 
     pool = entry.get("distractor_pool") or []
     pool_texts = []
@@ -202,14 +226,14 @@ def validate_question_variant(question_code: str, entry: dict, base_options: lis
         text = d.get("text", "")
         explanation = d.get("wrong_answer_explanation", "")
         if not text or not text.strip():
-            errors.append(f"{question_code}: distractor_pool[{i}] 沒有 text")
+            errors.append(f"{question_code}: distractor_pool[{i}] has no text")
         if not explanation or not explanation.strip() or len(explanation.strip()) < 5:
-            errors.append(f"{question_code}: distractor_pool[{i}] 缺少有意義的 wrong_answer_explanation")
+            errors.append(f"{question_code}: distractor_pool[{i}] is missing a meaningful wrong_answer_explanation")
         normalized = text.strip().lower()
         if normalized in seen_texts:
-            errors.append(f"{question_code}: distractor_pool[{i}] 跟既有選項重複: {text!r}")
+            errors.append(f"{question_code}: distractor_pool[{i}] duplicates an existing option: {text!r}")
         if normalized in pool_texts:
-            errors.append(f"{question_code}: distractor_pool[{i}] 跟同一個 pool 裡的其他項目重複: {text!r}")
+            errors.append(f"{question_code}: distractor_pool[{i}] duplicates another entry in the same pool: {text!r}")
         pool_texts.append(normalized)
 
     return errors

@@ -1,5 +1,6 @@
-// 初始化 rs0 replica set。Idempotent：如果已經初始化過，直接跳過，不會報錯。
-// 由 docker-compose.yml 的 mongo-init service 在三個節點都 healthy 之後自動執行一次。
+// Initializes the rs0 replica set. Idempotent: if already initialized, it just
+// skips, without raising an error. Run automatically once by the mongo-init
+// service in docker-compose.yml after all three nodes become healthy.
 
 const config = {
   _id: "rs0",

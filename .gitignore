@@ -10,8 +10,13 @@ __pycache__/
 scripts/.dev-server.pid
 scripts/dev-server.log
 
-# 付費/公司課程教材原始檔——版權與機密考量，不進版控（分析結果見 docs/course-material-dba-*.md）
+# Paid/company course material source files — kept out of version control for copyright and confidentiality reasons (see docs/course-material-dba-*.md for the analysis results)
 mongoDB上課/
 
-# 本機開發便利筆記，內含本機絕對路徑（含使用者名稱/公司網域），不適合公開
+# Local dev convenience notes, containing local absolute paths (including username/company domain) — not fit for public sharing
 Quick Start.txt
+
+# MongoDB University reconnaissance/collection data — personal study material collected under the
+# owner's own account/session, plus local UI reference screenshots; never to be pushed publicly
+# (copyright/ToS boundary, see docs/mongodb-university-ui-study.md)
+local_data/

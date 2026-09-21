@@ -1,100 +1,101 @@
 # MongoDB DBA Certification Trainer
 
-個人使用的 **MongoDB Associate Database Administrator Certification** 準備工具，目標是同時準備考試、建立實際 DBA 能力。
+A personal prep tool for the **MongoDB Associate Database Administrator Certification**, aimed at both passing the exam and building real-world DBA skills.
 
-> 目前狀態：**M1–M8（V1）全部完成**（題庫、Quiz 練習、作答計分、錯題紀錄、Weakness 弱點分析、每日複習、Mock Exam、Progress Dashboard 都可運作）。V1 之後接續 **M9 Official Objective Mapping**、**M10 Curriculum Expansion**、**M11 Question Bank Expansion**、**M12 Question Variation & Randomization**、**M13 AI Tutor**、**M14/M14.5 Web UI Redesign**、**M15 Certification Readiness**（皆已完成）：`curriculum/topics.json` 是 10 個 Domain、30 個 Topic 的 Domain→Topic→Objective 結構，題庫 **165 題**，31 個官方 objective **Objective Coverage 100%**；所有模式（Practice/Weak Review/Daily Review/Mock Exam）的選項都會隨機洗牌，32 題 pilot 題目另有預先審查過的 wording variant / distractor pool；作答後可以開啟 AI Tutor 針對該題持續追問（Mock Exam 交卷前禁用），需要在 `.env` 設定 `AI_TUTOR_API_KEY` 才會真正連線（見 `.env.example`）；前端是 App Shell + Design Token 的產品化介面（MongoDB Atlas/Support 風格資訊層級，非複製官方素材）；新增 **Certification Readiness**（`/readiness.html`）——一個內部學習指標（`Insufficient Evidence`/`Not Ready`/`Developing`/`Nearly Ready`/`Ready`），明確標示**不是官方分數、不是及格機率**（MongoDB 沒有公開及格分數或 Domain 配分比重，見 `docs/certification-readiness-evidence.md`）。
+> Current status: **M1–M8 (V1) fully complete** (question bank, quiz practice, scoring, mistake tracking, weakness analysis, daily review, mock exam, and progress dashboard are all working). Following V1, the project continued through **M9 Official Objective Mapping**, **M10 Curriculum Expansion**, **M11 Question Bank Expansion**, **M12 Question Variation & Randomization**, **M13 AI Tutor**, **M14/M14.5 Web UI Redesign**, and **M15 Certification Readiness** (all complete): `curriculum/topics.json` now defines a Domain→Topic→Objective structure of 10 domains and 30 topics; the question bank has **165 questions**, achieving **100% Objective Coverage** across 31 official objectives; all modes (Practice/Weak Review/Daily Review/Mock Exam) shuffle answer options randomly, and 32 pilot questions additionally draw from a pre-reviewed pool of wording variants/distractors; after answering, users can open the AI Tutor to keep asking follow-up questions about that item (disabled before submitting a Mock Exam) — this requires setting `AI_TUTOR_API_KEY` in `.env` to actually connect (see `.env.example`); the frontend is a productized interface built from an App Shell + design tokens (following the information hierarchy style of MongoDB Atlas/Support, without copying any official assets); and a new **Certification Readiness** feature (`/readiness.html`) provides an internal learning signal (`Insufficient Evidence`/`Not Ready`/`Developing`/`Nearly Ready`/`Ready`), explicitly labeled as **not an official score and not a pass probability** (MongoDB doesn't publish a passing score or per-domain weighting — see [`docs/certification-readiness-evidence.md`](docs/certification-readiness-evidence.md)).
 >
-> V2 第一階段 **M16 Command Trainer + Lab Framework + Docker Replica Set Lab**、**M17 Backup/Restore + Security + Performance Lab**、**M17.5 Live Docker Validation**、**M18 Incident Simulator**、**M19 Final Integration / DBA Readiness**（皆已完成，**V1 到此正式完成**）：新增與認證題庫完全分開的 **Command Trainer**（`/command-trainer.html`，30 題情境式 MongoDB 指令練習）、**Practical Labs**（`/labs.html`，4 個對著本機 Docker MongoDB 動手做的 Lab——Replica Set Operations、Backup & Restore、Security & Access Control、Query Performance）、**Incident Simulator**（`/incident-simulator.html`，4 個開放式故障情境——不是選擇題，使用者自己決定要觀察什麼、做什麼，結束後看 Post-Incident Review），最後用 **Practical DBA Report**（`/practical-readiness.html`）把題庫、Command Trainer、Labs、Incident、錯題本整合成一個 **Practical DBA Readiness** 指標（`Insufficient Evidence`/`Beginner`/`Developing`/`Nearly Ready`/`Ready`），Dashboard 也會顯示對應的 Recommended Next Action，全部本機、隔離、可重設，**不會連到任何真實/公司 MongoDB，也不會動到 `database/trainer.db`**；M17.5 與 M18 Closeout 已對真的 Docker daemon 完整驗證過所有 Lab 與 Incident 的端對端流程。詳見 [`docs/milestones.md`](docs/milestones.md)、[`docs/v1-release-summary.md`](docs/v1-release-summary.md)、[`docs/practical-labs.md`](docs/practical-labs.md)、[`docs/incident-simulator.md`](docs/incident-simulator.md)。
+> The first phase of V2 — **M16 Command Trainer + Lab Framework + Docker Replica Set Lab**, **M17 Backup/Restore + Security + Performance Lab**, **M17.5 Live Docker Validation**, **M18 Incident Simulator**, and **M19 Final Integration / DBA Readiness** (all complete, **marking the formal completion of V1** at this point) — added a **Command Trainer** (`/command-trainer.html`, 30 scenario-based MongoDB command exercises) kept entirely separate from the certification question bank; **Practical Labs** (`/labs.html`, 4 hands-on labs against a local Docker MongoDB — Replica Set Operations, Backup & Restore, Security & Access Control, and Query Performance); an **Incident Simulator** (`/incident-simulator.html`, 4 open-ended failure scenarios — not multiple choice; the user decides what to investigate and what actions to take, then reviews a Post-Incident Review afterward); and finally a **Practical DBA Report** (`/practical-readiness.html`) that combines the question bank, Command Trainer, Labs, Incidents, and the mistake log into a single **Practical DBA Readiness** signal (`Insufficient Evidence`/`Beginner`/`Developing`/`Nearly Ready`/`Ready`), with the Dashboard also showing a corresponding Recommended Next Action. All of this runs locally, is isolated, and can be reset — **none of it connects to any real or corporate MongoDB, and none of it touches `database/trainer.db`**. M17.5 and the M18 closeout fully validated every lab and incident end-to-end flow against a real Docker daemon.
+> See [`docs/milestones.md`](docs/milestones.md), [`docs/v1-release-summary.md`](docs/v1-release-summary.md), [`docs/practical-labs.md`](docs/practical-labs.md), and [`docs/incident-simulator.md`](docs/incident-simulator.md) for details.
 >
-> **V1.1**：教材盤點驅動的題庫擴充（165→190 題，見 [`question-bank-expansion-plan.md`](docs/question-bank-expansion-plan.md)）之後，Practice Flow Improvement 新增 **Random Practice**（Practice 起始頁不選 Domain、直接從整個 Certification Question Bank 隨機抽題，完全沿用既有 quiz session/作答/錯題本/弱點分析/複習排程/readiness 流程，不是另一套 quiz engine），並檢查 Command Trainer 30 個 scenario 對 Practice 題庫的覆蓋缺口、只對真正缺口新增題目（190→**200** 題，見 [`command-trainer-practice-gap-analysis.md`](docs/command-trainer-practice-gap-analysis.md)）。**Command Trainer 目前標示為 Optional Practical Feature / Deferred UX Improvement**——保留現狀、不刪除、不再投入新的 UI/功能開發，主要學習流程是 Practice + Compass + Labs/Incident。
+> **V1.1**: After a curriculum-inventory-driven question bank expansion (165→190 questions, see [`question-bank-expansion-plan.md`](docs/question-bank-expansion-plan.md)), the Practice Flow Improvement work added **Random Practice** (the Practice start page can skip choosing a domain and instead draw questions randomly from the entire certification question bank, reusing the existing quiz session/answering/mistake-log/weakness-analysis/review-scheduling/readiness flow rather than a separate quiz engine), and checked the 30 Command Trainer scenarios for coverage gaps against the Practice question bank, adding questions only where a real gap existed (190→**200** questions, see [`command-trainer-practice-gap-analysis.md`](docs/command-trainer-practice-gap-analysis.md)). **Command Trainer is now marked as an Optional Practical Feature / Deferred UX Improvement** — it stays as-is, won't be removed, and won't receive further UI/feature investment; the primary learning flow is now Practice + Compass + Labs/Incident.
 
-## V1 功能範圍
+## V1 feature scope
 
-1. MongoDB DBA 學習主題管理
-2. 題庫系統
-3. Quiz 練習模式
-4. 錯題紀錄
-5. Weakness 弱點分析
-6. 每日複習
-7. Mock Exam
-8. Progress Dashboard
+1. MongoDB DBA learning topic management
+2. Question bank system
+3. Quiz practice mode
+4. Mistake tracking
+5. Weakness analysis
+6. Daily review
+7. Mock exam
+8. Progress dashboard
 
-**V1 明確不做**：Docker Lab、真實 MongoDB Cluster、AI Incident Simulator、自動修改 MongoDB、外部帳號登入、雲端部署、手機 App、Discord Bot、多人帳號/RBAC、微服務、Kubernetes。這是單人使用的本機工具，不追求正式 production 架構。（其中 Docker Lab 已在 V2 的 M16/M17 實作——見下方；仍然全部本機、隔離、不連真實 MongoDB。）
+**Explicitly out of scope for V1**: Docker Lab, a real MongoDB cluster, an AI Incident Simulator, automated MongoDB modification, external account login, cloud deployment, a mobile app, a Discord bot, multi-user accounts/RBAC, microservices, Kubernetes. This is a local, single-user tool and doesn't aim for a production-grade architecture. (Docker Lab was later implemented in V2's M16/M17 — see below — but remains entirely local, isolated, and never connects to a real MongoDB.)
 
-## V2（M16–M19）功能範圍
+## V2 (M16–M19) feature scope
 
-9. Command Trainer（`/command-trainer.html`）——情境式 MongoDB 指令練習，跟認證題庫完全分開
-10. Practical Labs（`/labs.html`）——對著本機 Docker MongoDB 動手做：Replica Set Operations、Backup & Restore、Security & Access Control、Query Performance
-11. Incident Simulator（`/incident-simulator.html`）——開放式 DBA 故障情境：Replica Set Member Down、Replication Lag、Application Connection Failure（Auth/Authz）、Slow Query / Missing Index，附 Practical DBA Evaluation（非官方分數）與 Post-Incident Review
-12. Practical DBA Report（`/practical-readiness.html`）——整合上述所有來源的統一 Practical DBA Readiness 指標、Strengths/Risks/Evidence Gaps、Personalized Next Action、簡單的 7 天訓練計畫建議；Dashboard（`/dashboard.html`）也整合了精簡版摘要
+9. Command Trainer (`/command-trainer.html`) — scenario-based MongoDB command practice, kept entirely separate from the certification question bank
+10. Practical Labs (`/labs.html`) — hands-on exercises against a local Docker MongoDB: Replica Set Operations, Backup & Restore, Security & Access Control, Query Performance
+11. Incident Simulator (`/incident-simulator.html`) — open-ended DBA failure scenarios: Replica Set Member Down, Replication Lag, Application Connection Failure (Auth/Authz), Slow Query / Missing Index, with a Practical DBA Evaluation (not an official score) and a Post-Incident Review
+12. Practical DBA Report (`/practical-readiness.html`) — a unified Practical DBA Readiness signal drawing on all of the above, with Strengths/Risks/Evidence Gaps, a personalized next action, and a simple suggested 7-day training plan; the Dashboard (`/dashboard.html`) also includes a condensed summary
 
-**仍然明確不做**（除非另外討論範圍）：真實 MongoDB Cluster、自動修改任何非本機 Docker 的 MongoDB、外部帳號登入、雲端部署、手機 App、Discord Bot、多人帳號/RBAC、微服務、Kubernetes。
+**Still explicitly out of scope** (unless scope is discussed separately): a real MongoDB cluster, automated modification of any MongoDB outside local Docker, external account login, cloud deployment, a mobile app, a Discord bot, multi-user accounts/RBAC, microservices, Kubernetes.
 
-## 技術棧
+## Tech stack
 
 - Python + **FastAPI**
-- **SQLite**（標準庫 `sqlite3`，不使用 ORM）
-- 純 HTML / CSS / JavaScript（不使用前端框架）：`app/static/css/{tokens,base,layout,components,pages}.css` + `app/static/js/{shell,ui}.js`（App Shell、共用元件），各頁面各自的 `*.js` 只處理該頁邏輯
-- 題庫與主題以 JSON 檔案作為可版控的來源，執行時匯入 SQLite
+- **SQLite** (standard library `sqlite3`, no ORM)
+- Plain HTML / CSS / JavaScript (no frontend framework): `app/static/css/{tokens,base,layout,components,pages}.css` + `app/static/js/{shell,ui}.js` (App Shell and shared components), with each page's own `*.js` handling only that page's logic
+- Question bank and topics are JSON files acting as the version-controlled source of truth, imported into SQLite at runtime
 
-技術選型理由見 [`docs/architecture.md`](docs/architecture.md)。
+See [`docs/architecture.md`](docs/architecture.md) for the rationale behind these choices.
 
-## 目錄結構
+## Directory structure
 
 ```
 mongodb-dba-trainer/
-├── CLAUDE.md          # 給 AI 協作用的專案指引
-├── README.md          # 本檔案
-├── app/                # FastAPI 應用程式
-├── config/             # 集中設定（目前只有 Mock Exam 的考試規格）
-├── curriculum/         # 學習主題來源 JSON
-├── questions/          # 題庫來源 JSON
-├── command_trainer/    # M16A Command Trainer 情境題來源 JSON
-├── labs/               # M16B/M17 Lab 定義來源 JSON
-├── incidents/          # M18 Incident Simulator 情境定義來源 JSON
-├── docker/             # M16C/M17/M18 Docker 環境（replica-set/ + security-lab/）
-├── scripts/            # 開發輔助工具（dev_server.py：PID-scoped 的測試 server 啟停）
-├── progress/           # 進度匯出/備份檔
-├── database/           # SQLite schema 與資料庫檔
-├── tests/              # pytest 測試
-└── docs/                # 架構、資料模型、開發里程碑文件
+├── CLAUDE.md          # Guidance for AI collaborators
+├── README.md          # This file
+├── app/                # FastAPI application
+├── config/             # Centralized configuration (currently just the mock exam spec)
+├── curriculum/         # Source JSON for learning topics
+├── questions/          # Source JSON for the question bank
+├── command_trainer/    # M16A Command Trainer scenario source JSON
+├── labs/               # M16B/M17 lab definition source JSON
+├── incidents/          # M18 Incident Simulator scenario definitions
+├── docker/             # M16C/M17/M18 Docker environments (replica-set/ + security-lab/)
+├── scripts/            # Dev helper tools (dev_server.py: PID-scoped test server start/stop)
+├── progress/           # Progress export/backup files
+├── database/           # SQLite schema and database file
+├── tests/              # pytest tests
+└── docs/                # Architecture, data model, and development milestone docs
 ```
 
-## 文件索引
+## Document index
 
-- [`docs/v1-release-summary.md`](docs/v1-release-summary.md) — **V1 正式收尾總結**：功能總覽、架構、milestone 一覽、測試/Docker 驗證現況、schema、已知限制、M20+ 方向
-- [`docs/architecture.md`](docs/architecture.md) — 系統架構與技術選型理由
-- [`docs/data-model.md`](docs/data-model.md) — 資料表設計說明
-- [`database/schema.sql`](database/schema.sql) — SQLite 資料表定義
-- [`docs/milestones.md`](docs/milestones.md) — V1 開發順序與各階段驗收標準
-- [`docs/certification-sources.md`](docs/certification-sources.md) / [`docs/certification-objective-map.md`](docs/certification-objective-map.md) / [`docs/certification-coverage-gap.md`](docs/certification-coverage-gap.md) — M9 官方考試範圍調查與 Objective Coverage 現況
-- [`docs/curriculum-migration-plan.md`](docs/curriculum-migration-plan.md) — M10 Curriculum Expansion 的規劃與實際執行結果
-- [`docs/question-provenance-audit.md`](docs/question-provenance-audit.md) / [`docs/question-source-index.md`](docs/question-source-index.md) — M11 題庫來源稽核與 Objective → Question → Source 查表
-- [`docs/question-variation-review.md`](docs/question-variation-review.md) — M12 pilot variant 人工品質檢查紀錄
-- [`docs/certification-readiness-evidence.md`](docs/certification-readiness-evidence.md) / [`docs/readiness-model.md`](docs/readiness-model.md) — M15 官方及格分數/配分調查紀錄與 Readiness 內部公式設計理由
-- [`docs/practical-labs.md`](docs/practical-labs.md) — M16/M17 Practical Labs 架構、Docker 環境設定、reset 方式、疑難排解
-- [`docs/incident-simulator.md`](docs/incident-simulator.md) — M18 Incident Engine 架構、Practical DBA Evaluation 模型、跟 Lab Framework 共用了什麼
+- [`docs/v1-release-summary.md`](docs/v1-release-summary.md) — **Formal V1 closeout summary**: feature overview, architecture, milestone list, test/Docker validation status, schema, known limitations, and direction for M20+
+- [`docs/architecture.md`](docs/architecture.md) — System architecture and rationale for technology choices
+- [`docs/data-model.md`](docs/data-model.md) — Table design notes
+- [`database/schema.sql`](database/schema.sql) — SQLite table definitions
+- [`docs/milestones.md`](docs/milestones.md) — V1 development sequence and acceptance criteria per phase
+- [`docs/certification-sources.md`](docs/certification-sources.md) / [`docs/certification-objective-map.md`](docs/certification-objective-map.md) / [`docs/certification-coverage-gap.md`](docs/certification-coverage-gap.md) — M9 research into the official exam scope and current Objective Coverage status
+- [`docs/curriculum-migration-plan.md`](docs/curriculum-migration-plan.md) — M10 Curriculum Expansion plan and actual outcomes
+- [`docs/question-provenance-audit.md`](docs/question-provenance-audit.md) / [`docs/question-source-index.md`](docs/question-source-index.md) — M11 question bank provenance audit and the Objective → Question → Source lookup table
+- [`docs/question-variation-review.md`](docs/question-variation-review.md) — M12 manual quality review notes for pilot variants
+- [`docs/certification-readiness-evidence.md`](docs/certification-readiness-evidence.md) / [`docs/readiness-model.md`](docs/readiness-model.md) — M15 research notes on the official passing score/weighting and the rationale behind the internal Readiness formula
+- [`docs/practical-labs.md`](docs/practical-labs.md) — M16/M17 Practical Labs architecture, Docker environment setup, reset procedure, and troubleshooting
+- [`docs/incident-simulator.md`](docs/incident-simulator.md) — M18 Incident Engine architecture, the Practical DBA Evaluation model, and what it shares with the Lab Framework
 
-## 如何啟動
+## Getting started
 
 ```bash
 pip install -r requirements.txt
-python -m app.db.init_db     # 建立 database/trainer.db
-python -m app.db.seed        # 匯入 curriculum/、questions/ 的 JSON
+python -m app.db.init_db     # create database/trainer.db
+python -m app.db.seed        # import JSON from curriculum/ and questions/
 uvicorn app.main:app --reload
 ```
 
-若要啟用 AI Tutor（M13），複製 `.env.example` 為 `.env` 並填入真實的 `AI_TUTOR_API_KEY`（Anthropic API key）；沒有設定的話 AI Tutor 會誠實顯示「AI Tutor is temporarily unavailable」，不影響其他功能。
+To enable the AI Tutor (M13), copy `.env.example` to `.env` and fill in a real `AI_TUTOR_API_KEY` (an Anthropic API key); without it, the AI Tutor will honestly show "AI Tutor is temporarily unavailable" without affecting any other feature.
 
-開啟 http://127.0.0.1:8000/dashboard.html 看整體準備進度，http://127.0.0.1:8000/readiness.html 看 Certification Readiness 詳細分析，http://127.0.0.1:8000/index.html 開始 Quiz，
-http://127.0.0.1:8000/mistakes.html 看錯題本，http://127.0.0.1:8000/weakness.html 看弱點分析，
-http://127.0.0.1:8000/review.html 看每日複習，http://127.0.0.1:8000/mock-exam.html 開始 Mock Exam，
-http://127.0.0.1:8000/docs 看互動式 API 文件。
+Open http://127.0.0.1:8000/dashboard.html for overall prep progress, http://127.0.0.1:8000/readiness.html for a detailed Certification Readiness breakdown, http://127.0.0.1:8000/index.html to start a quiz,
+http://127.0.0.1:8000/mistakes.html for the mistake log, http://127.0.0.1:8000/weakness.html for weakness analysis,
+http://127.0.0.1:8000/review.html for daily review, http://127.0.0.1:8000/mock-exam.html to start a mock exam, and
+http://127.0.0.1:8000/docs for interactive API docs.
 
-Mock Exam 的考試規格（題數、時限等）在 [`config/exam_profile.json`](config/exam_profile.json)，可直接編輯調整。
+The mock exam spec (question count, time limit, etc.) lives in [`config/exam_profile.json`](config/exam_profile.json) and can be edited directly.
 
-http://127.0.0.1:8000/labs.html 看 Practical Labs 目錄（Command Trainer + 4 個 Docker Lab），http://127.0.0.1:8000/incident-simulator.html 看 Incident Simulator（4 個開放式故障情境），http://127.0.0.1:8000/practical-readiness.html 看整合以上所有來源的 Practical DBA Report。Docker 相關頁面需要本機安裝並啟動 Docker Desktop（或其他提供 `docker`/`docker compose` CLI 的環境）；沒有 Docker 時，這些頁面會顯示「Docker Unavailable」而不是報錯，Command Trainer 與其他既有功能不受影響。詳細設定與疑難排解見 [`docs/practical-labs.md`](docs/practical-labs.md) 與 [`docs/incident-simulator.md`](docs/incident-simulator.md)。
+http://127.0.0.1:8000/labs.html lists the Practical Labs catalog (Command Trainer + 4 Docker labs), http://127.0.0.1:8000/incident-simulator.html opens the Incident Simulator (4 open-ended failure scenarios), and http://127.0.0.1:8000/practical-readiness.html shows the Practical DBA Report combining all of the above sources. Docker-related pages require Docker Desktop (or any environment providing the `docker`/`docker compose` CLI) installed and running locally; without Docker, these pages show "Docker Unavailable" instead of erroring out, and the Command Trainer and other existing features are unaffected. See [`docs/practical-labs.md`](docs/practical-labs.md) and [`docs/incident-simulator.md`](docs/incident-simulator.md) for setup details and troubleshooting.
 
-開發時若要手動啟動測試用的 server，用 `python -m scripts.dev_server start`（背景啟動，PID 記在 `scripts/.dev-server.pid`）/ `python -m scripts.dev_server stop`（只停止這個 PID，不會影響本機其他 Python 程式）——不要用 Windows 內建、依行程名稱做廣域比對的關閉指令（例如 `taskkill` 搭配 `/IM` 參數），那會連本機其他無關的 Python 程式一起關掉。
+For development, to manually start a test server, use `python -m scripts.dev_server start` (starts in the background, PID recorded in `scripts/.dev-server.pid`) / `python -m scripts.dev_server stop` (stops only that PID, without affecting other Python processes on the machine) — don't use Windows' built-in process-name-based kill commands (e.g. `taskkill` with `/IM`), since those would also kill unrelated Python processes on the machine.
 
-**V1（M0–M19，含 M17.5）到此全部正式完成**，見 [`docs/v1-release-summary.md`](docs/v1-release-summary.md)。之後若要繼續（M20+），需要另外規劃與確認範圍，不在目前的 `docs/milestones.md` 範圍內。
+**V1 (M0–M19, including M17.5) is now fully and formally complete** — see [`docs/v1-release-summary.md`](docs/v1-release-summary.md). Any continuation (M20+) needs its scope planned and confirmed separately; it is not covered by the current [`docs/milestones.md`](docs/milestones.md).

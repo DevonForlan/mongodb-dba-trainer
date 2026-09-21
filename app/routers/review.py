@@ -1,8 +1,9 @@
-"""Daily Review API：今天到期的複習清單、開始 Daily Review quiz session。
+"""Daily Review API: today's due review list, starting a Daily Review quiz session.
 
-不重新實作一套答題流程——`/api/review/start` 直接呼叫 quiz.py 既有的
-`start_quiz`（用新的 `question_ids` 抽題方式），Daily Review 的作答仍然是同一套
-`/api/quiz/{id}/answer`、`/api/quiz/{id}/finish`。
+Doesn't reimplement its own answer flow — `/api/review/start` calls quiz.py's
+existing `start_quiz` directly (using the new `question_ids` selection mode),
+so Daily Review answering still goes through the same
+`/api/quiz/{id}/answer` and `/api/quiz/{id}/finish`.
 """
 
 from datetime import date
@@ -17,7 +18,7 @@ router = APIRouter(prefix="/api/review", tags=["review"])
 
 
 def _due_items(conn, today: date) -> list[dict]:
-    """回傳今天到期（next_review_due <= today）的錯題清單，依到期日由舊到新排序。"""
+    """Return mistakes due today (next_review_due <= today), sorted by due date ascending."""
     rows = conn.execute(
         """
         SELECT
@@ -52,7 +53,7 @@ def _due_items(conn, today: date) -> list[dict]:
 
 @router.get("/today")
 def get_today_review():
-    """今天需要複習的題目摘要。已經 Mastered 的題目不會出現在這裡。"""
+    """Summary of questions due for review today. Already-mastered questions won't appear here."""
     conn = get_connection()
     try:
         today = date.today()
@@ -64,7 +65,7 @@ def get_today_review():
 
 @router.post("/start")
 def start_review():
-    """開始今天的 Daily Review：抽今天到期的錯題，重用 /api/quiz/start 的既有邏輯。"""
+    """Start today's Daily Review: pull today's due mistakes, reusing /api/quiz/start's existing logic."""
     conn = get_connection()
     try:
         due_question_ids = [item["question_id"] for item in _due_items(conn, date.today())]
@@ -72,7 +73,7 @@ def start_review():
         conn.close()
 
     if not due_question_ids:
-        raise HTTPException(status_code=404, detail="今天沒有到期複習項目")
+        raise HTTPException(status_code=404, detail="There are no review items due today")
 
     return start_quiz(
         StartQuizRequest(

@@ -1,22 +1,27 @@
-"""M18 Incident Simulator：讀取 `incidents/*.json` 定義的故障情境、啟動時佈署
-初始故障狀態、讓使用者自由選擇 observation/action（不是像 Lab Framework 那樣
-固定一步一步照做）、記錄完整操作歷程、結束時產生 Post-Incident Review。
+"""M18 Incident Simulator: reads the failure scenarios defined in
+`incidents/*.json`, deploys the initial failure state on start, lets the user
+freely choose observations/actions (instead of following a fixed step-by-step
+sequence like the Lab Framework), records the full action history, and
+generates a Post-Incident Review at the end.
 
-刻意重用 `app/services/lab_engine.py` 內部的執行原語（`_perform_action`/
-`_check_status`/`_check_config`/`_check_command`），不重新做一套 Docker 執行層——
-Incident 的 `action` 欄位跟 Lab 的 `action` 欄位是同一種形狀
-（`{"kind": "mongosh"|"tool"|"mongosh_root"|"mongosh_user"}` 或 M16C 的
-`"step_down_primary"`/`"stop_node"`/`"start_node"` 字串），`docker_backend`
-也是同一套（`"replica-set"` 用 `docker_lab.py`，`"security"` 用
-`security_lab_docker.py`）。這裡只是把「固定一步一步」換成「使用者自己選
-observation/action、系統記錄下來」的互動模式。
+Deliberately reuses the execution primitives inside
+`app/services/lab_engine.py` (`_perform_action`/`_check_status`/
+`_check_config`/`_check_command`) rather than building a separate Docker
+execution layer — an Incident's `action` field has the same shape as a Lab's
+`action` field (`{"kind": "mongosh"|"tool"|"mongosh_root"|"mongosh_user"}`, or
+the M16C strings `"step_down_primary"`/`"stop_node"`/`"start_node"`), and
+`docker_backend` is the same set too (`"replica-set"` uses `docker_lab.py`,
+`"security"` uses `security_lab_docker.py`). This module just swaps the
+"fixed step-by-step" interaction model for "the user picks their own
+observations/actions, and the system records them".
 
-跟 Lab Framework 不同的地方：Incident 是投查式的，同一次嘗試裡使用者做了
-哪些 observation/action、順序為何，是 Post-Incident Review 一定要能重現的
-資訊，所以完整時間軸存進 `incident_attempts.timeline_json`（每次嘗試各自
-一筆），不是像 `lab_progress` 那樣只保留「目前狀態」。評分邏輯（Practical DBA
-Evaluation，跟 Certification Readiness 的考試分數模型無關）在
-`app/services/incident_evaluation.py`。
+Where this differs from the Lab Framework: an Incident is investigative — which
+observations/actions the user performed in a given attempt, and in what order,
+is information the Post-Incident Review must be able to reproduce. So the full
+timeline is stored in `incident_attempts.timeline_json` (one row per attempt),
+rather than only keeping "the current state" the way `lab_progress` does. The
+scoring logic (Practical DBA Evaluation, unrelated to Certification
+Readiness's exam-score model) lives in `app/services/incident_evaluation.py`.
 """
 
 from __future__ import annotations
@@ -54,7 +59,7 @@ def _find_entry(entries: list[dict], entry_id: str, id_key: str) -> dict | None:
 
 
 # ---------------------------------------------------------------------------
-# incident_attempts：每次嘗試各自一筆，完整時間軸存 JSON。
+# incident_attempts: one row per attempt, with the full timeline stored as JSON.
 # ---------------------------------------------------------------------------
 
 def _row_to_attempt(row) -> dict:
@@ -121,9 +126,10 @@ def list_incidents() -> list[dict]:
 
 
 def reset_incident(incident_id: str) -> dict:
-    """清掉這個 incident 的所有嘗試歷史，回到 not_started。不會動到 Docker
-    container/volume——底層 Docker 環境的重設仍是既有的
-    `/api/docker-lab/reset` / `/api/security-lab-docker/reset`。"""
+    """Clear all attempt history for this incident, resetting it to
+    not_started. This never touches the Docker container/volume — resetting
+    the underlying Docker environment is still done through the existing
+    `/api/docker-lab/reset` / `/api/security-lab-docker/reset`."""
     conn = get_connection()
     try:
         conn.execute("DELETE FROM incident_attempts WHERE incident_id = ?", (incident_id,))
@@ -134,15 +140,16 @@ def reset_incident(incident_id: str) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# 啟動 / observe / act / resolve / abandon
+# Start / observe / act / resolve / abandon
 # ---------------------------------------------------------------------------
 
 def _configure_secondary_delay(delay_seconds: int = 30) -> dict:
-    """Incident 02 的情境佈署專用：動態挑一個 Secondary，把它 reconfig 成
-    delayed member（secondaryDelaySecs + priority/votes 歸零，這是 MongoDB
-    對 delayed member 的硬性要求）。這是真的 rs.reconfig()，不是假造的延遲，
-    Lab Framework 不需要這種「系統自動挑目標」的邏輯，所以放在這裡而不是
-    lab_engine.py。"""
+    """Specific to Incident 02's scenario setup: dynamically pick a Secondary
+    and reconfig it into a delayed member (secondaryDelaySecs plus
+    priority/votes zeroed out, which is MongoDB's hard requirement for a
+    delayed member). This is a real rs.reconfig(), not a simulated delay. The
+    Lab Framework doesn't need this "system auto-picks the target" logic, so
+    it lives here instead of in lab_engine.py."""
     secondary = docker_lab.get_secondary_container()
     if secondary is None:
         return {"ok": False, "error": "No Secondary member found to configure a delay on."}
@@ -162,9 +169,10 @@ def _configure_secondary_delay(delay_seconds: int = 30) -> dict:
     return docker_lab.run_mongosh(primary, js)
 
 
-# Incident 情境佈署（`initial_state.setup`）用的特殊 sentinel——這些是「系統
-# 自動挑目標」的動態邏輯，Lab Framework 的固定步驟不需要，所以不塞進
-# lab_engine._perform_action()，各自對應一個小函式。
+# Special sentinels used by Incident scenario setup (`initial_state.setup`) —
+# these are "system auto-picks the target" dynamic logic that the Lab
+# Framework's fixed steps don't need, so instead of stuffing them into
+# lab_engine._perform_action(), each maps to its own small function.
 _SETUP_SENTINELS = {
     "stop_a_secondary": lambda: (
         docker_lab.stop_node(docker_lab.get_secondary_container())
@@ -176,13 +184,16 @@ _SETUP_SENTINELS = {
 
 
 def _run_incident_action(incident: dict, action_def: dict, params: dict) -> dict | None:
-    """把 incident 的 `docker_backend` + 一個 observation/action 定義的
-    `action` 欄位，包成 lab_engine._perform_action() 認得的形狀直接重用——
-    不重新實作一套 Docker 執行邏輯。額外支援兩件 Lab Framework 不需要的事：
-    - `initial_state.setup` 裡的動態目標 sentinel（見 `_SETUP_SENTINELS`）。
-    - action 的 `js` 裡如果有 `{target_host}` 佔位字串，用 `params["container"]`
-      換算成 host:port 字串代入——給「使用者自己選一個目標節點」的 action 用
-      （例如 rs.remove('{target_host}')）。
+    """Wrap the incident's `docker_backend` plus an observation/action
+    definition's `action` field into the shape lab_engine._perform_action()
+    understands, and reuse it directly — without reimplementing a separate
+    Docker execution layer. This additionally supports two things the Lab
+    Framework doesn't need:
+    - The dynamic target sentinels in `initial_state.setup` (see `_SETUP_SENTINELS`).
+    - If the action's `js` contains a `{target_host}` placeholder, substitute
+      it with `params["container"]` converted to a host:port string — used by
+      actions where the user picks their own target node (e.g.
+      rs.remove('{target_host}')).
     """
     action = action_def.get("action")
     if action is None:
@@ -196,12 +207,15 @@ def _run_incident_action(incident: dict, action_def: dict, params: dict) -> dict
         if not container:
             return {"ok": False, "error": "Missing required parameter: container"}
         action = {**action, "js": action["js"].replace("{target_host}", docker_lab.container_to_host(container))}
-        # `container` 在這裡只是「js 裡要提到哪個 host」，不是「要在哪個
-        # container 裡執行這段 mongosh」——這兩件事不一樣：rs.remove()/
-        # rs.reconfig() 這類指令必須對著 Primary（或任何還連得上的節點）下，
-        # 不能對著「正要被移除/可能已經下線的目標成員自己」下（那個 container
-        # 很可能根本連不上）。所以把 exec 目標明確改成 "primary" sentinel，
-        # 讓 lab_engine._resolve_container() 動態解析成目前的 Primary。
+        # Here, `container` only means "which host to mention in the js", not
+        # "which container to run this mongosh command in" — those are two
+        # different things: commands like rs.remove()/rs.reconfig() must be
+        # run against the Primary (or any still-reachable node), never against
+        # the target member itself that's about to be removed/possibly
+        # already down (that container may well be unreachable). So the exec
+        # target is explicitly set to the "primary" sentinel, letting
+        # lab_engine._resolve_container() dynamically resolve it to the
+        # current Primary.
         params = {**params, "container": "primary"}
 
     lab_shim = {"docker_backend": incident.get("docker_backend", "replica-set")}
@@ -253,8 +267,9 @@ def start_incident(incident_id: str) -> dict:
 
 
 def public_incident(incident: dict) -> dict:
-    """給前端的版本——保留 observation/action 目錄本身（使用者要用它們來操作），
-    但拿掉 debrief/correct_action_ids/risky_action_ids 這些「答案」，避免劇透。"""
+    """The frontend-facing version — keeps the observation/action catalog
+    itself (the user needs it to act), but strips out "answer" fields like
+    debrief/correct_action_ids/risky_action_ids to avoid spoilers."""
     return {
         "incident_id": incident["incident_id"],
         "title": incident["title"],
@@ -354,9 +369,10 @@ def _check_success_conditions(incident: dict) -> bool:
 
 
 def resolve_incident(incident_id: str) -> dict:
-    """結束這次嘗試：最後再驗證一次 success_conditions（這本身就是「有沒有
-    verify 自己的修復」這個評分項目的依據之一），計算 Practical DBA
-    Evaluation，寫回 `incident_attempts`，回傳完整的 Post-Incident Review。"""
+    """End this attempt: verify success_conditions one final time (this itself
+    is part of the basis for the "did they verify their own fix" scoring
+    criterion), compute the Practical DBA Evaluation, write it back to
+    `incident_attempts`, and return the full Post-Incident Review."""
     incident = get_incident(incident_id)
     if incident is None:
         return {"error": f"Unknown incident: {incident_id}"}

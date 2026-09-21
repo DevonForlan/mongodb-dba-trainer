@@ -1,13 +1,20 @@
-# Curriculum Migration Plan（M9 規劃 → **EXECUTED IN M10**）
+# Curriculum Migration Plan (M9 planning → **EXECUTED IN M10**)
 
-> **狀態：EXECUTED IN M10。** 下面整份文件保留原始 M9 規劃內容（歷史決策紀錄，決策理由不重寫），
-> 實際執行結果、跟原計畫的差異，見文件最後的「M10 執行結果」一節。
+> **Status: EXECUTED IN M10.** The rest of this document preserves the original M9 planning
+> content as-is (a historical decision record — the rationale isn't rewritten). See the "M10
+> Execution Results" section at the end of the document for what actually happened and how it
+> differed from the original plan.
 
-這份文件只提出「`curriculum/topics.json` 該怎麼改」的規劃。**M9 不執行任何大規模 migration**，因為 `questions/*.json`、`quiz_session_answers`、`mistake_book`、Weakness、Dashboard、Mock Exam 都已經在引用現有的 6 個 topic，貿然重排 `topic_id` 會讓這些既有資料的關聯全部錯亂。
+This document only proposes how `curriculum/topics.json` should be changed. **M9 does not
+execute any large-scale migration**, because `questions/*.json`, `quiz_session_answers`,
+`mistake_book`, Weakness, Dashboard, and Mock Exam all already reference the existing 6
+topics — recklessly reordering `topic_id` would scramble all of these existing data
+relationships.
 
-## 現況（migration 前）
+## Current State (before migration)
 
-`curriculum/topics.json`：6 個 topic，`category`（Domain）跟 `name`（Topic）目前是 1:1 對應：
+`curriculum/topics.json`: 6 topics, where `category` (Domain) and `name` (Topic) currently
+have a 1:1 mapping:
 
 ```
 ARCH-1   Architecture      → Architecture Fundamentals
@@ -18,95 +25,197 @@ BKUP-1   Backup            → Backup & Restore
 PERF-1   Performance       → Performance
 ```
 
-## 1. 哪些 Domain 保留
+## 1. Which Domains Stay
 
-全部 6 個**原封不動保留**，`code`、`id` 都不變：Architecture、Replication、Security、Indexing、Backup、Performance。這次調查沒有找到任何證據顯示這 6 個分類本身是錯的，只有「不夠完整」的問題。
+All 6 are **kept exactly as they are**, with `code` and `id` unchanged: Architecture,
+Replication, Security, Indexing, Backup, Performance. This investigation found no evidence
+that any of these 6 categories is wrong — only that they're incomplete.
 
-## 2. 哪些 Domain 新增
+## 2. Which Domains Are Added
 
-新增 **3 個** Domain（把 [`certification-objective-map.md`](certification-objective-map.md) 原本列的 4 個候選新 Domain 裡的 Monitoring & Diagnostics／Diagnostics & Debugging 合併成 1 個，理由見下方第 3 點）：
+**3 new** Domains are added (merging the Monitoring & Diagnostics / Diagnostics & Debugging
+pair — 2 of the 4 candidate new Domains originally listed in
+[`certification-objective-map.md`](certification-objective-map.md) — into a single Domain;
+see point 3 below for the rationale):
 
-| 新 Domain | 建議 `code` | 對應 objective |
+| New Domain | Suggested `code` | Corresponding Objectives |
 |---|---|---|
 | CRUD Operations & Data Modeling | `CRUD-1` | DBA-CRUD-001~003 |
 | Sharding | `SHARD-1` | DBA-SHARD-001~003 |
 | Server & Cluster Administration | `ADMIN-1` | DBA-ADMIN-001~003 |
-| Monitoring & Diagnostics（合併後） | `DIAG-1` | DBA-PERF-002/003/004 + DBA-DIAG-001/002 |
+| Monitoring & Diagnostics (merged) | `DIAG-1` | DBA-PERF-002/003/004 + DBA-DIAG-001/002 |
 
-這些全部用**新的 `topic_code`**，用 `INSERT`（新增列）方式加進 `curriculum/topics.json`，**不動任何現有的 `code`**。
+All of these use **new `topic_code` values** and are added to `curriculum/topics.json` as
+`INSERT`ed (new) rows — **no existing `code` is touched**.
 
-## 3. 哪些 Topic 拆分／合併
+## 3. Which Topics Are Split or Merged
 
-### 建議合併：「Monitoring & Diagnostics」+「Diagnostics & Debugging」→ 一個 Domain
+### Suggested merge: "Monitoring & Diagnostics" + "Diagnostics & Debugging" → one Domain
 
-`certification-objective-map.md` 原本把這兩個列成獨立候選 Domain，因為調查當下無法確定官方是否真的分兩塊。**這份 migration plan 做出明確決定**：先合併成一個 Domain（`DIAG-1`），因為：
-- 官方 professional-certification 頁面只提到一個籠統的 "monitoring"，2019 課程對應只提到一個 "Diagnostics & Debugging"（M312），沒有證據顯示官方把這兩者當成兩個分開的大分類
-- 分成兩個 Domain 但底下 objective 各只有 2-3 個，會讓 curriculum 過度碎片化，不符合 V1「避免過度複雜」的原則
-- 如果之後拿到真的 Study Guide 內容證實這兩者其實不同，**再從這個合併版本拆回去比從一開始就拆錯再合併容易**（拆分只需要新增 topic + 改 `topic_id` 指向，合併需要處理 ID 衝突）
+`certification-objective-map.md` originally listed these as two separate candidate Domains,
+because at the time of that investigation it wasn't clear whether the official material
+actually splits them into two. **This migration plan makes an explicit decision**: merge them
+into a single Domain (`DIAG-1`), because:
+- The official professional-certification page mentions only a generic "monitoring," and the
+  2019 course mapping (M312) mentions only a generic "Diagnostics & Debugging" — there's no
+  evidence the official material treats these as two separate top-level categories
+- Splitting into two Domains with only 2-3 objectives each would fragment the curriculum too
+  much, which conflicts with V1's "avoid unnecessary complexity" principle
+- If a real Study Guide later confirms these are in fact distinct, **splitting back apart from
+  this merged version is easier than having split incorrectly from the start and then having
+  to merge** (splitting only requires adding a topic and repointing `topic_id`; merging
+  requires resolving ID conflicts)
 
-### 建議評估但暫不執行：「Performance」是否該拆成「Query Performance」+「Monitoring」
+### Suggested for evaluation but not executed yet: should "Performance" split into "Query Performance" + "Monitoring"?
 
-現有的 `PERF-1 Performance` topic 目前同時裝了：mongostat（監控）、explain()/COLLSCAN（查詢效能）、效能問題成因（診斷）。研究發現 `DBA-PERF-001`（官方引用編號 "3.1"，跟 index performance 有關）在語意上更接近 Indexing domain，而不是一般的「效能監控」。
+The existing `PERF-1 Performance` topic currently holds all of: mongostat (monitoring),
+explain()/COLLSCAN (query performance), and causes of performance problems (diagnostics). The
+investigation found that `DBA-PERF-001` (official reference number "3.1," related to index
+performance) is semantically closer to the Indexing domain than to general "performance
+monitoring."
 
-**兩個可能方案，這裡不擅自選一個執行**：
+**Two possible approaches — neither is unilaterally chosen here**:
 
-- **方案 A（保守）**：`Performance` topic 維持現狀不拆，新的 `DIAG-1 Monitoring & Diagnostics` domain 只承接目前完全沒有題目對應的監控/診斷 objective（`DBA-PERF-002/003/004`、`DBA-DIAG-001/002`），`DBA-PERF-001` 留在 Indexing 底下。**這是本計畫預設建議**，改動最小。
-- **方案 B（跟官方編號對齊）**：把 `PERF-002`（COLLSCAN 題）從 `Performance` topic 移到 `Indexing` topic 底下（因為它本質是 explain() 輸出判讀），`Performance` topic 改名聚焦在監控/診斷。
+- **Option A (conservative)**: Leave the `Performance` topic as-is; the new `DIAG-1`
+  Monitoring & Diagnostics domain only absorbs the monitoring/diagnostic objectives that
+  currently have no matching question at all (`DBA-PERF-002/003/004`, `DBA-DIAG-001/002`),
+  leaving `DBA-PERF-001` under Indexing. **This is the plan's default recommendation** — the
+  smallest change.
+- **Option B (aligned with the official numbering)**: Move the COLLSCAN question
+  (`PERF-002`) from the `Performance` topic to the `Indexing` topic (since it's fundamentally
+  about reading explain() output); rename `Performance` to focus purely on
+  monitoring/diagnostics.
 
-**建議採用方案 A**，等 M10 實際拿到官方 Study Guide 內容驗證 `DBA-PERF-001` 的真正定位後，再決定是否執行方案 B。方案 B 需要修改一題既有題目的 `topic_code`（`PERF-002`），屬於會動到既有題目分類的異動，應該要有更高的把握才做。
+**Option A is recommended**, pending validation of `DBA-PERF-001`'s true placement once the
+official Study Guide content is actually available in M10 — only then decide whether to
+execute Option B. Option B would require modifying an existing question's `topic_code`
+(`PERF-002`), which touches an existing question's classification and should only be done
+with higher confidence.
 
-## 4. 現有 question 如何 migration
+## 4. How Existing Questions Are Migrated
 
-**不需要 migration**。這次規劃**沒有要求修改任何現有題目的 `topic_code`**（方案 A 前提下）。新增的 3-4 個 Domain 目前完全沒有題目，之後 M11 出新題時直接用新的 `topic_code`（例如 `CRUD-1`、`SHARD-1`）就好，不影響 `questions/*.json` 裡現有的 20 題。
+**No migration is needed.** This plan **does not require changing the `topic_code` of any
+existing question** (under Option A). The 3-4 new Domains currently have zero questions, and
+when M11 later writes new questions, it can simply use the new `topic_code` values (e.g.
+`CRUD-1`, `SHARD-1`) — this has no effect on the 20 existing questions in `questions/*.json`.
 
-如果之後決定執行方案 B（搬動 `PERF-002`），做法是：
-1. 修改 `questions/performance.json` 裡 `PERF-002` 的 `topic_code` 欄位，從 `PERF-1` 改成 `IDX-1`
-2. 重新執行 `python -m app.db.seed`（原本就是 upsert，會用 `question_code` 找到既有的 `PERF-002` 這一列並更新它的 `topic_id`）
-3. **注意**：這樣做之後，`PERF-002` 過去所有的作答紀錄（`quiz_session_answers`）、錯題本紀錄（`mistake_book`）都還是連到同一個 `question_id`（因為 `question_id` 是資料庫內部的 auto-increment，不會因為 `topic_id` 改變而變），所以歷史作答紀錄不會遺失，但**過去計算出來的 Weakness / Dashboard 統計會反映在新的 topic 分類下**，使用者看到的「Performance 正確率」跟「Indexing 正確率」數字會跟遷移前不一樣（因為分母/分子的題目歸屬變了）。這件事應該在執行前先告知使用者。
+If Option B (moving `PERF-002`) is later executed, the process would be:
+1. Change the `topic_code` field of `PERF-002` in `questions/performance.json` from `PERF-1`
+   to `IDX-1`
+2. Re-run `python -m app.db.seed` (it's already an upsert, so it will find the existing
+   `PERF-002` row by `question_code` and update its `topic_id`)
+3. **Note**: after this change, all of `PERF-002`'s historical answer records
+   (`quiz_session_answers`) and mistake-book records (`mistake_book`) still link to the same
+   `question_id` (because `question_id` is the database's internal auto-increment value and
+   doesn't change when `topic_id` changes), so historical answer history is not lost — but
+   **previously computed Weakness / Dashboard statistics will now reflect the new topic
+   classification**, meaning the "Performance accuracy" and "Indexing accuracy" numbers the
+   user sees will differ from before the migration (because which questions count toward each
+   numerator/denominator has changed). This should be communicated to the user before
+   executing it.
 
-## 5. 現有 trainer.db 如何保持相容
+## 5. How the Existing trainer.db Stays Compatible
 
-**完全相容，不需要特別處理**。原因：
+**Fully compatible, no special handling needed.** Reasons:
 
-- 新增 Domain/Topic 是對 `topics` 表**新增列**，不修改、不刪除既有的 6 列
-- `app/db/seed.py` 的 `seed_topics()` / `seed_questions()` 都是用 `ON CONFLICT DO UPDATE`（upsert），重新執行對現有資料是安全的，不會產生重複
-- 現有的 `quiz_sessions`、`quiz_session_answers`、`mistake_book` 全部用 `question_id`／`topic_id`（資料庫內部的 `INTEGER PRIMARY KEY`）當外鍵，不是用 `code` 字串，所以新增列完全不影響既有列的外鍵關聯
-- Weakness（`app/routers/stats.py`）、Dashboard（`app/routers/dashboard.py`）、Mock Exam 都是即時查詢現有資料表算出來的，新增的 Domain 在還沒有題目、還沒有作答紀錄之前，自然會顯示成「Not Enough Data」，不會讓既有畫面出錯或需要改程式碼
+- Adding Domains/Topics only **adds rows** to the `topics` table — it doesn't modify or
+  delete the existing 6 rows
+- Both `seed_topics()` and `seed_questions()` in `app/db/seed.py` use `ON CONFLICT DO UPDATE`
+  (upsert), so re-running them is safe against existing data and won't produce duplicates
+- The existing `quiz_sessions`, `quiz_session_answers`, and `mistake_book` tables all use
+  `question_id`/`topic_id` (the database's internal `INTEGER PRIMARY KEY`) as foreign keys,
+  not the `code` string, so adding new rows has no effect on existing rows' foreign-key
+  relationships
+- Weakness (`app/routers/stats.py`), Dashboard (`app/routers/dashboard.py`), and Mock Exam all
+  compute results live from existing tables — a newly added Domain with no questions and no
+  answer history yet will naturally show "Not Enough Data," without breaking any existing
+  screen or requiring code changes
 
-## 6. 是否需要 schema migration
+## 6. Is a Schema Migration Needed
 
-**M9/新增 Domain 階段：不需要**。目前 `database/schema.sql` 的 `topics`／`questions` 表結構已經足夠承載新的 Domain/Topic/題目，`category` 欄位本來就是自由文字，不是寫死的列舉。
+**Not for the M9 / new-Domain stage.** The current `topics`/`questions` table structure in
+`database/schema.sql` is already sufficient to hold the new Domains/Topics/questions — the
+`category` column has always been free text, not a hardcoded enum.
 
-**未來（M11/M12 階段）可能需要考慮**：如果之後想在資料庫層面正式追蹤「這一題對應哪個 official objective」（例如讓 `/api/stats/topics` 之類的 API 也能用 `objective_id` 查詢覆蓋率，而不是只能在 markdown/JSON 文件裡人工比對），屆時會需要在 `questions` 表新增一個可為 NULL 的 `objective_id TEXT` 欄位（沿用 M6/M7 用過的「`ALTER TABLE ADD COLUMN`」最小異動模式，不需要新建關聯表，因為目前規則是「一題對應一個 objective」，不是多對多）。**這是 M11/M12 的規劃範圍，M9 現在不需要做這個 schema 異動**。
+**Possibly worth considering later (M11/M12 stage)**: if there's ever a desire to formally
+track, at the database level, "which official objective this question maps to" (e.g. so that
+an API like `/api/stats/topics` could query coverage by `objective_id` instead of relying on
+manual comparison in markdown/JSON documents), that would require adding a nullable
+`objective_id TEXT` column to the `questions` table (following the same minimal-change
+"`ALTER TABLE ADD COLUMN`" pattern used in M6/M7 — no new join table would be needed, since
+the current rule is "one question maps to one objective," not many-to-many). **This is within
+M11/M12's planning scope; M9 does not need to make this schema change now.**
 
-## 7. 執行順序建議（給 M10 參考，M9 不執行）
+## 7. Suggested Execution Order (for M10's reference — not executed in M9)
 
-1. 先確認方案 A vs B（Performance 拆分）——建議直接採 A，除非拿到官方 Study Guide 逐字內容佐證 B
-2. 在 `curriculum/topics.json` 新增 3 個新 Domain 的 topic 定義（`CRUD-1`、`SHARD-1`、`ADMIN-1`、`DIAG-1`，共 4 個新 topic_code）
-3. 執行 `python -m app.db.seed`，確認新 topic 正確寫入 `trainer.db` 且既有 6 個 topic 沒有被覆蓋掉不該變的欄位
-4. 用 `/api/topics`、`/api/domains` 確認新 Domain 出現在既有 API 回應裡，且既有 6 個 Domain 的 `question_count` 沒有變動
-5. 這時候題庫仍然是 0 題對應新 Domain，屬於預期狀態，等 M11 再出題
+1. First decide Option A vs. B (splitting Performance) — recommend going straight with A
+   unless the actual Study Guide text is obtained to support B
+2. Add topic definitions for the 3 new Domains to `curriculum/topics.json` (`CRUD-1`,
+   `SHARD-1`, `ADMIN-1`, `DIAG-1` — 4 new topic_codes total)
+3. Run `python -m app.db.seed`, and confirm the new topics are correctly written into
+   `trainer.db` and that no field that shouldn't change on the existing 6 topics got
+   overwritten
+4. Use `/api/topics` and `/api/domains` to confirm the new Domains appear in the existing API
+   responses, and that the existing 6 Domains' `question_count` hasn't changed
+5. At this point the question bank still has 0 questions mapped to the new Domains — this is
+   expected, and M11 will add questions later
 
 ---
 
-## M10 執行結果
+## M10 Execution Results
 
-方案 A（Performance 不拆分）如期採用。實際執行跟本規劃有兩個重要差異，記錄如下：
+Option A (not splitting Performance) was adopted as planned. Actual execution differed from
+this plan in two important ways, recorded below:
 
-### 差異一：新 Domain 底下不是只有 1 個 topic_code，而是照 `certification_objectives.json` 的粒度拆細
+### Difference 1: the new Domains don't each get just 1 topic_code — they're broken down at the granularity of `certification_objectives.json`
 
-M10 的需求明確要求「每一個 Domain 不能只是一個大型 Topic」（以 Replication 為例，要求拆成 Replica Set Architecture / Elections & Failover / Read-Write Semantics 等）。這比本規劃原本設想的「4 個新 Domain 各只用 1 個 topic_code（`CRUD-1`/`SHARD-1`/`ADMIN-1`/`DIAG-1`）」更細，所以實際執行時：
+M10's requirements explicitly called for "no Domain should be just one big Topic" (for
+example, Replication was required to be split into Replica Set Architecture / Elections &
+Failover / Read-Write Semantics, etc.). This is finer-grained than this plan originally
+envisioned ("4 new Domains, each with just 1 topic_code: `CRUD-1`/`SHARD-1`/`ADMIN-1`/
+`DIAG-1`"), so in actual execution:
 
-- 4 個新 Domain 底下，直接照 `certification_objectives.json` 的 `(domain, topic)` 組合各自建立對應的 topic（CRUD 3 個、Sharding 3 個、Server & Cluster Administration 3 個、Monitoring & Diagnostics 5 個，共 14 個新 topic）
-- **既有 6 個 Domain 也同樣被拆細**：`Replication`（+3：Replica Set Architecture / Elections & Failover / Read-Write Semantics）、`Security`（+3：Authentication / Authorization / Encryption）、`Backup`（+3：Logical / Physical / Point-in-Time Recovery）、`Indexing`（+1：Query & Index Performance，對應唯一另一個 `exam_objective` 缺口 `DBA-PERF-001`）。`Architecture` 跟原本的 `IDX-1`（Indexing 主 topic）因為本來就跟 `certification_objectives.json` 的 topic 粒度 1:1，沒有新增。
-- **既有 6 個 topic_code（`ARCH-1`/`REPL-1`/`SEC-1`/`IDX-1`/`BKUP-1`/`PERF-1`）完全沒有被 rename、delete、或搬動題目**——新的細分 topic 都是「新增」的空 topic（0 題），舊 topic 連同它們現有的題目、作答紀錄原封不動保留，兩者在同一個 Domain（`category`）底下並存。這是刻意的設計：舊 topic 代表「歷史上已有的題目實際落在哪裡」，新 topic 代表「未來 M11 出題時，官方分類上應該落在哪裡」。細節與理由見 [`data-model.md`](data-model.md)。
+- Under the 4 new Domains, a corresponding topic was created directly for each
+  `(domain, topic)` pair from `certification_objectives.json` (CRUD: 3, Sharding: 3, Server &
+  Cluster Administration: 3, Monitoring & Diagnostics: 5 — 14 new topics total)
+- **The existing 6 Domains were split more finely too**: `Replication` (+3: Replica Set
+  Architecture / Elections & Failover / Read-Write Semantics), `Security` (+3:
+  Authentication / Authorization / Encryption), `Backup` (+3: Logical / Physical /
+  Point-in-Time Recovery), `Indexing` (+1: Query & Index Performance, covering the one other
+  `exam_objective` gap, `DBA-PERF-001`). `Architecture` and the original `IDX-1` (Indexing's
+  main topic) weren't split further, since they were already 1:1 with the topic granularity
+  in `certification_objectives.json`.
+- **None of the existing 6 topic_codes (`ARCH-1`/`REPL-1`/`SEC-1`/`IDX-1`/`BKUP-1`/`PERF-1`)
+  were renamed, deleted, or had their questions moved** — the new, finer-grained topics were
+  all added as new, empty topics (0 questions); the old topics, along with all their existing
+  questions and answer history, were left completely untouched. Both live side by side under
+  the same Domain (`category`). This was a deliberate design choice: the old topics represent
+  "where existing questions historically happen to fall," while the new topics represent
+  "where they should fall according to the official classification, once M11 writes new
+  questions." See [`data-model.md`](data-model.md) for details and rationale.
 
-最終：**6 → 10 個 Domain，6 → 30 個 Topic**（6 個舊 topic 保留 + 24 個新 topic）。
+Final result: **6 → 10 Domains, 6 → 30 Topics** (the 6 old topics retained + 24 new topics).
 
-### 差異二：Stable ID 命名沒有用 `CRUD-1`/`SHARD-1` 這種代號，改用可讀的 kebab-case slug
+### Difference 2: stable IDs don't use codes like `CRUD-1`/`SHARD-1` — they use readable kebab-case slugs instead
 
-因為新 topic 數量比原規劃多，繼續用 `SHARD-1`/`SHARD-2` 這種代號可讀性不夠，改採 `sharding-fundamentals`、`replication-elections` 這類語意化的 kebab-case `topic_id`，跟舊 topic 的 `ARCH-1` 風格刻意做出區隔（一眼就能看出是舊 topic 還是 M10 新增的細分 topic）。`domain_id`（例如 `replication`、`sharding`）是新增的 JSON-only 欄位，只存在於 `curriculum/topics.json`，不寫進 SQLite（原因見下方「差異三」）。
+Since there are more new topics than originally planned, continuing to use codes like
+`SHARD-1`/`SHARD-2` wouldn't be readable enough, so semantic kebab-case `topic_id` values like
+`sharding-fundamentals` and `replication-elections` were adopted instead — deliberately
+distinct in style from the old topics' `ARCH-1` convention (so it's obvious at a glance
+whether a topic is old or one of the new, finer-grained topics added in M10). `domain_id`
+(e.g. `replication`, `sharding`) is a new JSON-only field that exists only in
+`curriculum/topics.json` and is not written to SQLite (see "Difference 3" below for why).
 
-### 差異三：完全沒有做 schema migration（比本規劃第 6 節「未來可能需要」更保守）
+### Difference 3: no schema migration was done at all (more conservative than this plan's "may be needed later" in section 6)
 
-本規劃原本說「如果要在資料庫層面追蹤 objective_id，未來可能要幫 `questions` 表加欄位」。M10 判斷：Coverage 計算（`app/services/curriculum.py` 的 `compute_domain_coverage()`）只需要 `curriculum/question_objective_map.json`（M9 已經有 question_code → objective_id 的對應）跟 `certification_objectives.json` 兩份 JSON 就能算，完全不需要 SQL 查詢。因此 **M10 沒有對 `database/schema.sql` 做任何修改**，`topics`/`questions` 表結構跟 M0-M8 完全一樣，`objective_id`/`domain_id` 等 certification metadata 只存在 `curriculum/topics.json`。真實 `database/trainer.db` 的異動只有：先備份（`database/trainer.db.bak-<timestamp>`），再重新執行 `python -m app.db.seed`（純 upsert，既有 20 題與既有作答紀錄／錯題本完全未受影響，`topics` 表從 6 列變成 30 列）。
+This plan originally said "if objective_id needs to be tracked at the database level, the
+`questions` table may need a new column in the future." M10 determined that: coverage
+computation (`compute_domain_coverage()` in `app/services/curriculum.py`) only needs the two
+JSON files `curriculum/question_objective_map.json` (M9 already has the question_code →
+objective_id mapping) and `certification_objectives.json` — no SQL query is needed at all.
+Therefore **M10 made no changes whatsoever to `database/schema.sql`** — the `topics`/
+`questions` table structure is identical to M0-M8, and certification metadata like
+`objective_id`/`domain_id` lives only in `curriculum/topics.json`. The only actual change to
+`database/trainer.db` was: back it up first (`database/trainer.db.bak-<timestamp>`), then
+re-run `python -m app.db.seed` (a pure upsert — the existing 20 questions and existing answer
+history/mistake book were completely unaffected; the `topics` table went from 6 rows to 30).

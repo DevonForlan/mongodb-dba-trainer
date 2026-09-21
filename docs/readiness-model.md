@@ -1,65 +1,114 @@
-# Readiness Model（M15）
+# Readiness Model (M15)
 
-**這份文件說明 `app/services/readiness.py` 的每一個訊號、權重、信心度、gate、降級規則的設計理由。程式碼本身不解釋「為什麼」，這份文件才解釋「為什麼」。**
+**This document explains the design rationale behind every signal, weight,
+confidence level, gate, and downgrade rule in `app/services/readiness.py`. The
+code itself explains "what," not "why" — this document is where the "why" lives.**
 
-在讀這份文件之前，請先讀 [`certification-readiness-evidence.md`](certification-readiness-evidence.md)：MongoDB 官方沒有公開及格分數、Domain 配分比重、或「準備好了沒」的官方判定標準。因此下面**每一個數字都是 `INTERNAL_HEURISTIC`（本專案自訂的內部啟發式規則），不是官方公式**，不能被理解成「MongoDB 說你要達到這個分數才會過」。
+Before reading this document, read
+[`certification-readiness-evidence.md`](certification-readiness-evidence.md)
+first: MongoDB does not publish an official passing score, domain weighting, or
+any official criteria for "readiness." Because of that, **every number below is
+an `INTERNAL_HEURISTIC`** (a heuristic rule defined internally by this project),
+**not an official formula**, and must not be read as "MongoDB says you need to
+hit this score to pass."
 
-## 核心原則：Coverage / Exposure / Mastery 是三件不同的事
+## Core principle: Coverage / Exposure / Mastery are three different things
 
-- **Coverage（題庫覆蓋度）**：`curriculum/certification_objectives.json` 裡的 31 個官方 objective，有幾個至少有一題對應。這是題庫本身的完整度，跟使用者表現無關，維持顯示在 Dashboard KPI 卡片（`app/services/curriculum.py`，M10/M11 就有）。
-- **Exposure（涉獵度）**：使用者實際攻讀過幾個 Domain / Objective（不管對錯，只看有沒有做過）。
-- **Mastery（掌握度）**：使用者在攻讀過的範圍裡，表現是否穩定良好。
+- **Coverage (question bank coverage)**: how many of the 31 official objectives
+  in `curriculum/certification_objectives.json` have at least one question
+  mapped to them. This is a property of the question bank itself, unrelated to
+  user performance, and it continues to be shown in the Dashboard KPI card
+  (`app/services/curriculum.py`, present since M10/M11).
+- **Exposure**: how many domains/objectives the user has actually attempted
+  (regardless of correctness — it only checks whether they've been attempted at
+  all).
+- **Mastery**: within the scope the user has attempted, whether performance has
+  been consistently good.
 
-Readiness Engine 只處理後兩者（Exposure、Mastery），完全不把 Coverage 當成使用者的分數來源——Coverage 100% 只代表題庫夠完整，不代表使用者已經學會了。
+The Readiness Engine only handles the latter two (Exposure, Mastery) — it never
+treats Coverage as a source of the user's score. 100% Coverage only means the
+question bank itself is complete; it says nothing about whether the user has
+actually learned the material.
 
-## 四個進入加權總分的訊號
+## The four signals that feed into the weighted score
 
-| Signal | Weight | 資料來源 | 說明 |
+| Signal | Weight | Data source | Description |
 |---|---|---|---|
-| **Mastery** | 40% | 重用 `app/services/weakness.py` 的 `compute_weakness_score()` | 每個 Domain 各自算一個 weakness_score，再取「有攻讀過的 Domain」的平均值，轉成 `100 - 平均 weakness_score`。**沒有另外重算正確率**——這就是 Practice Accuracy，只是用既有 Weakness Engine 算出來而已 |
-| **Mock Exam** | 25% | `quiz_sessions`（`mode='mock_exam' AND finished_at IS NOT NULL`） | 最近至多 5 場的平均分數。少於 3 場時，這個訊號依然會被納入分數計算（不會整個消失），但下面的「Mock Exam Ceiling Gate」會讓 level 封頂在 Nearly Ready |
-| **Exposure** | 20% | 攻讀過的 Domain 數 / 10 | 純粹「碰過幾個 Domain」，不看對錯 |
-| **Review Discipline** | 15% | `mistake_book`（mastered 比例 + overdue 數量） | 唯一跟「正確率」無關的獨立訊號，衡量「有沒有跟上自己的複習排程」 |
+| **Mastery** | 40% | Reuses `compute_weakness_score()` from `app/services/weakness.py` | A weakness_score is computed per domain, then averaged across "domains the user has attempted," and converted to `100 - average weakness_score`. **No accuracy is recomputed separately** — this is essentially Practice Accuracy, just derived through the existing Weakness Engine |
+| **Mock Exam** | 25% | `quiz_sessions` (`mode='mock_exam' AND finished_at IS NOT NULL`) | Average score across up to the last 5 sessions. With fewer than 3 sessions, this signal is still included in the score calculation (it doesn't disappear entirely), but the "Mock Exam Ceiling Gate" below caps the level at Nearly Ready |
+| **Exposure** | 20% | Number of domains attempted / 10 | Purely "how many domains have been touched," regardless of correctness |
+| **Review Discipline** | 15% | `mistake_book` (mastered ratio + overdue count) | The only signal that's independent of "accuracy" — it measures whether the user is keeping up with their own review schedule |
 
-四個權重合計 1.0，`tests/test_readiness.py::test_review_signal_and_mastery_signal_are_independent` 驗證這件事。
+The four weights sum to 1.0;
+`tests/test_readiness.py::test_review_signal_and_mastery_signal_are_independent`
+verifies this.
 
-### 為什麼不是 Practice Accuracy / Domain Consistency / Weakness / Mistake Book 各自獨立加權？
+### Why aren't Practice Accuracy / Domain Consistency / Weakness / Mistake Book each weighted independently?
 
-因為它們幾乎是**同一份 `quiz_session_answers` 資料的不同投影**：
+Because they're almost entirely **different projections of the same underlying
+`quiz_session_answers` data**:
 
-- Practice Accuracy = 整體正確率
-- Domain Consistency = 依 Domain 分組後的正確率
-- Weakness（M5 既有引擎）= 依 Topic 分組、疊加「近期表現」與「重複答錯」的正確率
-- Mistake Book 的「重複答錯次數」= Weakness Engine 的 `repeat_wrong_ratio` 已經在用的同一份資料
+- Practice Accuracy = overall accuracy
+- Domain Consistency = accuracy grouped by domain
+- Weakness (the existing M5 engine) = accuracy grouped by topic, layered with
+  "recent performance" and "repeated wrong answers"
+- The Mistake Book's "repeat wrong answer count" = the same `repeat_wrong_ratio`
+  data already used by the Weakness Engine
 
-如果把這四個都各自當成一個獨立加權的 signal，同一批「你答對了幾題」的事實會被算 3-4 次，讓總分虛高或虛低（等於變相把某個因素的權重乘了 3-4 倍而不自知）。
+If all four of these were each weighted as independent signals, the same
+underlying fact — "how many questions you got right" — would end up being
+counted three or four times, inflating or deflating the total score (effectively
+multiplying one factor's weight by three or four without realizing it).
 
-**解法**：只留一個「Mastery」signal（用既有 Weakness Engine 的公式，在 Domain 層級彙總），並且把 Domain 一致性從「加分項」改成「gate」（見下面 Critical Weakness Gate）——這樣「某個 Domain 特別弱」這件事只會影響 level 一次（降級），不會同時又拉低 Mastery 分數、又拉低 Domain Consistency 分數、又拉低 Weakness 分數。Mistake Book 的角色也重新定義成純粹的「複習紀律」（overdue 有多少、已掌握比例多高），跟正確率完全脫鉤，才有資格當一個真正獨立的第四個 signal。
+**The fix**: keep only a single "Mastery" signal (using the existing Weakness
+Engine formula, aggregated at the domain level), and turn domain consistency
+from a "bonus factor" into a "gate" (see the Critical Weakness Gate below) — this
+way, "one domain is especially weak" only affects the level once (as a
+downgrade), rather than simultaneously dragging down the Mastery score, the
+Domain Consistency score, and the Weakness score all at once. The Mistake Book's
+role has also been redefined to be purely about "review discipline" (how much is
+overdue, how high the mastered ratio is), completely decoupled from accuracy —
+only then does it qualify as a genuinely independent fourth signal.
 
-## Confidence（信心度）
+## Confidence
 
 ```
-attempted_confidence = min(總作答題數 / 100, 1.0)
-domain_confidence     = 攻讀過的 Domain 數 / 10
-mock_confidence        = min(Mock Exam 場次 / 3, 1.0)
+attempted_confidence = min(total questions attempted / 100, 1.0)
+domain_confidence     = number of domains attempted / 10
+mock_confidence        = min(number of Mock Exam sessions / 3, 1.0)
 
 confidence = (attempted_confidence + domain_confidence + mock_confidence) / 3
 ```
 
-`confidence >= 0.75` → High，`>= 0.4` → Medium，其餘 → Low。三個子訊號各自代表「量夠不夠」「廣度夠不夠」「有沒有實戰模擬經驗」，同樣是 INTERNAL_HEURISTIC。
+`confidence >= 0.75` → High, `>= 0.4` → Medium, otherwise → Low. The three
+sub-signals each represent "is there enough volume," "is there enough breadth,"
+and "is there real mock-exam experience" — again, all INTERNAL_HEURISTIC.
 
-## Gates（不是加分，是門檻/降級）
+## Gates (not bonuses — thresholds/downgrades)
 
-Gate 的套用順序（`app/services/readiness.py::_apply_gates`）：
+The order in which gates are applied (`app/services/readiness.py::_apply_gates`):
 
-1. **Insufficient Evidence 底線**：總作答 < 15 題 → 直接判定 `Insufficient Evidence`，完全不計算分數對應的 level（分數本身還是會算出來，只是 level 被覆蓋）。
-2. **Minimum Evidence Gate**：總作答 < 30 題，或攻讀過的 Domain < 5 個 → level 封頂在 `Developing`，不論分數多高。
-3. **Mock Exam Ceiling Gate**：Mock Exam 場次 < 3 場 → level 封頂在 `Nearly Ready`，不能到 `Ready`（沒有實戰模擬證據，不能宣稱「準備好了」）。
-4. **Critical Weakness Gate**：任何攻讀量 ≥ 5 題的 Domain，被 Weakness Engine 判定為 `Weak` → level 直接降一級（`Ready`→`Nearly Ready`、`Nearly Ready`→`Developing`……），不論其他 Domain 表現多好。這是刻意設計成「不能被總平均掩蓋」的機制：即使整體 90% 正確率，只要有一個 Domain 是 40%，也不能是 Ready。
+1. **Insufficient Evidence floor**: fewer than 15 total questions attempted →
+   directly determined to be `Insufficient Evidence`, and the level derived from
+   the score is not computed at all (the score itself is still computed, but the
+   level is overridden).
+2. **Minimum Evidence Gate**: fewer than 30 total questions attempted, or fewer
+   than 5 domains attempted → the level is capped at `Developing`, regardless of
+   how high the score is.
+3. **Mock Exam Ceiling Gate**: fewer than 3 Mock Exam sessions → the level is
+   capped at `Nearly Ready`, and cannot reach `Ready` (without mock-exam
+   evidence, the tool can't claim you're "ready").
+4. **Critical Weakness Gate**: if any domain with attempted volume ≥ 5
+   questions is judged `Weak` by the Weakness Engine → the level is downgraded
+   by one tier (`Ready`→`Nearly Ready`, `Nearly Ready`→`Developing`, ...),
+   regardless of how well other domains perform. This is deliberately designed
+   so that a single weak domain can't be masked by a strong overall average:
+   even at 90% overall accuracy, if one domain is at 40%, the level cannot be
+   Ready.
 
-## Level 對照
+## Level thresholds
 
-原始分數（套用 gate 前）：
+Raw score (before gates are applied):
 
 ```
 score >= 82   → Ready
@@ -68,27 +117,48 @@ score >= 40   → Developing
 score <  40   → Not Ready
 ```
 
-套用上面 4 個 gate 後才是最終顯示的 level。`gate_notes` 欄位會明確列出「這次 level 是被哪個 gate 影響的」，不是黑箱。
+The final displayed level is only determined after applying the 4 gates above.
+The `gate_notes` field explicitly lists which gate(s) affected the level this
+time — it's not a black box.
 
-## Objective-Level 與 Certification Relevance Weight
+## Objective-level results and Certification Relevance Weight
 
-Objective 層級的 attempted/correct 一樣重用 `compute_weakness_score()`（同一個公式，只是分組粒度改成 objective_id），所以「只答 1 題就 100% 正確」不會被當成高信心的 Strong——這是 Weakness Engine 內建的 sample-size 信心衰減（`MIN_SAMPLES_FOR_CONFIDENCE`），不需要另外寫一套。
+Attempted/correct at the objective level also reuses
+`compute_weakness_score()` (the same formula, just grouped by `objective_id`
+instead), so "got 1 question right out of 1 attempt = 100% accuracy" is never
+treated as a high-confidence Strong result — this is the sample-size confidence
+decay already built into the Weakness Engine
+(`MIN_SAMPLES_FOR_CONFIDENCE`), and doesn't need a separate implementation.
 
-`certification_relevance`（`exam_objective` > `official_learning_path` > `supporting_documentation` > `NEEDS_VERIFICATION`）**只用來排序 risks/recommendations 該優先顯示哪個弱 objective**，完全不影響任何分數計算。`NEEDS_VERIFICATION` 的 objective 即使被列為風險，也不會被當成「確定會考」，UI 會忠實顯示它的 `certification_relevance` 是 Unverified。
+`certification_relevance` (`exam_objective` > `official_learning_path` >
+`supporting_documentation` > `NEEDS_VERIFICATION`) is **only used to prioritize
+which weak objective should be surfaced first in risks/recommendations** — it
+has no effect whatsoever on any score calculation. An objective tagged
+`NEEDS_VERIFICATION`, even if listed as a risk, is never treated as "guaranteed
+to be on the exam" — the UI faithfully shows its `certification_relevance` as
+Unverified.
 
-Objective 層級的結果**不會**再疊加進總分——總分只用 Domain 層級的 Mastery，避免同一份資料在 Topic/Domain/Objective 三個粒度上被算三次。
+Objective-level results are **not** additionally folded back into the total
+score — the total score only uses domain-level Mastery, to avoid the same
+underlying data being counted three times across the Topic/Domain/Objective
+granularities.
 
-## Recommendation 生成邏輯
+## Recommendation generation logic
 
-全部從實際算出來的 signal 產生，不是罐頭句子：
+All recommendations are generated from actually computed signals — none are
+canned text:
 
-1. 有 overdue 複習 → 「Complete N overdue Daily Review question(s).」
-2. 最弱的 1-2 個 Domain（Weak/Moderate 且有攻讀過）→ 「Practice {domain} — current accuracy {X}%.」
-3. 完全沒攻讀過的 Domain → 「Attempt at least a few practice questions in: {list}.」
-4. Mock Exam 場次 < 3 → 「Take a full Mock Exam under timed conditions.」
-5. 最弱的 1-2 個 objective（依 certification_relevance 優先排序）→ 「Revisit {objective_id} ({topic}) — {X}% accuracy so far.」
+1. Overdue reviews exist → "Complete N overdue Daily Review question(s)."
+2. The 1-2 weakest domains (Weak/Moderate and attempted) → "Practice {domain} —
+   current accuracy {X}%."
+3. Domains never attempted at all → "Attempt at least a few practice questions
+   in: {list}."
+4. Fewer than 3 Mock Exam sessions → "Take a full Mock Exam under timed
+   conditions."
+5. The 1-2 weakest objectives (prioritized by certification_relevance) →
+   "Revisit {objective_id} ({topic}) — {X}% accuracy so far."
 
-最多顯示 6 條，依嚴重程度排序。
+Up to 6 items are shown, ordered by severity.
 
 ## Checklist
 
@@ -99,4 +169,6 @@ Objective 層級的結果**不會**再疊加進總分——總分只用 Domain �
 ✓/✗ No overdue Daily Review items
 ```
 
-四項全部從既有資料算出，跟 level/score 分開顯示——即使 level 因為某個 gate 被卡住，checklist 也能清楚說明「還缺哪一項」。
+All four items are computed from existing data and displayed separately from
+level/score — so even if the level is capped by some gate, the checklist can
+still clearly show which item is still missing.
