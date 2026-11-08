@@ -24,6 +24,7 @@ from app.routers import (
     stats,
     topics,
     tutor,
+    university,
 )
 
 app = FastAPI(title="MongoDB DBA Trainer")
@@ -43,6 +44,7 @@ app.include_router(docker_lab.router)
 app.include_router(security_lab_docker.router)
 app.include_router(incidents.router)
 app.include_router(practical_readiness.router)
+app.include_router(university.router)  # local-only University Review; never touches trainer.db
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")

@@ -12,6 +12,8 @@ const Shell = (() => {
       '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 3v9l6 3"/></svg>',
     practice:
       '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5V6a2 2 0 0 1 2-2h9l5 5v10.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M14 4v5h5"/><path d="M8 13h8M8 17h5"/></svg>',
+    university:
+      '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 9l10-5 10 5-10 5L2 9Z"/><path d="M6 11.5V16c0 1.2 2.7 3 6 3s6-1.8 6-3v-4.5"/></svg>',
     review:
       '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2"/><path d="M9 2h6"/></svg>',
     weakness:
@@ -33,6 +35,7 @@ const Shell = (() => {
     { key: "readiness", label: "Readiness", href: "/readiness.html" },
     { key: "practical-readiness", label: "DBA Report", href: "/practical-readiness.html" },
     { key: "practice", label: "Practice", href: "/index.html" },
+    { key: "university", label: "University Review", href: "/university.html", sub: true },
     { key: "review", label: "Daily Review", href: "/review.html" },
     { key: "weakness", label: "Weakness", href: "/weakness.html" },
     { key: "mistakes", label: "Mistake Book", href: "/mistakes.html" },
@@ -45,6 +48,7 @@ const Shell = (() => {
     dashboard: { title: "Dashboard", desc: "Track certification readiness and study progress" },
     readiness: { title: "Certification Readiness", desc: "An internal study indicator — not an official MongoDB score" },
     practice: { title: "Practice Quiz", desc: "Strengthen your MongoDB DBA knowledge" },
+    university: { title: "University Review", desc: "Private, local-only review of MongoDB University course quizzes — separate from Certification Practice" },
     review: { title: "Daily Review", desc: "Spaced repetition for the questions you've missed" },
     weakness: { title: "Weakness Analysis", desc: "See where to focus your study time" },
     mistakes: { title: "Mistake Book", desc: "Track and master the questions you've gotten wrong" },
@@ -69,7 +73,8 @@ const Shell = (() => {
     if (!el) return;
     const navHtml = NAV_ITEMS.map((item) => {
       const active = item.key === activeKey ? " active" : "";
-      return `<a class="sidebar-nav-item${active}" href="${item.href}"${active ? ' aria-current="page"' : ""}>${ICONS[item.key] || ""}<span>${item.label}</span></a>`;
+      const subCls = item.sub ? " sidebar-nav-sub" : "";
+      return `<a class="sidebar-nav-item${subCls}${active}" href="${item.href}"${active ? ' aria-current="page"' : ""}>${ICONS[item.key] || ""}<span>${item.label}</span></a>`;
     }).join("");
 
     el.innerHTML = `

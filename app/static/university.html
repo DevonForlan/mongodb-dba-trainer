@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>University Review — MongoDB DBA Trainer</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body data-page="university">
+<div class="app-shell">
+  <aside class="sidebar" id="shell-sidebar"></aside>
+  <div class="app-main">
+    <header class="top-header" id="shell-header"></header>
+    <main class="content content-narrow">
+
+      <nav class="practice-tabs" aria-label="Practice source">
+        <a class="practice-tab" href="/index.html">Certification Practice</a>
+        <a class="practice-tab active" href="/university.html" aria-current="page">University Review</a>
+      </nav>
+
+      <!-- Shown when there is no local University data, or the store cannot be read -->
+      <section id="empty-view" class="card hidden">
+        <div class="card-body">
+          <h2 class="section-heading" id="empty-title">No University data yet</h2>
+          <p class="text-body text-muted" id="empty-detail"></p>
+          <p class="uni-private-note">University Review reads only from <code>local_data/mongodb_university/</code> on this machine.
+            That folder is git-ignored and is never pushed. Certification Practice works normally without it.</p>
+        </div>
+      </section>
+
+      <section id="setup-view" class="card hidden">
+        <div class="card-header"><h2 class="card-title">University Review</h2></div>
+        <div class="card-body">
+          <div class="uni-stats" id="uni-stats"></div>
+          <div class="uni-filters">
+            <div><label for="f-course">Course</label><select id="f-course"><option value="">All courses</option></select></div>
+            <div><label for="f-unit">Unit</label><select id="f-unit"><option value="">All units</option></select></div>
+            <div><label for="f-lesson">Lesson</label><select id="f-lesson"><option value="">All lessons</option></select></div>
+            <div><label for="f-status">Status</label>
+              <select id="f-status">
+                <option value="">Any status</option>
+                <option value="unseen">Not seen yet</option>
+                <option value="answered">Answered</option>
+                <option value="correct">Last answer correct</option>
+                <option value="incorrect">Last answer incorrect</option>
+                <option value="needs_review">Needs review</option>
+                <option value="reviewed">Reviewed</option>
+              </select></div>
+            <div><label for="f-q">Search</label><input type="search" id="f-q" placeholder="question or option text"></div>
+          </div>
+          <p class="uni-private-note">Private study material collected from your own MongoDB University account. Local-only;
+            progress here is tracked separately and never affects Certification readiness or mock exam metrics.</p>
+        </div>
+        <div class="card-footer" style="display:flex; gap: var(--space-3); flex-wrap: wrap;">
+          <button class="btn btn-primary" id="start-btn">Start Review</button>
+          <button class="btn" id="random-btn">Random Question</button>
+          <span class="text-small text-muted" id="list-count" style="align-self:center;"></span>
+        </div>
+      </section>
+
+      <section id="list-view" class="card hidden">
+        <div class="card-header"><h2 class="card-title">Questions</h2></div>
+        <div class="card-body" id="item-list"></div>
+      </section>
+
+      <section id="quiz-view" class="card hidden">
+        <div class="card-body">
+          <div class="uni-crumbs" id="crumbs"></div>
+          <div class="question-meta-row">
+            <span class="meta-chip" id="meta-type">—</span>
+            <span class="badge badge-neutral" id="meta-status">—</span>
+            <span class="text-small" id="progress-label"></span>
+          </div>
+          <div class="question-text" id="question-text"></div>
+          <div id="options-container"></div>
+
+          <div id="answer-actions" style="margin-top: var(--space-4); display:flex; gap: var(--space-3); flex-wrap: wrap;">
+            <button class="btn btn-primary" id="submit-btn">Submit Answer</button>
+            <button class="btn btn-ghost" id="reveal-btn" type="button">Show answer without answering</button>
+          </div>
+
+          <div id="result-block" class="hidden" style="margin-top: var(--space-4);">
+            <div id="result-banner" class="result-banner"></div>
+            <div class="explanation-block" id="explanation-block"></div>
+            <div class="uni-note hidden" id="feedback-block"></div>
+            <label style="display:flex; gap:8px; align-items:center; margin-top: var(--space-3);">
+              <input type="checkbox" id="reviewed-cb"> <span>Mark as reviewed</span>
+            </label>
+          </div>
+
+          <div class="uni-nav">
+            <button class="btn" id="prev-btn" type="button">← Previous</button>
+            <button class="btn btn-primary" id="next-btn" type="button">Next →</button>
+            <span class="spacer"></span>
+            <a class="text-small" id="source-link" href="#" target="_blank" rel="noopener noreferrer">Open source page</a>
+            <button class="btn btn-ghost" id="back-btn" type="button">Back to list</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script src="/js/shell.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/university.js"></script>
+</body>
+</html>

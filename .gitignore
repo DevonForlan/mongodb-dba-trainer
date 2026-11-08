@@ -20,3 +20,6 @@ Quick Start.txt
 # owner's own account/session, plus local UI reference screenshots; never to be pushed publicly
 # (copyright/ToS boundary, see docs/mongodb-university-ui-study.md)
 local_data/
+
+# Local virtualenvs
+.venv*/
