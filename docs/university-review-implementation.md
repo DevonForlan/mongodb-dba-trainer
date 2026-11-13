@@ -75,6 +75,28 @@ rendered with `textContent` (no HTML injection). Layout is original: MongoDB Uni
 card hierarchy/spacing/feedback placement were only used as inspiration — no CSS/JS/logo/
 asset was copied.
 
+## Autonomous collection (`university_capture collect`)
+
+`python -m scripts.university_capture collect [--course <substr>] [--force]` attaches to the
+dedicated, user-logged-in Edge window (CDP, 127.0.0.1:9223) and, without any user navigation:
+
+1. reads the Dashboard and inventories enrolled learning paths and courses;
+2. opens each enrolled course, lists sidebar links and selects quiz pages (`.../practice`,
+   `quiz`, `knowledge-check`); labs and the graded Skill Check are skipped;
+3. on a quiz page that already has submitted results, clicks `Review All Question Results`
+   (read-only) and reads each question via the quiz-internal `Next`;
+4. converts with `parse_question` (pure, tested) and ingests via `ingest_batch`.
+
+Rules: never answers, retakes, enrolls, reads cookies/tokens or request bodies; stops with exit
+code 3 if human verification appears; a failing course/page is logged and skipped.
+Resume/idempotency: `collect_state.json` (page -> status) skips finished pages; `--force`
+re-reads them and the collector reports `unchanged`. Inventory is written to `inventory.json`.
+Correct answers are set only when the site's per-option feedback judged **every** option.
+`learning_path` was added to the collector whitelist (schema stays v2).
+
+Real-data result (2026-11-13): 2 enrolled courses, 5 quiz pages (4 quizzes + 1 lab), 8 questions,
+8/8 with correct answer, explanation and feedback; re-run: 0 added, forced re-run: 8 unchanged.
+
 ## Privacy / local-only boundary
 
 `local_data/` is git-ignored as a whole (tests assert it). University questions,
@@ -86,9 +108,9 @@ report.
 
 ## Known limitations
 
-- Real-data capture needs the owner to log in once in the dedicated Edge window; until the
-  authenticated DOM has been inspected, there are no verified selectors and `capture` only
-  reports options found (ingest from a prepared JSON file instead).
+- Real-data capture needs the owner to log in once in the dedicated Edge window. Only quizzes the
+  learner already submitted are readable; the generic `capture` command is superseded by `collect`.
+- Un-enrolled courses of the learning path were not accessed, so volume is small (8 questions).
 - Fingerprint ignores `lesson`; identical question text in two lessons of one unit merges.
 - Corrupt-entry detection is structural; semantically wrong content is not detected.
 - Single-user; no multi-process write contention beyond the lock file.

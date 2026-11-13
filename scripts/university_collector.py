@@ -177,6 +177,7 @@ def validate_raw_question(raw: Any) -> dict[str, Any]:
         raise ValueError("single-select question cannot have more than one correct option")
     return {
         "course": course, "unit": unit, "lesson": _clean_text(raw.get("lesson"), 300),
+        "learning_path": _clean_text(raw.get("learning_path"), 300),
         "question_type": qtype, "question": question, "options": options,
         "selected_option_ids": selected, "correct_option_ids": correct,
         "explanation": _clean_text(raw.get("explanation")), "feedback": _clean_text(raw.get("feedback")),
@@ -253,6 +254,7 @@ def _build_entry(clean: dict[str, Any], fingerprint: str, now_iso: str) -> dict[
         "schema_version": SCHEMA_VERSION,
         "fingerprint": fingerprint,
         "course": clean["course"], "unit": clean["unit"], "lesson": clean["lesson"],
+        "learning_path": clean.get("learning_path"),
         "question_type": clean["question_type"], "question": clean["question"],
         "options": clean["options"],
         "selected_option_ids": clean["selected_option_ids"],
@@ -265,7 +267,7 @@ def _build_entry(clean: dict[str, Any], fingerprint: str, now_iso: str) -> dict[
     }
 
 
-_FILLABLE = ("lesson", "selected_option_ids", "correct_option_ids", "explanation", "feedback",
+_FILLABLE = ("lesson", "learning_path", "selected_option_ids", "correct_option_ids", "explanation", "feedback",
              "page_title", "captured_via", "options")
 
 

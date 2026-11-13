@@ -161,16 +161,239 @@ def cmd_capture(args) -> int:
     return 2
 
 
+# ----------------------------------------------------------------------------- collect
+# Verified against the authenticated learner UI (see docs/mongodb-university-ui-study.md):
+# a completed quiz exposes "Review All Question Results"; each reviewed question renders in
+# `.question__container` with `.choices__list > li.choice`, `.choice__index` (a./b./...),
+# `.choice__selected-answer` (the user's own pick) and `.choice__response` (per-option feedback that
+# starts with "Correct."/"Incorrect."). Questions are paged by `.topic__index__number`.
+# Everything is read from the DOM; no API calls are made, nothing is answered or retaken.
+
+_QUESTION_JS = """
+() => {
+  const q = document.querySelector('.question__container');
+  if (!q) return null;
+  const body = q.querySelector('#question__body, .question__body');
+  const opts = Array.from(q.querySelectorAll('ul.choices__list > li.choice')).map((li) => {
+    const idx = li.querySelector('.choice__index');
+    const label = li.querySelector('div.choice');
+    const resp = li.querySelector('.choice__response');
+    const sel = li.querySelector('.choice__selected-answer');
+    const box = li.querySelector('[role=checkbox],[role=radio]');
+    let text = label ? label.innerText : '';
+    if (idx) text = text.replace(idx.innerText, '');
+    return { index: idx ? idx.innerText.trim() : null, text: text.trim(),
+             response: resp ? resp.innerText.trim() : null,
+             selected: !!(box && box.getAttribute('aria-checked') === 'true') || !!sel };
+  });
+  return { question: body ? body.innerText.trim() : null, options: opts,
+           pager: document.querySelectorAll('.topic__index__number').length };
+}
+"""
+
+# Sidebar anchors with the nearest enclosing lesson title (used as "unit").
+_SIDEBAR_JS = """
+() => Array.from(document.querySelectorAll('a[href*="/learn/course/"]')).map((a) => {
+  let unit = null;
+  for (let n = a.parentElement; n && n !== document.body; n = n.parentElement) {
+    const b = n.querySelector('button.syllabus__lesson--expander');
+    if (b && (b.innerText || '').trim()) { unit = b.innerText.trim(); break; }
+    const t = n.querySelector(':scope > .syllabus__lesson-title, :scope > .syllabus__lesson--title');
+    if (t && (t.innerText || '').trim()) { unit = t.innerText.trim(); break; }
+  }
+  return { href: a.href.split('?')[0], text: (a.innerText || '').trim(), unit };
+})
+"""
+
+_STATE = ROOT / "collect_state.json"
+_INVENTORY = ROOT / "inventory.json"
+_QUIZ_PAGE_RE = re.compile(r"/practice/?$|/quiz|knowledge-check", re.I)
+
+
+def _slug_title(slug: str) -> str:
+    return re.sub(r"^lesson-\d+-", "", slug).replace("-", " ").title()
+
+
+def _unit_title(slug: str) -> str:
+    """'lesson-5-embedding-and-referencing' -> 'Lesson 5: Embedding And Referencing'."""
+    m = re.match(r"lesson-(\d+)-(.+)", slug)
+    return f"Lesson {m.group(1)}: {m.group(2).replace('-', ' ').title()}" if m else slug.replace("-", " ").title()
+
+
+def parse_question(data: dict, ctx: dict) -> dict:
+    """Pure: turn the extracted DOM record into a raw collector question. Never guesses a
+    correct answer: it is set only when the per-option feedback states it for every option."""
+    letters, options, selected, correct, known = [], [], [], [], 0
+    for i, o in enumerate(data["options"]):
+        oid = (o.get("index") or chr(97 + i)).strip().rstrip(".").lower()
+        letters.append(oid)
+        options.append({"id": oid, "text": o["text"]})
+        if o.get("selected"):
+            selected.append(oid)
+        r = (o.get("response") or "").lstrip()
+        if re.match(r"correct\b", r, re.I):
+            correct.append(oid)
+            known += 1
+        elif re.match(r"incorrect\b", r, re.I):
+            known += 1
+    stem = data["question"] or ""
+    many = re.search(r"select\s+(two|three|four|all|multiple|\d+)|choose\s+(two|three|all)|all that apply", stem, re.I)
+    qtype = "multiple" if (many or len(correct) > 1) else "single"
+    fb = "\n".join(f"{oid}. {o['response']}" for oid, o in zip(letters, data["options"]) if o.get("response"))
+    expl = "\n".join(re.sub(r"^\s*correct\.?\s*", "", o["response"], flags=re.I).strip()
+                     for o in data["options"] if re.match(r"\s*correct\b", o.get("response") or "", re.I))
+    return {**ctx, "question": stem, "question_type": qtype, "options": options,
+            "selected_option_ids": selected or None,
+            "correct_option_ids": correct if (correct and known == len(options)) else None,
+            "explanation": expl or None, "feedback": fb or None, "captured_via": "dom-quiz-review"}
+
+
+def _load_state() -> dict:
+    try:
+        return json.loads(_STATE.read_text(encoding="utf-8"))
+    except Exception:
+        return {"pages": {}}
+
+
+def _save_state(st: dict) -> None:
+    tmp = _STATE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.replace(_STATE)
+
+
+def _wait_text(page, needle: str, tries: int = 10, ms: int = 1500) -> bool:
+    for _ in range(tries):
+        page.wait_for_timeout(ms)
+        try:
+            if needle in page.inner_text("body"):
+                return True
+        except Exception:
+            pass
+    return False
+
+
+def cmd_collect(args) -> int:
+    """Autonomously walk the learner's *enrolled* courses and read already-completed quiz results.
+    Read-only: never answers, retakes, enrolls, or touches cookies/tokens. Resumable + failure tolerant."""
+    from playwright.sync_api import sync_playwright
+    from scripts import university_collector as uc
+    ROOT.mkdir(parents=True, exist_ok=True)
+    st = _load_state()
+    inv = {"learning_paths": {}, "courses": {}, "pages_inspected": 0, "quiz_pages": [], "errors": []}
+    totals = {"added": 0, "updated": 0, "unchanged": 0, "rejected": 0, "questions_read": 0}
+    with sync_playwright() as pw:
+        browser = _connect(pw)
+        page = _pick_page(browser, "learn.mongodb.com")
+        if not page:
+            print("no learn.mongodb.com tab")
+            return 1
+        # 1) inventory from the learner dashboard (enrolled content only)
+        page.goto("https://learn.mongodb.com/dashboard", wait_until="domcontentloaded")
+        _wait_text(page, "Dashboard")
+        page.wait_for_timeout(2500)
+        links = page.evaluate("() => Array.from(document.querySelectorAll('a[href]')).map(a => [a.href.split('?')[0], (a.innerText||'').trim().slice(0,100)])")
+        for href, text in links:
+            if "/learn/learning-path/" in href:
+                inv["learning_paths"][href] = text
+            elif "/learn/course/" in href and text:
+                inv["courses"].setdefault(href, text)
+        if args.course:
+            inv["courses"] = {h: t for h, t in inv["courses"].items() if args.course.lower() in (h + str(t)).lower()}
+        path_title = next(iter(dict.fromkeys(t for t in inv["learning_paths"].values() if t)), None)
+        # 2) per course: sidebar -> quiz pages
+        for curl, ctitle in list(inv["courses"].items()):
+            try:
+                page.goto(curl, wait_until="domcontentloaded")
+                if not _wait_text(page, "Lessons"):
+                    raise RuntimeError("course page did not render (session expired?)")
+                page.wait_for_timeout(1500)
+                body = page.inner_text("body")
+                if "captcha" in body.lower() and page.locator("iframe[src*='recaptcha'][src*='bframe']:visible").count():
+                    print("HUMAN VERIFICATION REQUIRED")
+                    return 3
+                head = [ln.strip() for ln in body.split("Lessons")[0].splitlines() if ln.strip() and ln.strip() not in ("Hide", "Skip to main content")]
+                course_title = head[-1] if head else ctitle
+                side = page.evaluate(_SIDEBAR_JS)
+                quiz = [x for x in side if _QUIZ_PAGE_RE.search(x["href"]) and "/completed" not in x["href"]]
+                quiz = list({x["href"]: x for x in quiz}.values())
+                inv["courses"][curl] = {"title": course_title, "sidebar_links": len({x["href"] for x in side}), "quiz_pages": len(quiz)}
+            except Exception as exc:
+                inv["errors"].append(f"course {curl}: {exc}")
+                uc.log.warning("course failed %s: %s", curl, exc)
+                continue
+            for item in quiz:
+                href = item["href"]
+                inv["pages_inspected"] += 1
+                if st["pages"].get(href, {}).get("status") == "done" and not args.force:
+                    inv["quiz_pages"].append({"url": href, "status": "skipped-already-done"})
+                    continue
+                try:
+                    page.goto(href, wait_until="domcontentloaded")
+                    _wait_text(page, "Previous")
+                    page.wait_for_timeout(2500)
+                    if "Review All Question Results" in page.inner_text("body"):
+                        # read-only review of the user's OWN already-submitted results (not "Retake Quiz")
+                        page.get_by_text("Review All Question Results").first.click()
+                        page.wait_for_timeout(3000)
+                    if not page.locator(".question__container").count():
+                        kind = "lab-or-non-quiz" if re.search(r"Lab|Integrated Developer", page.inner_text("body")) else "no-reviewable-questions"
+                        st["pages"][href] = {"status": kind, "at": datetime.now().isoformat()}
+                        inv["quiz_pages"].append({"url": href, "status": st["pages"][href]["status"]})
+                        _save_state(st)
+                        continue
+                    parts = href.rstrip("/").split("/")
+                    unit = _unit_title(parts[-2])
+                    try:
+                        lesson = page.locator(".syllabus__topic--active").first.inner_text(timeout=3000).strip().splitlines()[0]
+                    except Exception:
+                        lesson = "Practice" if parts[-1] == "practice" else _slug_title(parts[-1])
+                    ctx = {"course": course_title, "unit": unit, "lesson": lesson, "learning_path": path_title,
+                           "source_url": href, "page_title": page.title()}
+                    n = page.evaluate(_QUESTION_JS)["pager"] or 1
+                    raws = []
+                    seen_q: set[str] = set()
+                    for qi in range(n):
+                        if qi > 0:
+                            # quiz-internal "Next" (verified: the pager numbers are not clickable in review mode)
+                            nxt = page.locator(".quiz__container button.btn--right")
+                            if not nxt.count():
+                                break
+                            nxt.first.click()
+                            page.wait_for_timeout(1800)
+                        d = page.evaluate(_QUESTION_JS)
+                        if not d or not d["question"] or len(d["options"]) < 2 or d["question"] in seen_q:
+                            break  # no new question rendered: stop instead of duplicating
+                        seen_q.add(d["question"])
+                        raws.append(parse_question(d, ctx))
+                    r = uc.ingest_batch(raws)
+                    for k in ("added", "updated", "unchanged", "rejected"):
+                        totals[k] += getattr(r, k)
+                    totals["questions_read"] += len(raws)
+                    st["pages"][href] = {"status": "done", "questions": len(raws), "at": datetime.now().isoformat()}
+                    inv["quiz_pages"].append({"url": href, "status": "done", "questions": len(raws)})
+                except Exception as exc:
+                    inv["errors"].append(f"page {href}: {exc}")
+                    uc.log.warning("page failed %s: %s", href, exc)
+                    st["pages"][href] = {"status": "error", "error": str(exc)[:200], "at": datetime.now().isoformat()}
+                _save_state(st)
+                page.wait_for_timeout(1000)
+    _INVENTORY.write_text(json.dumps({**inv, "totals": totals}, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(json.dumps({"learning_paths": len(inv["learning_paths"]), "courses": len(inv["courses"]),
+                      "quiz_pages": len(inv["quiz_pages"]), "errors": len(inv["errors"]), **totals}, ensure_ascii=False))
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("launch"); p.add_argument("--url", default="https://learn.mongodb.com")
     sub.add_parser("tabs")
     p = sub.add_parser("inspect"); p.add_argument("--match", default="mongodb.com")
+    p = sub.add_parser("collect"); p.add_argument("--course"); p.add_argument("--force", action="store_true")
     p = sub.add_parser("capture"); p.add_argument("--match", default="mongodb.com")
     p.add_argument("--course"); p.add_argument("--unit"); p.add_argument("--lesson")
     args = ap.parse_args(argv)
-    return {"launch": cmd_launch, "tabs": cmd_tabs, "inspect": cmd_inspect, "capture": cmd_capture}[args.cmd](args)
+    return {"launch": cmd_launch, "tabs": cmd_tabs, "inspect": cmd_inspect, "capture": cmd_capture, "collect": cmd_collect}[args.cmd](args)
 
 
 if __name__ == "__main__":

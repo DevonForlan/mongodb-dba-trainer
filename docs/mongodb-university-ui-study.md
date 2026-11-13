@@ -1,6 +1,51 @@
-# MongoDB University UI Study — Status: awaiting first authenticated observation (Round 2)
+# MongoDB University UI Study — Round 3: authenticated observation done (DOM-based)
 
-## Round 2 update — what is actually verified vs. not
+## Round 3 — observed (verified against the logged-in learner UI, 2026-11-13)
+
+No question text, explanation or screenshot is reproduced here; only structure.
+
+**Navigation / inventory (observed)**
+- Dashboard (`/dashboard`) lists the learner's enrolled content as links: learning paths
+  (`/learn/learning-path/...`, two variants of the DBA self-managed path) and enrolled courses
+  (`/learn/course/<slug>`). The public `/learning-paths/...` page lists ~14 skills/courses, but
+  only enrolled courses have a learner view; public `/courses/<slug>` pages are marketing pages
+  with no lessons or quizzes. Un-enrolled courses were **not** opened or enrolled.
+- Learner view = Ember SPA: sidebar of lessons; each lesson has `Learn` and `Practice` pages. A
+  lesson's `Practice` page is either a quiz or a lab (the lab page says "Integrated Development
+  Environment"; no questions). Course pages of the on-demand CRUD course contain videos, code
+  summaries, a lab and a **Skill Check**.
+- The Skill Check is a graded external assessment (iframe, "Do not navigate away"). It was not
+  started, not scraped.
+
+**Quiz DOM (observed)**
+- After the learner has submitted a quiz, the page shows "QUIZ RESULTS" with
+  `Review All Question Results` (read-only review) and `Retake Quiz` (never used).
+- Review mode renders one question at a time in `.question__container`: stem in `.question__body`,
+  options in `ul.choices__list > li.choice` with `.choice__index` (a./b./..), the learner's own
+  pick via `aria-checked` + `.choice__selected-answer`, and per-option feedback in
+  `.choice__response` that starts with "Correct." / "Incorrect.".
+- Every option is `role=checkbox`; single vs multiple is **not** visible in the markup, so it is
+  inferred from the stem ("Select one" / "Select all that apply") and from the number of correct
+  options.
+- Question count is shown as pager numbers (`.topic__index__number`) but they are not clickable in
+  review mode; the quiz-internal `Next` button (`.quiz__container button.btn--right`) advances.
+- Re-opening a quiz page after review keeps it in review mode within the session.
+
+**DOM vs API (observed)**: the question content is present in the rendered DOM. Page requests
+include `POST /graphql` and `GET /learn/scormAttempts` etc.; their bodies were **not** read.
+DOM is the chosen source: simplest, no hidden endpoints, equals exactly what the learner sees.
+
+**Inferred / unverified**: whether un-attempted quizzes show answers (they do not render a
+review, so they are recorded as `no-reviewable-questions`); behaviour for other course types
+(instructor-led, SCORM) and for quizzes embedded inside non-`/practice` pages.
+
+**Limitations**: only quizzes the learner already submitted are readable; correct answers are
+captured only through the site's own per-option feedback; the Ember class names may change.
+
+---
+
+
+## Round 2 update (superseded by Round 3 above) — what is actually verified vs. not
 
 **Actual observed findings (verified in this round):**
 - A dedicated Edge window can be started with a separate profile and a local-only debug
