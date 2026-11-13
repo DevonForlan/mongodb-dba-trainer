@@ -75,3 +75,23 @@ def test_enroll_never_targets_exam_or_paid_items():
         assert _NOT_FREE_RE.search(t), t
     for t in ("Sharding Strategies", "Encryption at Rest", "Monitoring Tooling"):
         assert not _NOT_FREE_RE.search(t), t
+
+
+def test_skillcheck_item_is_unanswered_and_never_guesses():
+    from scripts.university_capture import parse_skillcheck_item
+    item = {"number": "1.", "stem": "What is X?\n[ {$match: {a: 1}} ]", "choose": "Choose 1 option.",
+            "options": [{"text": "A", "type": "radio"}, {"text": "B", "type": "radio"}, {"text": "", "type": "radio"}]}
+    q = parse_skillcheck_item(item, CTX)
+    assert q["question_type"] == "single" and [o["id"] for o in q["options"]] == ["a", "b"]
+    assert q["correct_option_ids"] is None and q["selected_option_ids"] is None
+    assert q["explanation"] is None and q["captured_via"] == "dom-skillcheck-unanswered"
+    from scripts.university_collector import validate_raw_question
+    assert validate_raw_question(q)["question"].startswith("What is X?")
+
+
+def test_skillcheck_multiple_choice_detected_and_bad_items_dropped():
+    from scripts.university_capture import parse_skillcheck_item
+    many = {"stem": "Pick", "choose": "Choose 2 options.", "options": [{"text": "A", "type": "checkbox"}, {"text": "B", "type": "checkbox"}]}
+    assert parse_skillcheck_item(many, CTX)["question_type"] == "multiple"
+    assert parse_skillcheck_item({"stem": "", "options": [{"text": "A"}, {"text": "B"}]}, CTX) is None
+    assert parse_skillcheck_item({"stem": "Q", "options": [{"text": "only one"}]}, CTX) is None

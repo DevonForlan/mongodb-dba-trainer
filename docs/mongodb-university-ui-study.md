@@ -35,6 +35,8 @@ No question text, explanation or screenshot is reproduced here; only structure.
 include `POST /graphql` and `GET /learn/scormAttempts` etc.; their bodies were **not** read.
 DOM is the chosen source: simplest, no hidden endpoints, equals exactly what the learner sees.
 
+**Skill Check (observed)**: see docs/university-review-implementation.md (Caveon Scorpion iframe, shadow DOM, 10 questions on one page, Submit Exam, Retake Assessment when a badge exists).
+
 **Inferred / unverified**: whether un-attempted quizzes show answers (they do not render a
 review, so they are recorded as `no-reviewable-questions`); behaviour for other course types
 (instructor-led, SCORM) and for quizzes embedded inside non-`/practice` pages.

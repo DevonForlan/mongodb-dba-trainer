@@ -469,6 +469,135 @@ def cmd_enroll(args) -> int:
     return 0
 
 
+# ----------------------------------------------------------------------------- skill checks (Caveon Scorpion)
+# Observed (2026-11-13, see docs): a course's Skill Check page loads an iframe from scorpion.caveon.com whose app lives in
+# a shadow root. Loading the page creates a delivery (POST .../skills/scorpion/create-delivery); the intro screen has
+# "I am ready to begin"; after that ALL questions (10) are shown on ONE page as `.itemDetail` blocks with radio inputs and
+# a "Submit Exam" button. Questions are readable without answering. This collector NEVER selects an option and NEVER
+# clicks Submit, so no answer is recorded and the assessment is not scored.
+
+_SC_JS = """
+() => {
+  const host = Array.from(document.querySelectorAll('*')).find((e) => e.shadowRoot);
+  if (!host) return null;
+  const root = host.shadowRoot;
+  const items = Array.from(root.querySelectorAll('[class*="itemDetail"]'));
+  const kids = Array.from(root.children).filter((k) => !['STYLE', 'SCRIPT'].includes(k.tagName));
+  const all = kids.map((k) => k.innerText || '').join('\\n');
+  return {
+    has_begin: !!Array.from(root.querySelectorAll('button')).find((b) => /i am ready to begin/i.test(b.textContent || '')),
+    timer: (all.match(/(time remaining|timer)[^\\n]{0,60}/i) || [null])[0],
+    items: items.map((it) => {
+      const stem = it.querySelector('[class*="stem"]');
+      const opts = Array.from(it.querySelectorAll('ul[class*="options"] > li')).map((li) => {
+        const lab = li.querySelector('label');
+        const inp = li.querySelector('input');
+        return { text: (lab ? lab.innerText : li.innerText || '').trim(), type: inp ? inp.type : null };
+      });
+      const num = it.querySelector('[class*="number"]');
+      const txt = it.innerText || '';
+      return { number: num ? num.innerText.trim() : null, stem: stem ? stem.innerText.trim() : null, options: opts,
+               choose: (txt.match(/Choose\\s+\\d+\\s+options?\\.?/i) || [null])[0] };
+    }),
+  };
+}
+"""
+
+
+def parse_skillcheck_item(item: dict, ctx: dict) -> dict | None:
+    """Pure: one `.itemDetail` record -> raw collector question (never selected/correct: not revealed)."""
+    opts = [o for o in item.get("options", []) if o.get("text")]
+    if not item.get("stem") or len(opts) < 2:
+        return None
+    n = re.search(r"(\d+)", item.get("choose") or "")
+    many = any(o.get("type") == "checkbox" for o in opts) or (n and int(n.group(1)) > 1)
+    return {**ctx, "question": item["stem"], "question_type": "multiple" if many else "single",
+            "options": [{"id": chr(97 + i), "text": o["text"]} for i, o in enumerate(opts)],
+            "selected_option_ids": None, "correct_option_ids": None, "explanation": None, "feedback": None,
+            "captured_via": "dom-skillcheck-unanswered"}
+
+
+def cmd_skillchecks(args) -> int:
+    """Read the questions of each course's Skill Check WITHOUT answering or submitting. Each page load creates a new
+    delivery (a different draw of the question pool may appear), so --passes N repeats it; dedup merges repeats."""
+    from playwright.sync_api import sync_playwright
+    from scripts import university_collector as uc
+    inv = json.loads((ROOT / "inventory.json").read_text(encoding="utf-8"))
+    # inventory.json only reflects the last (possibly --course filtered) collect run: rebuild the full list from the
+    # resume state (every course slug ever visited) plus whatever the last inventory saw.
+    urls = {u for u in inv.get("scored_assessments", {}) if re.search(r"skill-check[?]page=1$", u)}
+    for u in _load_state().get("pages", {}):
+        seg = u.split("/learn/course/")[1].split("?")[0].split("/")
+        if len(seg) >= 3 and not seg[0].startswith("mongodb-and-the-document-model") and seg[1] not in ("assignments", "notes"):
+            urls.add(f"https://learn.mongodb.com/learn/course/{seg[0]}/{seg[1]}/skill-check?page=1")
+    urls = sorted(urls)
+    if args.course:
+        urls = [u for u in urls if args.course.lower() in u.lower()]
+    report = {"runs": [], "at": datetime.now().isoformat()}
+    path_title = next(iter(dict.fromkeys(t for t in inv.get("learning_paths", {}).values() if t)), None)
+    with sync_playwright() as pw:
+        browser = _connect(pw)
+        page = _pick_page(browser, "learn.mongodb.com")
+        if not page:
+            print("no learn.mongodb.com tab")
+            return 1
+        page.set_default_timeout(20000)
+        for url in urls:
+            slug = url.split("/learn/course/")[1].split("/")[0]
+            for ps in range(args.passes):
+                rec = {"course": slug, "pass": ps + 1}
+                try:
+                    page.goto(url, wait_until="commit")
+                    frame = None
+                    for _ in range(20):
+                        page.wait_for_timeout(2500)
+                        frame = next((f for f in page.frames if "scorpion.caveon.com" in f.url), None)
+                        if frame:
+                            break
+                    if not frame:
+                        # badge already earned: the page offers "Retake Assessment" (no new badge, authorized by the owner);
+                        # it only opens the assessment, nothing is answered or submitted here.
+                        rb = page.get_by_role("button", name=re.compile("retake assessment", re.I))
+                        if not rb.count():
+                            rb = page.get_by_text(re.compile(r"^\s*retake assessment\s*$", re.I))
+                        if rb.count():
+                            rec["retake_opened"] = True
+                            rb.first.click()
+                            for _ in range(16):
+                                page.wait_for_timeout(2500)
+                                frame = next((f for f in page.frames if "scorpion.caveon.com" in f.url), None)
+                                if frame:
+                                    break
+                    if not frame:
+                        raise RuntimeError("assessment frame did not load")
+                    page.bring_to_front()          # the delivery hides content while its window is unfocused
+                    page.wait_for_timeout(5000)
+                    data = frame.evaluate(_SC_JS)
+                    if data and data["has_begin"] and not data["items"]:
+                        frame.get_by_role("button", name=re.compile("i am ready to begin", re.I)).click()  # starts the delivery; nothing is answered
+                        page.wait_for_timeout(3000)
+                        page.bring_to_front()
+                        page.mouse.click(1000, 700)
+                        page.wait_for_timeout(3000)
+                        data = frame.evaluate(_SC_JS)
+                    if not data or not data["items"]:
+                        raise RuntimeError("no questions rendered")
+                    title = (page.inner_text("body").split("Lessons")[0].strip().splitlines() or [slug])
+                    course_title = [t.strip() for t in title if t.strip() and t.strip() not in ("Hide", "Skip to main content")][-1:] or [slug]
+                    ctx = {"course": course_title[0], "unit": "Skill Check", "lesson": "Skill Check (scored assessment, read without answering)",
+                           "learning_path": path_title, "source_url": url, "page_title": page.title()}
+                    raws = [r for r in (parse_skillcheck_item(it, ctx) for it in data["items"]) if r]
+                    res = uc.ingest_batch(raws)
+                    rec.update({"questions_read": len(raws), "timer_text": data.get("timer"), **{k: getattr(res, k) for k in ("added", "updated", "unchanged", "rejected")}})
+                except Exception as exc:
+                    rec["error"] = str(exc)[:200]
+                    uc.log.warning("skillcheck %s pass %s failed: %s", slug, ps + 1, exc)
+                report["runs"].append(rec)
+                print(json.dumps(rec, ensure_ascii=False))
+    (ROOT / "inventory-skillchecks.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -477,10 +606,11 @@ def main(argv=None) -> int:
     p = sub.add_parser("inspect"); p.add_argument("--match", default="mongodb.com")
     p = sub.add_parser("collect"); p.add_argument("--course"); p.add_argument("--force", action="store_true")
     p = sub.add_parser("enroll"); p.add_argument("--limit", type=int, default=0)
+    p = sub.add_parser("skillchecks"); p.add_argument("--course"); p.add_argument("--passes", type=int, default=1)
     p = sub.add_parser("capture"); p.add_argument("--match", default="mongodb.com")
     p.add_argument("--course"); p.add_argument("--unit"); p.add_argument("--lesson")
     args = ap.parse_args(argv)
-    return {"launch": cmd_launch, "tabs": cmd_tabs, "inspect": cmd_inspect, "capture": cmd_capture, "collect": cmd_collect, "enroll": cmd_enroll}[args.cmd](args)
+    return {"launch": cmd_launch, "tabs": cmd_tabs, "inspect": cmd_inspect, "capture": cmd_capture, "collect": cmd_collect, "enroll": cmd_enroll, "skillchecks": cmd_skillchecks}[args.cmd](args)
 
 
 if __name__ == "__main__":

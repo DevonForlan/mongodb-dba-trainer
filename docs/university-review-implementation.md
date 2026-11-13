@@ -127,6 +127,35 @@ explanation). The 11 newly enrolled "skill" courses consist of video, code-summa
 **Skill Check** each; the 13 Skill Checks were discovered but not started (they are scored assessments).
 So there were no unattempted non-scored quizzes to open; the `Start` path remains unit-tested only.
 
+### Skill Checks (scored assessments) - observed mechanism and policy (2026-11-13, owner-authorized)
+
+Research (UI + DOM + network *paths* only; no response bodies with tokens were stored; public docs only mention a
+"10 question skills check" and give no retake limit):
+
+- A course's **Skill Check** page embeds a **Caveon Scorpion** delivery (`scorpion.caveon.com/take/`, app inside a
+  shadow root). Loading the page calls `POST .../skills/scorpion/create-delivery` (a delivery id + launch token are issued
+  per page load); `POST .../skills/user-badge-link` reports whether a badge exists.
+- The intro screen states the number of questions (10), says questions can be skipped/returned to and flagged, and has
+  **I am ready to begin**. The shell contains an exam timer/"Exam Paused" state; no time limit is shown on the intro.
+- After *begin*, **all 10 questions are rendered on one page** (radio inputs, "Choose 1 option.") with a **Submit Exam**
+  button. They are readable without selecting anything. Content is hidden while the window is unfocused
+  ("Your exam is still active. Click back into this window"), so the collector calls `bring_to_front()`.
+- If the badge is already earned, the page shows "You've already earned this badge" with **Retake Assessment**
+  ("a new badge will not be issued"); the collector clicks it only to open the assessment.
+- Repeated loads returned the **same 10 questions** (fixed pool per skill check: re-reads were `unchanged`).
+- Answer keys are **not** shown before submission and no per-question key is documented after submission.
+
+Decision: `python -m scripts.university_capture skillchecks` opens each Skill Check, clicks *begin* (or *Retake
+Assessment*) and records question + options **without selecting an option and without pressing Submit Exam**. Reason:
+submitting would only yield a score (not a per-question key) while risking a failing score on the owner's record, and
+guessing answers is excluded. Items are stored as `captured_via = dom-skillcheck-unanswered`, correct answer =
+"not captured". Consequence on the account: loading/starting creates assessment deliveries (unsubmitted); no score was
+recorded by this tool. (The CRUD Skill Check page showed an already earned badge dated the day of this run; it was not
+submitted by this tool.)
+
+Result: 13 Skill Checks x 10 = 130 questions, all without answer key. Direct reads of scorpion API payloads were NOT
+done (hidden endpoints are out of scope).
+
 ## Privacy / local-only boundary
 
 `local_data/` is git-ignored as a whole (tests assert it). University questions,
