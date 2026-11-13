@@ -57,3 +57,21 @@ def test_start_control_never_matches_retake_or_submit():
     from scripts.university_capture import _START_RE
     assert _START_RE.match("Start Quiz") and _START_RE.match("Begin quiz")
     assert not _START_RE.match("Retake Quiz") and not _START_RE.match("Submit")
+
+
+def test_content_only_pages_are_skipped_but_quiz_pages_are_not():
+    from scripts.university_capture import _CONTENT_ONLY_RE, _SKIP_RE
+    for t in ("Video: Introduction to Aggregation", "Code Summary: Counting Documents", "Lab: Modify Query Results", "Learn", "Conclusion"):
+        assert _CONTENT_ONLY_RE.search(t), t
+    for t in ("Practice", "Quiz: Embedding and Referencing", "Knowledge Check: Replica Sets", "Introduction to Aggregation"):
+        assert not _CONTENT_ONLY_RE.search(t), t
+    for t in ("Skill Check", "CRUD Operations Skill Check", "Database Administrator Exam"):
+        assert _SKIP_RE.search(t), t
+
+
+def test_enroll_never_targets_exam_or_paid_items():
+    from scripts.university_capture import _NOT_FREE_RE
+    for t in ("Database Administrator Certification Exam", "Purchase Exam", "Checkout"):
+        assert _NOT_FREE_RE.search(t), t
+    for t in ("Sharding Strategies", "Encryption at Rest", "Monitoring Tooling"):
+        assert not _NOT_FREE_RE.search(t), t

@@ -113,6 +113,20 @@ are not accessible by normal navigation without an enrollment action, which was 
 quiz pages in the two enrolled courses were already answered, so no unattempted quiz was available to
 exercise the "Start" path against the real site; that path is covered by unit tests only.
 
+### Enrollment + full DBA path traversal (2026-11-13, authorized)
+
+`python -m scripts.university_capture enroll` clicks the normal free **Register Now** on each course card of the
+DBA learning path (never exam/checkout/paid items; stops on payment or human verification) and records the result in
+`inventory-enroll.json`. `collect` then builds its course list from the Dashboard **and** the DBA learning-path page
+(learner URL by slug), visits every non-assessment learner page (video/code-summary/lab/Learn/Conclusion pages are
+skipped, `Skill Check`/exam pages are only listed) and reads questions from the DOM.
+
+Observed result: 11 free DBA courses enrolled by the tool (14 courses scanned in total incl. the 2 already enrolled).
+Only *MongoDB and the Document Model* has lesson quizzes (4 quizzes, 10 questions, all with answer key and
+explanation). The 11 newly enrolled "skill" courses consist of video, code-summary and lab pages plus one scored
+**Skill Check** each; the 13 Skill Checks were discovered but not started (they are scored assessments).
+So there were no unattempted non-scored quizzes to open; the `Start` path remains unit-tested only.
+
 ## Privacy / local-only boundary
 
 `local_data/` is git-ignored as a whole (tests assert it). University questions,

@@ -201,7 +201,8 @@ _SIDEBAR_JS = """
     const t = n.querySelector(':scope > .syllabus__lesson-title, :scope > .syllabus__lesson--title');
     if (t && (t.innerText || '').trim()) { unit = t.innerText.trim(); break; }
   }
-  return { href: a.href.split('?')[0], text: (a.innerText || '').trim(), unit };
+  const u = new URL(a.href); const pg = u.searchParams.get('page');
+  return { href: u.origin + u.pathname + (pg ? '?page=' + pg : ''), text: (a.innerText || '').trim(), unit };
 })
 """
 
@@ -209,6 +210,9 @@ _STATE = ROOT / "collect_state.json"
 _INVENTORY = ROOT / "inventory.json"
 _START_RE = re.compile(r"^\s*(start|begin|take)( the)? (quiz|practice|knowledge check)\s*$", re.I)
 _QUIZ_PAGE_RE = re.compile(r"/practice/?$|/quiz|knowledge-check", re.I)
+_PAGE_RE = re.compile(r"/learn/course/[^/]+/[^/?]+/?[^/?]*", re.I)            # a learner page under a unit
+_CONTENT_ONLY_RE = re.compile(r"^\s*(video|code summary|lab)\b|^\s*(learn|conclusion)\s*$", re.I)   # reading/video/lab pages never hold questions
+_SKIP_RE = re.compile(r"skill-check|skill check|\bexam\b|assessment|/assignments|/notes|resources|/enroll", re.I)
 
 
 def _slug_title(slug: str) -> str:
@@ -298,6 +302,18 @@ def cmd_collect(args) -> int:
                 inv["learning_paths"][href] = text
             elif "/learn/course/" in href and text:
                 inv["courses"].setdefault(href, text)
+        # the dashboard only lists a few enrolled courses: add every course of the DBA learning path (learner URL by slug)
+        try:
+            page.goto("https://learn.mongodb.com/learning-paths/mongodb-dba-certification-learning-path/", wait_until="domcontentloaded")
+            _wait_text(page, "View Details", tries=8)
+            page.wait_for_timeout(2000)
+            for href in page.evaluate("() => Array.from(document.querySelectorAll('a[href*=\"/courses/\"]')).map(a => a.getAttribute('href'))"):
+                slug = href.rstrip("/").split("/")[-1]
+                if not slug or re.search(r"exam|certification", slug, re.I) or any(slug in h for h in inv["courses"]):
+                    continue
+                inv["courses"]["https://learn.mongodb.com/learn/course/" + slug] = slug
+        except Exception as exc:
+            inv["errors"].append(f"learning path listing: {exc}")
         if args.course:
             inv["courses"] = {h: t for h, t in inv["courses"].items() if args.course.lower() in (h + str(t)).lower()}
         path_title = next(iter(dict.fromkeys(t for t in inv["learning_paths"].values() if t)), None)
@@ -315,7 +331,8 @@ def cmd_collect(args) -> int:
                 head = [ln.strip() for ln in body.split("Lessons")[0].splitlines() if ln.strip() and ln.strip() not in ("Hide", "Skip to main content")]
                 course_title = head[-1] if head else ctitle
                 side = page.evaluate(_SIDEBAR_JS)
-                quiz = [x for x in side if _QUIZ_PAGE_RE.search(x["href"]) and "/completed" not in x["href"]]
+                quiz = [x for x in side if _PAGE_RE.search(x["href"]) and not _SKIP_RE.search(x["href"] + " " + x["text"]) and not _CONTENT_ONLY_RE.search(x["text"]) and not x["href"].rstrip("/").endswith("/learn")
+                        and "/completed" not in x["href"]]
                 quiz = list({x["href"]: x for x in quiz}.values())
                 inv["courses"][curl] = {"title": course_title, "sidebar_links": len({x["href"] for x in side}), "quiz_pages": len(quiz)}
                 for x in side:  # scored assessments are discovered, never started (would consume an attempt)
@@ -328,12 +345,13 @@ def cmd_collect(args) -> int:
             for item in quiz:
                 href = item["href"]
                 inv["pages_inspected"] += 1
-                if st["pages"].get(href, {}).get("status") == "done" and not args.force:
-                    inv["quiz_pages"].append({"url": href, "status": "skipped-already-done"})
+                prev = st["pages"].get(href, {}).get("status")
+                if prev and prev != "error" and not args.force:   # resume: only unseen or failed pages are revisited
+                    inv["quiz_pages"].append({"url": href, "status": "skipped-already-" + prev})
                     continue
                 try:
                     page.goto(href, wait_until="domcontentloaded")
-                    _wait_text(page, "Previous")
+                    _wait_text(page, "Lessons", tries=8)
                     page.wait_for_timeout(2500)
                     if "Review All Question Results" in page.inner_text("body"):
                         # read-only review of the user's OWN already-submitted results (not "Retake Quiz")
@@ -348,13 +366,15 @@ def cmd_collect(args) -> int:
                             start.first.click()
                             page.wait_for_timeout(3000)
                     if not page.locator(".question__container").count():
-                        kind = "lab-or-non-quiz" if re.search(r"Lab|Integrated Developer", page.inner_text("body")) else "no-reviewable-questions"
+                        body_txt = page.inner_text("body")
+                        kind = ("lab" if re.search(r"Integrated Development|Launch .*Lab|Lab:", body_txt) else
+                                "video-or-reading" if re.search(r"Video|Transcript|Code Summary|Summary", body_txt) else "no-questions")
                         st["pages"][href] = {"status": kind, "at": datetime.now().isoformat()}
                         inv["quiz_pages"].append({"url": href, "status": st["pages"][href]["status"]})
                         _save_state(st)
                         continue
-                    parts = href.rstrip("/").split("/")
-                    unit = _unit_title(parts[-2])
+                    parts = href.split("?")[0].rstrip("/").split("/")
+                    unit = _unit_title(parts[-2] if parts[-1] in ("practice", "learn") else parts[-1])
                     try:
                         lesson = page.locator(".syllabus__topic--active").first.inner_text(timeout=3000).strip().splitlines()[0]
                     except Exception:
@@ -396,6 +416,59 @@ def cmd_collect(args) -> int:
     return 0
 
 
+_REGISTER_JS = """
+() => Array.from(document.querySelectorAll('a,button')).filter((e) => (e.innerText || '').trim() === 'Register Now').map((e, i) => {
+  let n = e, title = null;
+  for (let k = 0; k < 8 && n; k++, n = n.parentElement) {
+    const t = (n.innerText || '').split('\\n').map((x) => x.trim()).filter((x) => x && x !== 'REQUIRED');
+    if (t.length >= 3 && /(Skill|Course)\\s*\\|/.test(n.innerText || '')) { title = t[0]; break; }
+  }
+  return { i, title, href: e.getAttribute('href') };
+})
+"""
+_NOT_FREE_RE = re.compile(r"exam|certification|purchase|checkout|pay|price|\$", re.I)
+
+
+def cmd_enroll(args) -> int:
+    """Enroll (normal free 'Register Now') in the DBA learning path's courses, one at a time. Skips anything that looks
+    like an exam / paid item. Records every enrollment in inventory-enroll.json. No payment, no assessment start."""
+    from playwright.sync_api import sync_playwright
+    path_url = "https://learn.mongodb.com/learn/learning-path/mongodb-dba-certification-learning-path"
+    done, skipped = [], []
+    with sync_playwright() as pw:
+        browser = _connect(pw)
+        page = _pick_page(browser, "learn.mongodb.com")
+        if not page:
+            print("no learn.mongodb.com tab")
+            return 1
+        for _ in range(20):
+            page.goto(path_url, wait_until="domcontentloaded")
+            _wait_text(page, "Register Now", tries=8) or _wait_text(page, "Continue", tries=2)
+            page.wait_for_timeout(2500)
+            if "Sign in" in page.title() or "login" in page.url:
+                print("LOGIN REQUIRED")
+                return 3
+            cands = [c for c in page.evaluate(_REGISTER_JS) if c["title"]]
+            todo = [c for c in cands if not _NOT_FREE_RE.search(c["title"]) and c["title"] not in {d for d in done}]
+            skipped = [c["title"] for c in cands if _NOT_FREE_RE.search(c["title"])]
+            if not todo or (args.limit and len(done) >= args.limit):
+                break
+            c = todo[0]
+            page.get_by_text("Register Now", exact=True).nth(c["i"]).click()
+            page.wait_for_timeout(8000)
+            body = page.inner_text("body")[:600]
+            if re.search(r"payment|checkout|credit card|purchase|captcha|verify you are human", body + page.url, re.I):
+                print(f"STOP: {c['title']} requires payment/verification")
+                skipped.append(c["title"])
+                break
+            done.append(c["title"])
+            print("enrolled:", c["title"], "->", page.url.split("?")[0][-80:])
+    out = {"enrolled": done, "skipped_not_free_or_exam": sorted(set(skipped)), "at": datetime.now().isoformat()}
+    (ROOT / "inventory-enroll.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(json.dumps(out, ensure_ascii=False))
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -403,10 +476,11 @@ def main(argv=None) -> int:
     sub.add_parser("tabs")
     p = sub.add_parser("inspect"); p.add_argument("--match", default="mongodb.com")
     p = sub.add_parser("collect"); p.add_argument("--course"); p.add_argument("--force", action="store_true")
+    p = sub.add_parser("enroll"); p.add_argument("--limit", type=int, default=0)
     p = sub.add_parser("capture"); p.add_argument("--match", default="mongodb.com")
     p.add_argument("--course"); p.add_argument("--unit"); p.add_argument("--lesson")
     args = ap.parse_args(argv)
-    return {"launch": cmd_launch, "tabs": cmd_tabs, "inspect": cmd_inspect, "capture": cmd_capture, "collect": cmd_collect}[args.cmd](args)
+    return {"launch": cmd_launch, "tabs": cmd_tabs, "inspect": cmd_inspect, "capture": cmd_capture, "collect": cmd_collect, "enroll": cmd_enroll}[args.cmd](args)
 
 
 if __name__ == "__main__":
