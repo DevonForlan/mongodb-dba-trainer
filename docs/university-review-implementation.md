@@ -97,6 +97,22 @@ Correct answers are set only when the site's per-option feedback judged **every*
 Real-data result (2026-11-13): 2 enrolled courses, 5 quiz pages (4 quizzes + 1 lab), 8 questions,
 8/8 with correct answer, explanation and feedback; re-run: 0 added, forced re-run: 8 unchanged.
 
+### Coverage policy (Issue #3 update): unattempted quizzes are in scope
+
+Answered state is **not** a prerequisite. On a quiz page without submitted results the collector
+looks for a plain `Start/Begin/Take quiz` control (never `Retake Quiz`), opens it, and reads the
+question and options if rendered. It never selects an option, submits, or retakes; if `Next` is
+disabled (needs an answer) it stops and keeps what was readable. Such items are stored with
+`correct_option_ids = null`, `explanation/feedback = null` and `captured_via = dom-quiz-unanswered`
+(UI shows "Correct answer not captured"). Scored external assessments (Skill Check, exams) are only
+listed under `scored_assessments` in `inventory.json` as `discovered-but-not-collected`.
+
+**Observed limits (2026-11-13):** the un-enrolled DBA courses (about 12) only have public marketing pages
+(`/courses/<slug>`) that expose no Start/Enroll control for this session and no learner view, so they
+are not accessible by normal navigation without an enrollment action, which was not taken. All
+quiz pages in the two enrolled courses were already answered, so no unattempted quiz was available to
+exercise the "Start" path against the real site; that path is covered by unit tests only.
+
 ## Privacy / local-only boundary
 
 `local_data/` is git-ignored as a whole (tests assert it). University questions,

@@ -207,6 +207,7 @@ _SIDEBAR_JS = """
 
 _STATE = ROOT / "collect_state.json"
 _INVENTORY = ROOT / "inventory.json"
+_START_RE = re.compile(r"^\s*(start|begin|take)( the)? (quiz|practice|knowledge check)\s*$", re.I)
 _QUIZ_PAGE_RE = re.compile(r"/practice/?$|/quiz|knowledge-check", re.I)
 
 
@@ -245,7 +246,7 @@ def parse_question(data: dict, ctx: dict) -> dict:
     return {**ctx, "question": stem, "question_type": qtype, "options": options,
             "selected_option_ids": selected or None,
             "correct_option_ids": correct if (correct and known == len(options)) else None,
-            "explanation": expl or None, "feedback": fb or None, "captured_via": "dom-quiz-review"}
+            "explanation": expl or None, "feedback": fb or None, "captured_via": "dom-quiz-review" if any(o.get("response") for o in data["options"]) else "dom-quiz-unanswered"}
 
 
 def _load_state() -> dict:
@@ -317,6 +318,9 @@ def cmd_collect(args) -> int:
                 quiz = [x for x in side if _QUIZ_PAGE_RE.search(x["href"]) and "/completed" not in x["href"]]
                 quiz = list({x["href"]: x for x in quiz}.values())
                 inv["courses"][curl] = {"title": course_title, "sidebar_links": len({x["href"] for x in side}), "quiz_pages": len(quiz)}
+                for x in side:  # scored assessments are discovered, never started (would consume an attempt)
+                    if re.search(r"skill-check|skill check|exam|assessment", x["href"] + " " + x["text"], re.I):
+                        inv.setdefault("scored_assessments", {})[x["href"]] = "discovered-not-collected"
             except Exception as exc:
                 inv["errors"].append(f"course {curl}: {exc}")
                 uc.log.warning("course failed %s: %s", curl, exc)
@@ -335,6 +339,14 @@ def cmd_collect(args) -> int:
                         # read-only review of the user's OWN already-submitted results (not "Retake Quiz")
                         page.get_by_text("Review All Question Results").first.click()
                         page.wait_for_timeout(3000)
+                    attempted = bool(page.locator(".question__container").count())
+                    if not attempted:
+                        # Unattempted quiz: a plain Start/Begin control may open readable questions. This is
+                        # navigation only: never select an option, never submit, never "Retake Quiz".
+                        start = page.get_by_role("button", name=_START_RE)
+                        if start.count() == 1:
+                            start.first.click()
+                            page.wait_for_timeout(3000)
                     if not page.locator(".question__container").count():
                         kind = "lab-or-non-quiz" if re.search(r"Lab|Integrated Developer", page.inner_text("body")) else "no-reviewable-questions"
                         st["pages"][href] = {"status": kind, "at": datetime.now().isoformat()}
@@ -356,8 +368,8 @@ def cmd_collect(args) -> int:
                         if qi > 0:
                             # quiz-internal "Next" (verified: the pager numbers are not clickable in review mode)
                             nxt = page.locator(".quiz__container button.btn--right")
-                            if not nxt.count():
-                                break
+                            if not nxt.count() or nxt.first.is_disabled():
+                                break  # needs an answer to continue: do not answer, keep what is readable
                             nxt.first.click()
                             page.wait_for_timeout(1800)
                         d = page.evaluate(_QUESTION_JS)
@@ -370,7 +382,8 @@ def cmd_collect(args) -> int:
                         totals[k] += getattr(r, k)
                     totals["questions_read"] += len(raws)
                     st["pages"][href] = {"status": "done", "questions": len(raws), "at": datetime.now().isoformat()}
-                    inv["quiz_pages"].append({"url": href, "status": "done", "questions": len(raws)})
+                    inv["quiz_pages"].append({"url": href, "status": "done", "questions": len(raws),
+                                              "attempted": attempted, "with_answer_key": sum(1 for r_ in raws if r_["correct_option_ids"])})
                 except Exception as exc:
                     inv["errors"].append(f"page {href}: {exc}")
                     uc.log.warning("page failed %s: %s", href, exc)
@@ -379,7 +392,7 @@ def cmd_collect(args) -> int:
                 page.wait_for_timeout(1000)
     _INVENTORY.write_text(json.dumps({**inv, "totals": totals}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps({"learning_paths": len(inv["learning_paths"]), "courses": len(inv["courses"]),
-                      "quiz_pages": len(inv["quiz_pages"]), "errors": len(inv["errors"]), **totals}, ensure_ascii=False))
+                      "quiz_pages": len(inv["quiz_pages"]), "scored_assessments": len(inv.get("scored_assessments", {})), "errors": len(inv["errors"]), **totals}, ensure_ascii=False))
     return 0
 
 

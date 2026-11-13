@@ -44,3 +44,16 @@ def test_output_passes_collector_validation():
     from scripts.university_collector import validate_raw_question
     d = {"question": "Q?", "options": [_opt("a", "A", "Incorrect. n"), _opt("b", "B", "Correct. y", True)]}
     assert validate_raw_question(parse_question(d, CTX))["correct_option_ids"] == ["b"]
+
+
+def test_unattempted_question_has_no_answer_key_and_is_marked():
+    d = {"question": "Q?", "options": [_opt("a", "A"), _opt("b", "B")]}
+    q = parse_question(d, CTX)
+    assert q["captured_via"] == "dom-quiz-unanswered"
+    assert q["correct_option_ids"] is None and q["selected_option_ids"] is None
+
+
+def test_start_control_never_matches_retake_or_submit():
+    from scripts.university_capture import _START_RE
+    assert _START_RE.match("Start Quiz") and _START_RE.match("Begin quiz")
+    assert not _START_RE.match("Retake Quiz") and not _START_RE.match("Submit")
