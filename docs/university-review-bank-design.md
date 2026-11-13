@@ -1,5 +1,9 @@
 # University Review Bank — Design Proposal (Prototype Round)
 
+> **Update 2:** real data is now collected autonomously from the learner DOM (`collect`); see
+> `docs/university-review-implementation.md` and `docs/mongodb-university-ui-study.md`. Section 6
+> below ("blocked on browser access") is historical.
+>
 > **Update (University Review milestone):** the proposal below has been implemented, with
 > one deliberate change: instead of a `university_review_items` table in `trainer.db`
 > (Section 5), the index and progress live in a **separate** SQLite file,
