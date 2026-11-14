@@ -226,3 +226,30 @@ def test_university_page_states_and_safe_rendering():
 def test_gitignore_excludes_local_data():
     gi = (ROOT / ".gitignore").read_text(encoding="utf-8")
     assert "local_data/" in gi
+
+
+# ---------------------------------------------------------------- answer provenance (research overlay)
+def _write_overlay(root, data):
+    (root / "answer_research.json").write_text(json.dumps(data), encoding="utf-8")
+    store._sync_signature.clear()
+
+
+def test_provenance_platform_research_unresolved(isolated):
+    seed(mk("platform q", correct=["a"]), mk("researched q"), mk("unresolved q"), mk("bad overlay q"))
+    items = {i["question"]: i for i in api.items()["items"]}
+    fp = {q: i["fingerprint"] for q, i in items.items()}
+    _write_overlay(isolated, {
+        fp["researched q"]: {"correct_option_ids": ["b"], "confidence": "medium", "rationale": "why", "evidence_basis": "fetched",
+                             "source_url": "https://example.invalid/doc"},
+        fp["bad overlay q"]: {"correct_option_ids": ["zzz"], "confidence": "high"},          # ids not in options -> ignored
+        fp["platform q"]: {"correct_option_ids": ["c"], "confidence": "high"},               # never overrides the platform answer
+    })
+    by_q = {i["question"]: i for i in api.items()["items"]}
+    assert by_q["platform q"]["answer_provenance"] == "platform_verified"
+    assert by_q["researched q"]["answer_provenance"] == "research_verified" and by_q["researched q"]["answer_confidence"] == "medium"
+    assert by_q["unresolved q"]["answer_provenance"] == "unresolved" and not by_q["unresolved q"]["correct_answer_captured"]
+    assert by_q["bad overlay q"]["answer_provenance"] == "unresolved"
+    assert api.get_status()["provenance"] == {"platform_verified": 1, "research_verified": 1, "unresolved": 2}
+    r = store.reveal(fp["researched q"])
+    assert r["correct_option_ids"] == ["b"] and r["research"]["rationale"] == "why"
+    assert store.reveal(fp["platform q"])["correct_option_ids"] == ["a"]

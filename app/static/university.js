@@ -153,7 +153,10 @@ function renderList() {
     q.append(t, m);
     const sb = statusBadge(it.progress.status);
     const badge = document.createElement("span"); badge.className = "badge " + sb.cls; badge.textContent = sb.label;
-    b.append(q, badge);
+    const pv = document.createElement("span"); pv.className = "badge";
+    pv.textContent = it.answer_provenance === "platform_verified" ? "platform answer" :
+      it.answer_provenance === "research_verified" ? "researched (" + (it.answer_confidence || "?") + ")" : "no answer";
+    b.append(q, pv, badge);
     b.addEventListener("click", () => startOrdered(i));
     box.appendChild(b);
   });
@@ -244,6 +247,17 @@ function showResult(data, { revealedOnly }) {
   } else {
     banner.className = "result-banner " + (data.result === "correct" ? "correct" : "incorrect");
     banner.textContent = data.result === "correct" ? "Correct" : "Incorrect";
+  }
+  let pb = document.getElementById("provenance-block");
+  if (!pb) { pb = document.createElement("div"); pb.id = "provenance-block"; pb.className = "muted"; $("explanation-block").before(pb); }
+  const prov = data.answer_provenance || "unresolved";
+  if (!correct) pb.textContent = "Answer basis: unresolved (no platform answer and research could not settle it).";
+  else if (prov === "platform_verified") pb.textContent = "Answer basis: platform-verified (taken from the MongoDB University quiz review).";
+  else {
+    const r = data.research || {};
+    pb.textContent = "Answer basis: research-verified (NOT shown by the platform), confidence " + (data.answer_confidence || "n/a") +
+      (r.evidence_basis ? ", evidence: " + r.evidence_basis : "") + (r.rationale ? ". Why: " + r.rationale : "") +
+      (r.source_url && /^https:\/\//.test(r.source_url) ? " Source: " + r.source_url : "");
   }
   $("explanation-block").textContent = data.explanation ? "Explanation: " + data.explanation : "Explanation not captured for this question.";
   const fb = $("feedback-block");

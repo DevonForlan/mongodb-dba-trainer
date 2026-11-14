@@ -60,6 +60,12 @@ _MIGRATIONS = [
         first_seen_at TEXT
     );
     """,
+    # v2: answer provenance (platform_verified / research_verified / unresolved) for the answer shown to the learner
+    """
+    ALTER TABLE university_items ADD COLUMN answer_provenance TEXT;
+    ALTER TABLE university_items ADD COLUMN answer_confidence TEXT;
+    ALTER TABLE university_items ADD COLUMN research_json TEXT;
+    """,
 ]
 
 _sync_signature: dict[str, Any] = {}
@@ -108,11 +114,37 @@ def _collected_files() -> list[Path]:
     return sorted(d.glob("*.json")) if d.is_dir() else []
 
 
+def _research_overlay() -> dict[str, dict]:
+    """Locally researched answers (answer_research.json: fingerprint -> {correct_option_ids, confidence, ...})."""
+    p = DATA_DIR / "answer_research.json"
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _overlay_for(e: dict, overlay: dict) -> dict | None:
+    r = overlay.get(e["fingerprint"])
+    if not isinstance(r, dict):
+        return None
+    ids = r.get("correct_option_ids")
+    opt_ids = {str(o["id"]) for o in e["options"]}
+    if not isinstance(ids, list) or not ids or not {str(i) for i in ids} <= opt_ids:
+        return None
+    if (e["question_type"] == "single") != (len(ids) == 1):
+        return None
+    return r
+
+
 def sync(force: bool = False) -> dict[str, int]:
     """Upsert collected JSON into the index. Cheap no-op when files are unchanged.
     Returns {"items": n, "corrupt_entries": n, "corrupt_files": n}."""
     files = _collected_files()
     sig = tuple((p.name, p.stat().st_mtime_ns, p.stat().st_size) for p in files)
+    rp = DATA_DIR / "answer_research.json"
+    sig += (("answer_research", rp.stat().st_mtime_ns, rp.stat().st_size) if rp.exists() else ("answer_research", 0, 0),)
+    overlay = _research_overlay()
     key = str(DATA_DIR)
     cached = _sync_signature.get(key)
     if not force and cached and cached["sig"] == sig and _db_path().exists():
@@ -133,29 +165,47 @@ def sync(force: bool = False) -> dict[str, int]:
                     corrupt_entries += 1
                     continue
                 correct = e.get("correct_option_ids")
+                correct = correct if isinstance(correct, list) and correct else None
+                prov, conf, research = None, None, None
+                if correct:
+                    prov = "platform_verified"
+                else:
+                    r = _overlay_for(e, overlay)
+                    if r:
+                        correct = [str(i) for i in r["correct_option_ids"]]
+                        prov, conf = "research_verified", r.get("confidence")
+                        research = json.dumps({k: r.get(k) for k in ("rationale", "source_url", "evidence_basis", "researched_at")},
+                                              ensure_ascii=False)
+                    else:
+                        prov = "unresolved"
                 conn.execute(
                     """
                     INSERT INTO university_items (fingerprint, course, unit, lesson, question_type, question,
-                        options_json, correct_json, explanation, feedback, source_url, first_seen, last_seen)
-                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
+                        options_json, correct_json, explanation, feedback, source_url, first_seen, last_seen,
+                        answer_provenance, answer_confidence, research_json)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                     ON CONFLICT(fingerprint) DO UPDATE SET
                         course=excluded.course, unit=excluded.unit, lesson=excluded.lesson,
                         question_type=excluded.question_type, question=excluded.question,
                         options_json=excluded.options_json, correct_json=excluded.correct_json,
                         explanation=excluded.explanation, feedback=excluded.feedback,
-                        source_url=excluded.source_url, first_seen=excluded.first_seen, last_seen=excluded.last_seen
+                        source_url=excluded.source_url, first_seen=excluded.first_seen, last_seen=excluded.last_seen,
+                        answer_provenance=excluded.answer_provenance, answer_confidence=excluded.answer_confidence,
+                        research_json=excluded.research_json
                     """,
                     (e["fingerprint"], e["course"], e["unit"], e.get("lesson"), e["question_type"], e["question"],
                      json.dumps([{"id": str(o["id"]), "text": o["text"]} for o in e["options"]], ensure_ascii=False),
-                     json.dumps(correct) if isinstance(correct, list) and correct else None,
+                     json.dumps(correct) if correct else None,
                      e.get("explanation") or None, e.get("feedback") or None, e.get("source_url"),
-                     e.get("first_seen"), e.get("last_seen")),
+                     e.get("first_seen"), e.get("last_seen"), prov, conf, research),
                 )
         conn.commit()
         n = conn.execute("SELECT COUNT(*) FROM university_items").fetchone()[0]
+        prov = {r[0] or "unresolved": r[1] for r in conn.execute(
+            "SELECT answer_provenance, COUNT(*) FROM university_items GROUP BY answer_provenance")}
     finally:
         conn.close()
-    result = {"items": n, "corrupt_entries": corrupt_entries, "corrupt_files": corrupt_files}
+    result = {"items": n, "corrupt_entries": corrupt_entries, "corrupt_files": corrupt_files, "provenance": prov}
     _sync_signature[key] = {"sig": sig, "result": result}
     return result
 
@@ -185,7 +235,9 @@ def _public_item(row: sqlite3.Row, *, reveal: bool = False) -> dict[str, Any]:
         "fingerprint": row["fingerprint"], "course": row["course"], "unit": row["unit"], "lesson": row["lesson"],
         "question_type": row["question_type"], "question": row["question"],
         "options": json.loads(row["options_json"]), "source_url": row["source_url"],
-        "correct_answer_captured": correct is not None,
+        "correct_answer_captured": correct is not None,   # an answer is available (see answer_provenance for its basis)
+        "answer_provenance": row["answer_provenance"] or ("platform_verified" if correct else "unresolved"),
+        "answer_confidence": row["answer_confidence"],
         "has_explanation": bool(row["explanation"] or row["feedback"]),
         "progress": {
             "status": _item_status(row), "seen_count": row["seen_count"] or 0, "attempts": row["attempts"] or 0,
@@ -196,6 +248,7 @@ def _public_item(row: sqlite3.Row, *, reveal: bool = False) -> dict[str, Any]:
     }
     if reveal:
         item["correct_option_ids"] = correct
+        item["research"] = json.loads(row["research_json"]) if row["research_json"] else None
         item["explanation"] = row["explanation"]
         item["feedback"] = row["feedback"]
     return item
@@ -234,7 +287,7 @@ def status() -> dict[str, Any]:
     finally:
         conn.close()
     return {"available": s["items"] > 0, "reason": None if s["items"] else "no_valid_items", "items": s["items"],
-            "courses": courses, "corrupt_entries": s["corrupt_entries"], "corrupt_files": s["corrupt_files"]}
+            "courses": courses, "provenance": s.get("provenance", {}), "corrupt_entries": s["corrupt_entries"], "corrupt_files": s["corrupt_files"]}
 
 
 def list_courses() -> list[dict[str, Any]]:

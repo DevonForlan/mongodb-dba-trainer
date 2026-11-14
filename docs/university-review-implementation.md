@@ -179,3 +179,18 @@ report.
 University-specific metrics (explicitly separate from Certification), spaced-repetition
 scheduling for "needs review", export/import of progress, selector-based `capture` once the
 DOM is verified.
+
+## Answer provenance (research pass over Skill Check questions)
+
+The Skill Check platform does not reveal keys without Submit, so the 130 unanswered Skill Check questions were researched
+(official MongoDB docs where fetched, otherwise established MongoDB behaviour) and stored in the local-only
+`local_data/mongodb_university/answer_research.json` (fingerprint -> `correct_option_ids`, `confidence`
+high/medium/low, `evidence_basis` fetched|search|knowledge, `source_url`, `rationale`). `university_store.sync` merges it:
+
+- `platform_verified` — answer captured from the platform's own quiz review (never overridden by research).
+- `research_verified` — answer from the overlay; ids must belong to the options and match single/multiple.
+- `unresolved` — neither.
+
+The UI shows the basis in the list (badge) and after answering/revealing (basis, confidence, rationale, source).
+Researched answers are not platform answers: they can be wrong, so low/medium items are flagged. No Skill Check was
+submitted to validate them (a submit yields only a score and could record a failing attempt).
