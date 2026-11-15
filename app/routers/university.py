@@ -42,18 +42,18 @@ def courses():
 @router.get("/items")
 def items(course: str | None = None, unit: str | None = None, lesson: str | None = None,
           status: str | None = None, q: str | None = None,
-          limit: int = 200, offset: int = 0):  # clamped in the store
+          limit: int = 200, offset: int = 0, provenance: str | None = None):  # clamped in the store
     try:
-        return store.list_items(course, unit, lesson, status, q, limit, offset)
+        return store.list_items(course, unit, lesson, status, q, limit, offset, provenance)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
 
 @router.get("/random")
 def random_item(course: str | None = None, unit: str | None = None, lesson: str | None = None,
-                status: str | None = None, exclude: str | None = None):  # comma-separated fingerprints
+                status: str | None = None, exclude: str | None = None, provenance: str | None = None):  # comma-separated fingerprints
     try:
-        item = store.random_item(course, unit, lesson, status, [x for x in (exclude or "").split(",") if x])
+        item = store.random_item(course, unit, lesson, status, [x for x in (exclude or "").split(",") if x], provenance)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     if item is None:

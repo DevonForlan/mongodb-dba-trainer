@@ -85,6 +85,8 @@ python -m app.db.seed        # import JSON from curriculum/ and questions/
 uvicorn app.main:app --reload
 ```
 
+On Windows, `start.bat` does the same without activating a venv: it picks the first working virtualenv (`.venv313`, then `.venv`), opens the dashboard and serves on port 8000 (`start.bat 8123` for another port). University Review (`/university.html`) reads local-only data from `local_data/mongodb_university/` and is fully separate from Certification Practice.
+
 To enable the AI Tutor (M13), copy `.env.example` to `.env` and fill in a real `AI_TUTOR_API_KEY` (an Anthropic API key); without it, the AI Tutor will honestly show "AI Tutor is temporarily unavailable" without affecting any other feature.
 
 Open http://127.0.0.1:8000/dashboard.html for overall prep progress, http://127.0.0.1:8000/readiness.html for a detailed Certification Readiness breakdown, http://127.0.0.1:8000/index.html to start a quiz,

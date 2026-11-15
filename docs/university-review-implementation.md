@@ -180,17 +180,30 @@ University-specific metrics (explicitly separate from Certification), spaced-rep
 scheduling for "needs review", export/import of progress, selector-based `capture` once the
 DOM is verified.
 
-## Answer provenance (research pass over Skill Check questions)
+## Answer provenance (evidence taxonomy)
 
-The Skill Check platform does not reveal keys without Submit, so the 130 unanswered Skill Check questions were researched
-(official MongoDB docs where fetched, otherwise established MongoDB behaviour) and stored in the local-only
-`local_data/mongodb_university/answer_research.json` (fingerprint -> `correct_option_ids`, `confidence`
-high/medium/low, `evidence_basis` fetched|search|knowledge, `source_url`, `rationale`). `university_store.sync` merges it:
+The Skill Check platform does not reveal keys without Submit, so the 130 Skill Check questions were researched and stored in
+the local-only `local_data/mongodb_university/answer_research.json` (fingerprint -> `correct_option_ids`, `provenance`,
+`confidence`, `evidence_basis`, `source_url`, `quote`, `rationale`, `ambiguity_note`). `university_store.sync` merges it. The
+answer shown for each question has one of these provenance values (strongest first):
 
-- `platform_verified` — answer captured from the platform's own quiz review (never overridden by research).
-- `research_verified` — answer from the overlay; ids must belong to the options and match single/multiple.
-- `unresolved` — neither.
+| provenance | meaning |
+|---|---|
+| `platform_verified` | captured from the platform's own quiz review; research can never override it |
+| `official_source_verified` | an official MongoDB page that was actually read supports the answer (confidence high) |
+| `runtime_verified` | reproduced against a real mongod — reserved, none yet (no server available) |
+| `research_inferred` | model/domain knowledge without a confirming page (confidence capped at medium) |
+| `ambiguous` | more than one option is defensible under the docs; best-supported option shown, confidence low |
+| `unresolved` | no answer |
 
-The UI shows the basis in the list (badge) and after answering/revealing (basis, confidence, rationale, source).
-Researched answers are not platform answers: they can be wrong, so low/medium items are flagged. No Skill Check was
-submitted to validate them (a submit yields only a score and could record a failing attempt).
+Current coverage of the 140 collected questions: 10 platform_verified, 46 official_source_verified, 79 research_inferred,
+5 ambiguous, 0 unresolved. Quality passes done: all 22 former medium/low items re-checked against official docs
+(none changed, 5 marked ambiguous: fc2c19dd, 22938c0d, 9321000d, 8885ca93, 47fc2905); an independent stratified sample of 39
+other answers (up to 3 per course) was re-derived from official docs: 38 confirmed, 1 ambiguous, 0 changed — no systematic
+error pattern, so verification was not broadened beyond the sample; 140/140 unique, no near-duplicates (>0.85), no option
+defects. No Skill Check was submitted to validate answers (a submit yields only a score).
+
+UI/API: list badge per question, "Answer evidence" filter (`provenance=` on `/items` and `/random`; `trusted` = platform +
+official + runtime), a coverage line, and a basis/confidence/rationale/note block after answering or revealing. Research
+answers are never platform answers; prefer the Trusted filter when certainty matters. Overlay values that are unknown or try
+to claim `platform_verified` degrade to `research_inferred`.

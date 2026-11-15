@@ -239,17 +239,49 @@ def test_provenance_platform_research_unresolved(isolated):
     items = {i["question"]: i for i in api.items()["items"]}
     fp = {q: i["fingerprint"] for q, i in items.items()}
     _write_overlay(isolated, {
-        fp["researched q"]: {"correct_option_ids": ["b"], "confidence": "medium", "rationale": "why", "evidence_basis": "fetched",
+        fp["researched q"]: {"correct_option_ids": ["b"], "confidence": "medium", "provenance": "official_source_verified", "rationale": "why", "evidence_basis": "fetched",
                              "source_url": "https://example.invalid/doc"},
         fp["bad overlay q"]: {"correct_option_ids": ["zzz"], "confidence": "high"},          # ids not in options -> ignored
         fp["platform q"]: {"correct_option_ids": ["c"], "confidence": "high"},               # never overrides the platform answer
     })
     by_q = {i["question"]: i for i in api.items()["items"]}
     assert by_q["platform q"]["answer_provenance"] == "platform_verified"
-    assert by_q["researched q"]["answer_provenance"] == "research_verified" and by_q["researched q"]["answer_confidence"] == "medium"
+    assert by_q["researched q"]["answer_provenance"] == "official_source_verified" and by_q["researched q"]["answer_confidence"] == "medium"
     assert by_q["unresolved q"]["answer_provenance"] == "unresolved" and not by_q["unresolved q"]["correct_answer_captured"]
     assert by_q["bad overlay q"]["answer_provenance"] == "unresolved"
-    assert api.get_status()["provenance"] == {"platform_verified": 1, "research_verified": 1, "unresolved": 2}
+    assert api.get_status()["provenance"] == {"platform_verified": 1, "official_source_verified": 1, "unresolved": 2}
     r = store.reveal(fp["researched q"])
     assert r["correct_option_ids"] == ["b"] and r["research"]["rationale"] == "why"
     assert store.reveal(fp["platform q"])["correct_option_ids"] == ["a"]
+
+
+def test_legacy_and_unknown_provenance_values_degrade_to_research_inferred(isolated):
+    seed(mk("legacy q"), mk("weird q"), mk("amb q"))
+    fp = {i["question"]: i["fingerprint"] for i in api.items()["items"]}
+    _write_overlay(isolated, {
+        fp["legacy q"]: {"correct_option_ids": ["a"], "provenance": "research_verified", "confidence": "high"},
+        fp["weird q"]: {"correct_option_ids": ["a"], "provenance": "platform_verified", "confidence": "high"},  # cannot self-promote
+        fp["amb q"]: {"correct_option_ids": ["c"], "provenance": "ambiguous", "confidence": "low", "ambiguity_note": "a or c"},
+    })
+    by_q = {i["question"]: i for i in api.items()["items"]}
+    assert by_q["legacy q"]["answer_provenance"] == "research_inferred"
+    assert by_q["weird q"]["answer_provenance"] == "research_inferred"
+    assert by_q["amb q"]["answer_provenance"] == "ambiguous"
+    assert store.reveal(fp["amb q"])["research"]["ambiguity_note"] == "a or c"
+
+
+def test_provenance_filter_and_ui_wiring(isolated):
+    seed(mk("p q", correct=["a"]), mk("o q"), mk("i q"), mk("u q"))
+    fp = {i["question"]: i["fingerprint"] for i in api.items()["items"]}
+    _write_overlay(isolated, {fp["o q"]: {"correct_option_ids": ["b"], "provenance": "official_source_verified", "confidence": "high"},
+                              fp["i q"]: {"correct_option_ids": ["c"], "provenance": "research_inferred", "confidence": "medium"}})
+    qs = lambda **k: sorted(i["question"] for i in api.items(**k)["items"])
+    assert qs(provenance="trusted") == ["o q", "p q"]
+    assert qs(provenance="research_inferred") == ["i q"]
+    assert qs(provenance="unresolved") == ["u q"]
+    with pytest.raises(HTTPException):
+        api.items(provenance="bogus")
+    assert api.random_item(provenance="research_inferred")["fingerprint"] == fp["i q"]
+    html = (STATIC / "university.html").read_text(encoding="utf-8")
+    js = (STATIC / "university.js").read_text(encoding="utf-8")
+    assert 'id="f-prov"' in html and 'id="uni-evidence"' in html and '$("f-prov")' in js

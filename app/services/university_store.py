@@ -124,6 +124,12 @@ def _research_overlay() -> dict[str, dict]:
         return {}
 
 
+# Evidence taxonomy for an answer shown to the learner (strongest first). runtime_verified is reserved for answers
+# reproduced against a real mongod; none exist yet (no server available when the bank was researched).
+PROVENANCE = ("platform_verified", "official_source_verified", "runtime_verified", "research_inferred", "ambiguous", "unresolved")
+_LEGACY = {"research_verified": "research_inferred"}
+
+
 def _overlay_for(e: dict, overlay: dict) -> dict | None:
     r = overlay.get(e["fingerprint"])
     if not isinstance(r, dict):
@@ -173,8 +179,12 @@ def sync(force: bool = False) -> dict[str, int]:
                     r = _overlay_for(e, overlay)
                     if r:
                         correct = [str(i) for i in r["correct_option_ids"]]
-                        prov, conf = "research_verified", r.get("confidence")
-                        research = json.dumps({k: r.get(k) for k in ("rationale", "source_url", "evidence_basis", "researched_at")},
+                        prov = _LEGACY.get(r.get("provenance"), r.get("provenance"))
+                        if prov not in PROVENANCE[1:-1]:
+                            prov = "research_inferred"
+                        conf = r.get("confidence")
+                        research = json.dumps({k: r.get(k) for k in ("rationale", "source_url", "evidence_basis", "researched_at",
+                                                                      "quote", "ambiguity_note", "verified_by")},
                                               ensure_ascii=False)
                     else:
                         prov = "unresolved"
@@ -259,7 +269,7 @@ _SELECT = "SELECT i.*, p.seen_count, p.attempts, p.correct_count, p.incorrect_co
           "LEFT JOIN university_progress p ON p.fingerprint = i.fingerprint"
 
 
-def _where(course=None, unit=None, lesson=None, status=None, q=None) -> tuple[str, list[Any]]:
+def _where(course=None, unit=None, lesson=None, status=None, q=None, provenance=None) -> tuple[str, list[Any]]:
     clauses, params = [], []
     if course:
         clauses.append("i.course = ?"); params.append(course)
@@ -271,6 +281,16 @@ def _where(course=None, unit=None, lesson=None, status=None, q=None) -> tuple[st
         if status not in _STATUS_SQL:
             raise ValueError(f"unknown status filter {status!r}; use one of {sorted(_STATUS_SQL)}")
         clauses.append(_STATUS_SQL[status])
+    if provenance:
+        if provenance == "trusted":      # answers backed by the platform or an official page
+            clauses.append("i.answer_provenance IN ('platform_verified','official_source_verified','runtime_verified')")
+        elif provenance in PROVENANCE:
+            if provenance == "unresolved":
+                clauses.append("(i.answer_provenance IS NULL OR i.answer_provenance = 'unresolved')")
+            else:
+                clauses.append("i.answer_provenance = ?"); params.append(provenance)
+        else:
+            raise ValueError(f"unknown provenance filter {provenance!r}; use 'trusted' or one of {list(PROVENANCE)}")
     if q:
         clauses.append("(i.question LIKE ? OR i.options_json LIKE ?)")
         params += [f"%{q}%", f"%{q}%"]
@@ -321,10 +341,10 @@ def list_courses() -> list[dict[str, Any]]:
     return out
 
 
-def list_items(course=None, unit=None, lesson=None, status_filter=None, q=None, limit=200, offset=0) -> dict[str, Any]:
+def list_items(course=None, unit=None, lesson=None, status_filter=None, q=None, limit=200, offset=0, provenance=None) -> dict[str, Any]:
     if status()["items"] == 0:
         return {"total": 0, "items": []}
-    where, params = _where(course, unit, lesson, status_filter, q)
+    where, params = _where(course, unit, lesson, status_filter, q, provenance)
     conn = _connect()
     try:
         total = conn.execute(f"SELECT COUNT(*) FROM university_items i LEFT JOIN university_progress p "
@@ -431,10 +451,10 @@ def set_reviewed(fingerprint: str, reviewed: bool) -> dict[str, Any] | None:
         conn.close()
 
 
-def random_item(course=None, unit=None, lesson=None, status_filter=None, exclude: list[str] | None = None):
+def random_item(course=None, unit=None, lesson=None, status_filter=None, exclude: list[str] | None = None, provenance=None):
     if status()["items"] == 0:
         return None
-    where, params = _where(course, unit, lesson, status_filter)
+    where, params = _where(course, unit, lesson, status_filter, None, provenance)
     conn = _connect()
     try:
         rows = conn.execute(f"SELECT i.fingerprint FROM university_items i LEFT JOIN university_progress p "

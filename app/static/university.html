@@ -47,8 +47,19 @@
                 <option value="needs_review">Needs review</option>
                 <option value="reviewed">Reviewed</option>
               </select></div>
+            <div><label for="f-prov">Answer evidence</label>
+              <select id="f-prov">
+                <option value="">Any</option>
+                <option value="trusted">Trusted (platform / official source)</option>
+                <option value="platform_verified">Platform verified</option>
+                <option value="official_source_verified">Official source verified</option>
+                <option value="research_inferred">Research inferred</option>
+                <option value="ambiguous">Ambiguous question</option>
+                <option value="unresolved">No answer</option>
+              </select></div>
             <div><label for="f-q">Search</label><input type="search" id="f-q" placeholder="question or option text"></div>
           </div>
+          <p class="text-small text-muted" id="uni-evidence"></p>
           <p class="uni-private-note">Private study material collected from your own MongoDB University account. Local-only;
             progress here is tracked separately and never affects Certification readiness or mock exam metrics.</p>
         </div>

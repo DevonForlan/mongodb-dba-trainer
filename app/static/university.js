@@ -26,7 +26,7 @@ async function api(path, opts) {
 const post = (path, body) => api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
 function filters() {
-  return { course: $("f-course").value, unit: $("f-unit").value, lesson: $("f-lesson").value, status: $("f-status").value, q: $("f-q").value.trim() };
+  return { course: $("f-course").value, unit: $("f-unit").value, lesson: $("f-lesson").value, status: $("f-status").value, provenance: $("f-prov").value, q: $("f-q").value.trim() };
 }
 function qs(obj) {
   const p = new URLSearchParams();
@@ -57,7 +57,7 @@ async function init() {
   }
   try { U.courses = await api("/courses"); } catch (_) { U.courses = []; }
   fillCourses();
-  ["f-course", "f-unit", "f-lesson", "f-status"].forEach((id) => $(id).addEventListener("change", onFilterChange));
+  ["f-course", "f-unit", "f-lesson", "f-status", "f-prov"].forEach((id) => $(id).addEventListener("change", onFilterChange));
   $("f-q").addEventListener("input", debounce(refreshList, 250));
   $("start-btn").addEventListener("click", () => startOrdered(0));
   $("random-btn").addEventListener("click", startRandom);
@@ -68,6 +68,10 @@ async function init() {
   $("back-btn").addEventListener("click", backToList);
   $("reviewed-cb").addEventListener("change", toggleReviewed);
   show("setup-view", true);
+  const pc = status.provenance || {};
+  const names = { platform_verified: "platform", official_source_verified: "official source", runtime_verified: "runtime", research_inferred: "inferred", ambiguous: "ambiguous", unresolved: "no answer" };
+  $("uni-evidence").textContent = "Answer evidence: " + Object.keys(names).filter((k) => pc[k]).map((k) => `${pc[k]} ${names[k]}`).join(" · ") +
+    ". Inferred and ambiguous answers are not confirmed by the platform; prefer the 'Trusted' filter when you need certainty.";
   if ((status.corrupt_entries || 0) + (status.corrupt_files || 0) > 0) {
     UI.toast(`${status.corrupt_entries} unreadable University entr${status.corrupt_entries === 1 ? "y" : "ies"} skipped.`);
   }
@@ -154,8 +158,9 @@ function renderList() {
     const sb = statusBadge(it.progress.status);
     const badge = document.createElement("span"); badge.className = "badge " + sb.cls; badge.textContent = sb.label;
     const pv = document.createElement("span"); pv.className = "badge";
-    pv.textContent = it.answer_provenance === "platform_verified" ? "platform answer" :
-      it.answer_provenance === "research_verified" ? "researched (" + (it.answer_confidence || "?") + ")" : "no answer";
+    pv.textContent = ({ platform_verified: "platform answer", official_source_verified: "official source",
+      runtime_verified: "runtime verified", research_inferred: "inferred (" + (it.answer_confidence || "?") + ")",
+      ambiguous: "ambiguous" })[it.answer_provenance] || "no answer";
     b.append(q, pv, badge);
     b.addEventListener("click", () => startOrdered(i));
     box.appendChild(b);
@@ -255,8 +260,11 @@ function showResult(data, { revealedOnly }) {
   else if (prov === "platform_verified") pb.textContent = "Answer basis: platform-verified (taken from the MongoDB University quiz review).";
   else {
     const r = data.research || {};
-    pb.textContent = "Answer basis: research-verified (NOT shown by the platform), confidence " + (data.answer_confidence || "n/a") +
-      (r.evidence_basis ? ", evidence: " + r.evidence_basis : "") + (r.rationale ? ". Why: " + r.rationale : "") +
+    const label = { official_source_verified: "official-source verified (MongoDB docs)", runtime_verified: "runtime verified",
+                    research_inferred: "research-inferred (not confirmed by a source page — treat with care)",
+                    ambiguous: "AMBIGUOUS question — more than one option is defensible; shown answer is the best-supported one" }[prov] || prov;
+    pb.textContent = "Answer basis: " + label + " — NOT shown by the platform. Confidence " + (data.answer_confidence || "n/a") +
+      (r.rationale ? ". Why: " + r.rationale : "") + (r.ambiguity_note ? " Note: " + r.ambiguity_note : "") +
       (r.source_url && /^https:\/\//.test(r.source_url) ? " Source: " + r.source_url : "");
   }
   $("explanation-block").textContent = data.explanation ? "Explanation: " + data.explanation : "Explanation not captured for this question.";
