@@ -1,0 +1,68 @@
+{
+ "repo_dir": "<ABSOLUTE PATH OF A DEDICATED CLONE OF THIS REPO, OUTSIDE ONEDRIVE>",
+ "branch": "master",
+ "out_subdir": "docs/cc-live",
+ "interval_sec": 45,
+ "push": true,
+ "since": "2026-12-18T00:00:00Z",
+ "commit_trailer": "",
+ "sources": [
+  {
+   "project_dir": "<HOME>/.claude/projects/<project-slug>",
+   "tasks_dirs": [
+    "<TEMP>/claude/<id>"
+   ]
+  }
+ ],
+ "redact": {
+  "path_prefixes": [
+   [
+    "<HOME>/<path to project>",
+    "<PROJECT>"
+   ],
+   [
+    "<HOME>",
+    "<HOME>"
+   ]
+  ],
+  "terms": [
+   [
+    "<your username>",
+    "<USER>"
+   ],
+   [
+    "<organisation name>",
+    "<ORG>"
+   ],
+   [
+    "<customer name>",
+    "<CUSTOMER>"
+   ]
+  ],
+  "redact_filenames_under": [
+   "<HOME>/Downloads",
+   "<HOME>/Desktop",
+   "<HOME>/Documents"
+  ],
+  "private_markers": [
+   "_private_source_cache",
+   "question_export",
+   "dba_material_handoff",
+   ".claude/projects",
+   "tool-results/"
+  ],
+  "private_allow": [
+   "_verification"
+  ],
+  "forbidden_sources": [
+   {
+    "kind": "json_strings",
+    "glob": "<path>/question_export/*.json"
+   },
+   {
+    "kind": "lines",
+    "glob": "<path>/courses/*.md"
+   }
+  ]
+ }
+}
