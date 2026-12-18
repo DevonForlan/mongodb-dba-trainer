@@ -1,5 +1,7 @@
 # PRIORITY OVERRIDE — export the existing University question bank only (2026-12-18)
 
+> **Latest status (2026-12-18):** the PRIORITY OVERRIDE export is DONE. 140/140 questions recovered, exported locally and validated (10/10 checks pass), and the Git repository has been repaired. See [`university-dba-material-recovery-status.md`](university-dba-material-recovery-status.md) for counts, validation, gaps and next tasks.
+
 The owner clarified that they do **not** want to use or repair the Trainer web UI. They want to take the previously stored MongoDB University DBA questions out of the application and practice independently. This instruction supersedes the broader curriculum recovery task below for the current run.
 
 1. Recover the existing local University question dataset from the relocated repository, prior project directory, authorized backups, and relevant historical logs/Claude Code records. Read `local_data/mongodb_university/collected/*.json`, `answer_research.json`, and, if needed, read-only `university.db`. Reconcile with the historical 140 unique questions (10 lesson quiz, 130 skill checks) and original course inventory; actual recovered counts take precedence. Do not mix the separate 200 AI-generated certification practice questions into this export.
