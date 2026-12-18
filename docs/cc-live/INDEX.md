@@ -2,11 +2,11 @@
 
 Redacted mirror of the **visible** Claude Code (CC) record for this project: user prompts, assistant text, tool calls, tool results (stdout/stderr), background task output, subagent transcripts, task notifications and system notices. Written by `tools/cc_live_sync` (independent background syncer + CC hooks). Not a summary: every visible event is kept in order, with private content replaced by explicit `[REDACTED:…]` markers.
 
-- Last sync with new events: **2026-12-18T08:41:04Z** (Asia/Taipei 2026-12-18 16:41:04)
-- This batch: 6 new events, reason `timer`, lag p50 46.1 s / max 54.7 s (CC write → batch build)
-- Total events mirrored: **2298** across 2 session(s), 37 stream(s)
+- Last sync with new events: **2026-12-18T08:41:28Z** (Asia/Taipei 2026-12-18 16:41:28)
+- This batch: 10 new events, reason `retry`, lag p50 20.8 s / max 59.5 s (CC write → batch build)
+- Total events mirrored: **2308** across 2 session(s), 37 stream(s)
 - Sync cadence: batch every 45 s while new events exist; immediate flush on CC `Stop`, `SubagentStop`, `PreCompact`, `SessionEnd` hooks.
-- Redactions so far: {"path": 1072, "term": 104, "email": 11, "secret-like": 4, "url-param": 2, "private-filename": 2, "pem": 1, "password": 7, "uri-password": 9, "auth-header": 1}; guards: {"private": 243, "forbidden": 637}
+- Redactions so far: {"path": 1076, "term": 104, "email": 11, "secret-like": 4, "url-param": 2, "private-filename": 2, "pem": 1, "password": 7, "uri-password": 9, "auth-header": 1}; guards: {"private": 246, "forbidden": 638}
 
 ## How to read
 
@@ -14,15 +14,15 @@ Each session folder has `main/part-NNNN.md` (the main conversation, split into `
 
 ## Sessions
 
-### Session `f20b6c5f` (20261218-f20b6c5f) — 2157 events, last event 2026-12-18T08:41:03Z
+### Session `f20b6c5f` (20261218-f20b6c5f) — 2167 events, last event 2026-12-18T08:41:16Z
 
 | Stream | Label | Events | First | Last | Files |
 |---|---|---|---|---|---|
-| main | main session | 613 | 2026-12-18T01:01:16Z | 2026-12-18T08:41:03Z | [main/part-0001.md](sessions/20261218-f20b6c5f/main/part-0001.md), [main/part-0002.md](sessions/20261218-f20b6c5f/main/part-0002.md) |
+| main | main session | 618 | 2026-12-18T01:01:16Z | 2026-12-18T08:41:16Z | [main/part-0001.md](sessions/20261218-f20b6c5f/main/part-0001.md), [main/part-0002.md](sessions/20261218-f20b6c5f/main/part-0002.md) |
 | agent | Write D3 monitoring chapter | 152 | 2026-12-18T07:58:30Z | 2026-12-18T08:32:50Z | [a1a6120bc0e8846ea/part-0001.md](sessions/20261218-f20b6c5f/agents/a1a6120bc0e8846ea/part-0001.md) |
 | agent | Write notes for C04-C06 | 72 | 2026-12-18T01:01:16Z | 2026-12-18T02:27:15Z | [a2976af2bc5188363/part-0001.md](sessions/20261218-f20b6c5f/agents/a2976af2bc5188363/part-0001.md) |
 | agent | Write D6 security chapter | 190 | 2026-12-18T07:58:30Z | 2026-12-18T08:38:27Z | [a3940a5166a7e2467/part-0001.md](sessions/20261218-f20b6c5f/agents/a3940a5166a7e2467/part-0001.md) |
-| agent | Write D4 reliability chapter | 172 | 2026-12-18T07:58:30Z | 2026-12-18T08:39:47Z | [a4066d1637fe95a20/part-0001.md](sessions/20261218-f20b6c5f/agents/a4066d1637fe95a20/part-0001.md) |
+| agent | Write D4 reliability chapter | 177 | 2026-12-18T07:58:30Z | 2026-12-18T08:41:07Z | [a4066d1637fe95a20/part-0001.md](sessions/20261218-f20b6c5f/agents/a4066d1637fe95a20/part-0001.md) |
 | agent | Write notes for C03 and C07 | 63 | 2026-12-18T01:01:16Z | 2026-12-18T03:20:59Z | [a4b5b15a82994204b/part-0001.md](sessions/20261218-f20b6c5f/agents/a4b5b15a82994204b/part-0001.md) |
 | agent | Add recovered page to C05 notes | 25 | 2026-12-18T01:01:16Z | 2026-12-18T02:47:54Z | [a5b016e1e63c6c342/part-0001.md](sessions/20261218-f20b6c5f/agents/a5b016e1e63c6c342/part-0001.md) |
 | agent | Write notes for C11, C12, C13 | 122 | 2026-12-18T01:01:16Z | 2026-12-18T03:56:48Z | [a6de95e18c554426b/part-0001.md](sessions/20261218-f20b6c5f/agents/a6de95e18c554426b/part-0001.md) |
