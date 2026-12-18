@@ -1,6 +1,8 @@
 # PRIORITY OVERRIDE — export the existing University question bank only (2026-12-18)
 
 > **Latest status (2026-12-18):** the PRIORITY OVERRIDE export is DONE. 140/140 questions recovered, exported locally and validated (10/10 checks pass), and the Git repository has been repaired. See [`university-dba-material-recovery-status.md`](university-dba-material-recovery-status.md) for counts, validation, gaps and next tasks.
+>
+> **Update (2026-12-18, second run):** the broader curriculum task below (Phases 1–4) was also executed at the owner's request; results, coverage and remaining gaps are in the "Curriculum corpus" section of the status file.
 
 The owner clarified that they do **not** want to use or repair the Trainer web UI. They want to take the previously stored MongoDB University DBA questions out of the application and practice independently. This instruction supersedes the broader curriculum recovery task below for the current run.
 
