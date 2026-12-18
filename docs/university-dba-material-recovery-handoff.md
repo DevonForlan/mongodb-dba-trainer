@@ -1,3 +1,17 @@
+# PRIORITY OVERRIDE — export the existing University question bank only (2026-12-18)
+
+The owner clarified that they do **not** want to use or repair the Trainer web UI. They want to take the previously stored MongoDB University DBA questions out of the application and practice independently. This instruction supersedes the broader curriculum recovery task below for the current run.
+
+1. Recover the existing local University question dataset from the relocated repository, prior project directory, authorized backups, and relevant historical logs/Claude Code records. Read `local_data/mongodb_university/collected/*.json`, `answer_research.json`, and, if needed, read-only `university.db`. Reconcile with the historical 140 unique questions (10 lesson quiz, 130 skill checks) and original course inventory; actual recovered counts take precedence. Do not mix the separate 200 AI-generated certification practice questions into this export.
+2. Export the existing personally held, lawfully retained question records for private study in a **local ignored folder** `local_data/mongodb_university/question_export/`, preserving English wording, original option order and IDs, single/multiple type, course/unit/lesson, stable fingerprint and source reference when available. Include all recoverable questions, not only those with verified answers. Do not invent missing originals, options, keys or explanation. No new assessment scraping, opening/retaking/submitting scored assessments, or access bypass.
+3. Produce three UTF-8 Markdown files: `MongoDB_University_DBA_Questions.md` (questions and all options only, no answer clues, grouped by course and numbered consecutively), `MongoDB_University_DBA_Answer_Key.md` (same IDs/numbers, answers if known, available explanations, provenance/confidence and official source URLs; unresolved or ambiguous explicitly labeled), and `MongoDB_University_DBA_Export_Report.md` (counts by course and question type, duplicates, missing data, exact recovery sources, remaining gaps and validation). Also export a structured JSON locally if helpful for future interactive quizzes. Keep platform-verified answers distinct from documentation-supported or AI-inferred answers. Never falsely label the historical 130 Skill Check research answers as platform-confirmed.
+4. Verify every recovered fingerprint is present exactly once and maps to the answer file, option IDs are valid, and the question-only file contains no answer metadata. Compare against historical counts and report any discrepancy. Preserve original local data and do not alter quiz progress or databases. There is **no requirement** to launch, restore, test, redesign or otherwise modify Trainer UI/API, reinstall the virtual environment, generate new questions, or consolidate all course lesson materials in this run.
+5. Give the owner the exact local paths to the exported files and actual recovered counts. Commit only a sanitized status report (aggregate counts and non-sensitive relative paths, no quiz text/options/answers, private logs or personal paths) to GitHub if useful. This public repository must never contain the private question material, logs, database or account/session data. Continue all recoverable work before reporting genuine blockers.
+
+The historical, broader curriculum task is retained below only as background; it is deferred, not an acceptance requirement for this question export.
+
+---
+
 # MongoDB University DBA curriculum recovery and study-material consolidation
 
 **Task owner:** local Claude Code session.  
