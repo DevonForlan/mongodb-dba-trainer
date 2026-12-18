@@ -1,0 +1,1071 @@
+{
+ "generated_at": "2026-12-18T08:38:06Z",
+ "version": "1.0.0",
+ "last_batch": {
+  "at": "2026-12-18T08:38:06Z",
+  "reason": "manual",
+  "new_events": 2275,
+  "lag_p50_s": 2172.0,
+  "lag_max_s": 27409.9
+ },
+ "total_events": 2275,
+ "streams": {
+  "main:e8eb941e-63fa-451a-8ea7-18d991f9a778": {
+   "kind": "main",
+   "session": "e8eb941e-63fa-451a-8ea7-18d991f9a778",
+   "events": 139,
+   "first_ts": "2026-12-18T01:10:28Z",
+   "last_ts": "2026-12-18T01:41:38Z",
+   "files": [
+    "sessions/20261218-e8eb941e/main/part-0001.md"
+   ],
+   "by_kind": {
+    "user.prompt": 2,
+    "tool.call": 50,
+    "tool.result": 50,
+    "assistant.text": 29,
+    "system.stop_hook_summary": 2,
+    "system.turn_duration": 2,
+    "system.away_summary": 2,
+    "task.notification": 2
+   },
+   "excluded": {
+    "record.mode": 26,
+    "record.permission-mode": 26,
+    "record.session-owner": 26,
+    "record.atis-latch": 26,
+    "record.api-request-route": 28,
+    "record.file-history-snapshot": 5,
+    "attachment.auto_mode_rules": 1,
+    "attachment.environment": 8,
+    "attachment.model": 1,
+    "attachment.deferred_tools_delta": 2,
+    "attachment.agent_listing_delta": 1,
+    "attachment.mcp_instructions_delta": 1,
+    "attachment.skill_listing": 1,
+    "attachment.auto_mode": 1,
+    "attachment.instructions": 1,
+    "attachment.session_context": 1,
+    "attachment.date": 1,
+    "attachment.credential_org": 1,
+    "attachment.remote_session_change": 1,
+    "attachment.prompt_snapshot": 2,
+    "record.last-prompt": 26,
+    "record.api-request-shape": 1,
+    "record.api-request-blob": 17,
+    "record.api-request": 51,
+    "record.ai-title": 24,
+    "record.call-started": 47,
+    "record.tools-used": 6,
+    "assistant.thinking": 45,
+    "attachment.silent_turn_reminder": 1,
+    "record.file-history-delta": 3,
+    "attachment.deferred_tools_record": 2,
+    "record.queue-operation": 4,
+    "record.cost-state": 4
+   },
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "task:e8eb941e-63fa-451a-8ea7-18d991f9a778:bcjtloviv": {
+   "kind": "task",
+   "session": "e8eb941e-63fa-451a-8ea7-18d991f9a778",
+   "events": 1,
+   "first_ts": "2026-12-18T01:35:27Z",
+   "last_ts": "2026-12-18T01:35:27Z",
+   "files": [
+    "sessions/20261218-e8eb941e/tasks/bcjtloviv/part-0001.md"
+   ],
+   "by_kind": {
+    "task.output": 1
+   },
+   "excluded": {},
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "task:e8eb941e-63fa-451a-8ea7-18d991f9a778:botmh72lw": {
+   "kind": "task",
+   "session": "e8eb941e-63fa-451a-8ea7-18d991f9a778",
+   "events": 1,
+   "first_ts": "2026-12-18T01:29:55Z",
+   "last_ts": "2026-12-18T01:29:55Z",
+   "files": [
+    "sessions/20261218-e8eb941e/tasks/botmh72lw/part-0001.md"
+   ],
+   "by_kind": {
+    "task.output": 1
+   },
+   "excluded": {},
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "main:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411": {
+   "kind": "main",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 597,
+   "first_ts": "2026-12-18T01:01:16Z",
+   "last_ts": "2026-12-18T08:37:44Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/main/part-0001.md"
+   ],
+   "by_kind": {
+    "user.prompt": 6,
+    "assistant.text": 80,
+    "tool.call": 221,
+    "tool.result": 220,
+    "agent.handback": 12,
+    "task.notification": 21,
+    "system.stop_hook_summary": 14,
+    "system.turn_duration": 14,
+    "user.queued": 1,
+    "system.away_summary": 5,
+    "user.meta": 1,
+    "system.compact_boundary": 1,
+    "session.compact_summary": 1
+   },
+   "excluded": {
+    "record.mode": 121,
+    "record.permission-mode": 121,
+    "record.session-owner": 121,
+    "record.atis-latch": 121,
+    "record.api-request-route": 123,
+    "record.file-history-snapshot": 12,
+    "attachment.auto_mode_rules": 2,
+    "attachment.environment": 18,
+    "attachment.model": 2,
+    "attachment.deferred_tools_delta": 3,
+    "attachment.agent_listing_delta": 2,
+    "attachment.mcp_instructions_delta": 2,
+    "attachment.skill_listing": 3,
+    "attachment.auto_mode": 2,
+    "attachment.instructions": 2,
+    "attachment.session_context": 2,
+    "attachment.date": 2,
+    "attachment.credential_org": 2,
+    "attachment.remote_session_change": 2,
+    "attachment.prompt_snapshot": 4,
+    "record.last-prompt": 120,
+    "record.api-request-shape": 5,
+    "record.api-request-blob": 120,
+    "record.api-request": 218,
+    "record.ai-title": 119,
+    "record.call-started": 187,
+    "record.tools-used": 16,
+    "assistant.thinking": 242,
+    "record.queue-operation": 68,
+    "attachment.deferred_tools_record": 8,
+    "record.file-history-delta": 18,
+    "attachment.edited_text_file": 8,
+    "attachment.critical_system_reminder": 5,
+    "attachment.compact_file_reference": 8,
+    "attachment.thinking_drop": 1
+   },
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "agent:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:a1a6120bc0e8846ea": {
+   "kind": "agent",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 152,
+   "first_ts": "2026-12-18T07:58:30Z",
+   "last_ts": "2026-12-18T08:32:50Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/agents/a1a6120bc0e8846ea/part-0001.md"
+   ],
+   "by_kind": {
+    "user.queued": 1,
+    "user.prompt": 1,
+    "user.meta": 1,
+    "assistant.text": 23,
+    "tool.call": 62,
+    "tool.result": 62,
+    "agent.handback": 2
+   },
+   "excluded": {
+    "attachment.deferred_tools_delta": 1,
+    "attachment.environment": 1,
+    "attachment.model": 1,
+    "attachment.auto_mode_rules": 1,
+    "attachment.skill_listing": 1,
+    "attachment.instructions": 1,
+    "attachment.session_context": 1,
+    "attachment.date": 1,
+    "attachment.credential_org": 1,
+    "attachment.remote_session_change": 1,
+    "attachment.prompt_snapshot": 2,
+    "record.api-request-shape": 3,
+    "record.api-request-blob": 14,
+    "record.api-request": 38,
+    "assistant.thinking": 37,
+    "attachment.agent_listing_delta": 1,
+    "attachment.mcp_instructions_delta": 1,
+    "attachment.auto_mode": 1,
+    "attachment.deferred_tools_record": 3
+   },
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "agent:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:a2976af2bc5188363": {
+   "kind": "agent",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 72,
+   "first_ts": "2026-12-18T01:01:16Z",
+   "last_ts": "2026-12-18T02:27:15Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/agents/a2976af2bc5188363/part-0001.md"
+   ],
+   "by_kind": {
+    "user.queued": 3,
+    "user.prompt": 1,
+    "user.meta": 1,
+    "assistant.text": 9,
+    "tool.call": 29,
+    "tool.result": 29
+   },
+   "excluded": {
+    "attachment.deferred_tools_delta": 1,
+    "attachment.environment": 1,
+    "attachment.model": 1,
+    "attachment.auto_mode_rules": 1,
+    "attachment.skill_listing": 1,
+    "attachment.instructions": 1,
+    "attachment.session_context": 1,
+    "attachment.date": 1,
+    "attachment.credential_org": 1,
+    "attachment.remote_session_change": 1,
+    "attachment.prompt_snapshot": 2,
+    "record.api-request-shape": 2,
+    "record.api-request-blob": 7,
+    "record.api-request": 23,
+    "assistant.thinking": 13,
+    "attachment.agent_listing_delta": 1,
+    "attachment.mcp_instructions_delta": 1,
+    "attachment.auto_mode": 1,
+    "attachment.deferred_tools_record": 2
+   },
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "agent:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:a3940a5166a7e2467": {
+   "kind": "agent",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 189,
+   "first_ts": "2026-12-18T07:58:30Z",
+   "last_ts": "2026-12-18T08:38:06Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/agents/a3940a5166a7e2467/part-0001.md"
+   ],
+   "by_kind": {
+    "user.queued": 1,
+    "user.prompt": 1,
+    "user.meta": 1,
+    "tool.call": 92,
+    "tool.result": 91,
+    "assistant.text": 3
+   },
+   "excluded": {
+    "attachment.deferred_tools_delta": 1,
+    "attachment.environment": 1,
+    "attachment.model": 1,
+    "attachment.auto_mode_rules": 1,
+    "attachment.skill_listing": 1,
+    "attachment.instructions": 1,
+    "attachment.session_context": 1,
+    "attachment.date": 1,
+    "attachment.credential_org": 1,
+    "attachment.remote_session_change": 1,
+    "attachment.prompt_snapshot": 2,
+    "record.api-request-shape": 2,
+    "record.api-request-blob": 10,
+    "record.api-request": 86,
+    "assistant.thinking": 52,
+    "attachment.agent_listing_delta": 1,
+    "attachment.mcp_instructions_delta": 1,
+    "attachment.auto_mode": 1,
+    "attachment.edited_text_file": 3,
+    "attachment.deferred_tools_record": 2
+   },
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "agent:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:a4066d1637fe95a20": {
+   "kind": "agent",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 167,
+   "first_ts": "2026-12-18T07:58:30Z",
+   "last_ts": "2026-12-18T08:37:42Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/agents/a4066d1637fe95a20/part-0001.md"
+   ],
+   "by_kind": {
+    "user.queued": 1,
+    "user.prompt": 1,
+    "user.meta": 1,
+    "assistant.text": 4,
+    "tool.call": 80,
+    "tool.result": 80
+   },
+   "excluded": {
+    "attachment.deferred_tools_delta": 1,
+    "attachment.environment": 1,
+    "attachment.model": 1,
+    "attachment.auto_mode_rules": 1,
+    "attachment.skill_listing": 1,
+    "attachment.instructions": 1,
+    "attachment.session_context": 1,
+    "attachment.date": 1,
+    "attachment.credential_org": 1,
+    "attachment.remote_session_change": 1,
+    "attachment.prompt_snapshot": 2,
+    "record.api-request-shape": 2,
+    "record.api-request-blob": 14,
+    "record.api-request": 68,
+    "assistant.thinking": 50,
+    "attachment.agent_listing_delta": 1,
+    "attachment.mcp_instructions_delta": 1,
+    "attachment.auto_mode": 1,
+    "attachment.deferred_tools_record": 5
+   },
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "agent:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:a4b5b15a82994204b": {
+   "kind": "agent",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 63,
+   "first_ts": "2026-12-18T01:01:16Z",
+   "last_ts": "2026-12-18T03:20:59Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/agents/a4b5b15a82994204b/part-0001.md"
+   ],
+   "by_kind": {
+    "user.queued": 5,
+    "user.prompt": 1,
+    "user.meta": 1,
+    "tool.call": 27,
+    "tool.result": 27,
+    "assistant.text": 2
+   },
+   "excluded": {
+    "attachment.deferred_tools_delta": 1,
+    "attachment.environment": 1,
+    "attachment.model": 1,
+    "attachment.auto_mode_rules": 1,
+    "attachment.skill_listing": 1,
+    "attachment.instructions": 1,
+    "attachment.session_context": 1,
+    "attachment.date": 1,
+    "attachment.credential_org": 1,
+    "attachment.remote_session_change": 1,
+    "attachment.prompt_snapshot": 2,
+    "record.api-request-shape": 2,
+    "record.api-request-blob": 6,
+    "record.api-request": 21,
+    "assistant.thinking": 13,
+    "attachment.agent_listing_delta": 1,
+    "attachment.mcp_instructions_delta": 1,
+    "attachment.auto_mode": 1,
+    "attachment.deferred_tools_record": 1
+   },
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "agent:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:a5b016e1e63c6c342": {
+   "kind": "agent",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 25,
+   "first_ts": "2026-12-18T01:01:16Z",
+   "last_ts": "2026-12-18T02:47:54Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/agents/a5b016e1e63c6c342/part-0001.md"
+   ],
+   "by_kind": {
+    "user.queued": 5,
+    "user.prompt": 1,
+    "user.meta": 1,
+    "tool.call": 9,
+    "tool.result": 9
+   },
+   "excluded": {
+    "attachment.deferred_tools_delta": 1,
+    "attachment.environment": 1,
+    "attachment.model": 1,
+    "attachment.auto_mode_rules": 1,
+    "attachment.skill_listing": 1,
+    "attachment.instructions": 1,
+    "attachment.session_context": 1,
+    "attachment.date": 1,
+    "attachment.credential_org": 1,
+    "attachment.remote_session_change": 1,
+    "attachment.prompt_snapshot": 2,
+    "record.api-request-shape": 1,
+    "record.api-request-blob": 6,
+    "record.api-request": 5,
+    "attachment.agent_listing_delta": 1,
+    "attachment.mcp_instructions_delta": 1,
+    "attachment.auto_mode": 1,
+    "assistant.thinking": 2,
+    "attachment.deferred_tools_record": 1
+   },
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "agent:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:a6de95e18c554426b": {
+   "kind": "agent",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 122,
+   "first_ts": "2026-12-18T01:01:16Z",
+   "last_ts": "2026-12-18T03:56:48Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/agents/a6de95e18c554426b/part-0001.md"
+   ],
+   "by_kind": {
+    "user.queued": 5,
+    "user.prompt": 1,
+    "user.meta": 1,
+    "assistant.text": 11,
+    "tool.call": 52,
+    "tool.result": 52
+   },
+   "excluded": {
+    "attachment.deferred_tools_delta": 1,
+    "attachment.environment": 1,
+    "attachment.model": 1,
+    "attachment.auto_mode_rules": 1,
+    "attachment.skill_listing": 1,
+    "attachment.instructions": 1,
+    "attachment.session_context": 1,
+    "attachment.date": 1,
+    "attachment.credential_org": 1,
+    "attachment.remote_session_change": 1,
+    "attachment.prompt_snapshot": 2,
+    "record.api-request-shape": 2,
+    "record.api-request-blob": 17,
+    "record.api-request": 37,
+    "assistant.thinking": 22,
+    "attachment.agent_listing_delta": 1,
+    "attachment.mcp_instructions_delta": 1,
+    "attachment.auto_mode": 1,
+    "attachment.deferred_tools_record": 2
+   },
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "agent:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:a86410da76db4f526": {
+   "kind": "agent",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 80,
+   "first_ts": "2026-12-18T08:11:51Z",
+   "last_ts": "2026-12-18T08:19:41Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/agents/a86410da76db4f526/part-0001.md"
+   ],
+   "by_kind": {
+    "user.prompt": 1,
+    "user.meta": 5,
+    "assistant.text": 5,
+    "tool.call": 33,
+    "tool.result": 33,
+    "system.compact_boundary": 1,
+    "session.compact_summary": 1,
+    "agent.handback": 1
+   },
+   "excluded": {
+    "attachment.environment": 2,
+    "attachment.model": 2,
+    "attachment.auto_mode_rules": 2,
+    "attachment.session_context": 2,
+    "attachment.date": 2,
+    "attachment.credential_org": 2,
+    "attachment.prompt_snapshot": 4,
+    "record.api-request-shape": 2,
+    "record.api-request-blob": 17,
+    "record.api-request": 8,
+    "assistant.thinking": 7,
+    "attachment.mcp_instructions_delta": 2,
+    "attachment.total_tokens_reminder": 4,
+    "attachment.thinking_drop": 1
+   },
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "agent:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:a8933931639667b62": {
+   "kind": "agent",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 67,
+   "first_ts": "2026-12-18T01:01:16Z",
+   "last_ts": "2026-12-18T03:20:59Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/agents/a8933931639667b62/part-0001.md"
+   ],
+   "by_kind": {
+    "user.queued": 5,
+    "user.prompt": 1,
+    "user.meta": 1,
+    "tool.call": 30,
+    "tool.result": 30
+   },
+   "excluded": {
+    "attachment.deferred_tools_delta": 1,
+    "attachment.environment": 1,
+    "attachment.model": 1,
+    "attachment.auto_mode_rules": 1,
+    "attachment.skill_listing": 1,
+    "attachment.instructions": 1,
+    "attachment.session_context": 1,
+    "attachment.date": 1,
+    "attachment.credential_org": 1,
+    "attachment.remote_session_change": 1,
+    "attachment.prompt_snapshot": 2,
+    "record.api-request-shape": 2,
+    "record.api-request-blob": 11,
+    "record.api-request": 24,
+    "assistant.thinking": 14,
+    "attachment.agent_listing_delta": 1,
+    "attachment.mcp_instructions_delta": 1,
+    "attachment.auto_mode": 1,
+    "attachment.deferred_tools_record": 2
+   },
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "agent:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:a9d3981f0e68a473a": {
+   "kind": "agent",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 15,
+   "first_ts": "2026-12-18T01:05:27Z",
+   "last_ts": "2026-12-18T01:05:42Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/agents/a9d3981f0e68a473a/part-0001.md"
+   ],
+   "by_kind": {
+    "user.prompt": 1,
+    "user.meta": 1,
+    "tool.call": 6,
+    "tool.result": 6,
+    "assistant.text": 1
+   },
+   "excluded": {
+    "attachment.environment": 1,
+    "attachment.model": 1,
+    "attachment.auto_mode_rules": 1,
+    "attachment.session_context": 1,
+    "attachment.date": 1,
+    "attachment.credential_org": 1,
+    "attachment.prompt_snapshot": 2,
+    "record.api-request-shape": 1,
+    "record.api-request-blob": 6,
+    "record.api-request": 3,
+    "attachment.mcp_instructions_delta": 1,
+    "attachment.total_tokens_reminder": 2,
+    "assistant.thinking": 2
+   },
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "agent:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:aa2e365888ccff11d": {
+   "kind": "agent",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 137,
+   "first_ts": "2026-12-18T07:58:30Z",
+   "last_ts": "2026-12-18T08:37:22Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/agents/aa2e365888ccff11d/part-0001.md"
+   ],
+   "by_kind": {
+    "user.queued": 1,
+    "user.prompt": 1,
+    "user.meta": 1,
+    "tool.call": 67,
+    "tool.result": 67
+   },
+   "excluded": {
+    "attachment.deferred_tools_delta": 1,
+    "attachment.environment": 1,
+    "attachment.model": 1,
+    "attachment.auto_mode_rules": 1,
+    "attachment.skill_listing": 1,
+    "attachment.instructions": 1,
+    "attachment.session_context": 1,
+    "attachment.date": 1,
+    "attachment.credential_org": 1,
+    "attachment.remote_session_change": 1,
+    "attachment.prompt_snapshot": 2,
+    "record.api-request-shape": 2,
+    "record.api-request-blob": 8,
+    "record.api-request": 48,
+    "assistant.thinking": 41,
+    "attachment.agent_listing_delta": 1,
+    "attachment.mcp_instructions_delta": 1,
+    "attachment.auto_mode": 1,
+    "attachment.deferred_tools_record": 1
+   },
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "agent:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:ab4667b97273d69c6": {
+   "kind": "agent",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 171,
+   "first_ts": "2026-12-18T07:58:30Z",
+   "last_ts": "2026-12-18T08:32:33Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/agents/ab4667b97273d69c6/part-0001.md"
+   ],
+   "by_kind": {
+    "user.queued": 1,
+    "user.prompt": 1,
+    "user.meta": 1,
+    "tool.call": 83,
+    "tool.result": 83,
+    "assistant.text": 2
+   },
+   "excluded": {
+    "attachment.deferred_tools_delta": 1,
+    "attachment.environment": 1,
+    "attachment.model": 1,
+    "attachment.auto_mode_rules": 1,
+    "attachment.skill_listing": 1,
+    "attachment.instructions": 1,
+    "attachment.session_context": 1,
+    "attachment.date": 1,
+    "attachment.credential_org": 1,
+    "attachment.remote_session_change": 1,
+    "attachment.prompt_snapshot": 2,
+    "record.api-request-shape": 2,
+    "record.api-request-blob": 23,
+    "record.api-request": 58,
+    "assistant.thinking": 48,
+    "attachment.agent_listing_delta": 1,
+    "attachment.mcp_instructions_delta": 1,
+    "attachment.auto_mode": 1,
+    "attachment.edited_text_file": 11,
+    "attachment.deferred_tools_record": 4
+   },
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "agent:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:abad35f0d8c0c82b6": {
+   "kind": "agent",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 145,
+   "first_ts": "2026-12-18T07:58:30Z",
+   "last_ts": "2026-12-18T08:31:20Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/agents/abad35f0d8c0c82b6/part-0001.md"
+   ],
+   "by_kind": {
+    "user.queued": 1,
+    "user.prompt": 1,
+    "user.meta": 1,
+    "tool.call": 69,
+    "tool.result": 69,
+    "assistant.text": 4
+   },
+   "excluded": {
+    "attachment.deferred_tools_delta": 1,
+    "attachment.environment": 1,
+    "attachment.model": 1,
+    "attachment.auto_mode_rules": 1,
+    "attachment.skill_listing": 1,
+    "attachment.instructions": 1,
+    "attachment.session_context": 1,
+    "attachment.date": 1,
+    "attachment.credential_org": 1,
+    "attachment.remote_session_change": 1,
+    "attachment.prompt_snapshot": 2,
+    "record.api-request-shape": 2,
+    "record.api-request-blob": 12,
+    "record.api-request": 63,
+    "assistant.thinking": 39,
+    "attachment.agent_listing_delta": 1,
+    "attachment.mcp_instructions_delta": 1,
+    "attachment.auto_mode": 1,
+    "attachment.deferred_tools_record": 4,
+    "attachment.edited_text_file": 3
+   },
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "agent:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:ac3d0cc96762940bb": {
+   "kind": "agent",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 55,
+   "first_ts": "2026-12-18T01:01:16Z",
+   "last_ts": "2026-12-18T04:01:27Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/agents/ac3d0cc96762940bb/part-0001.md"
+   ],
+   "by_kind": {
+    "user.queued": 5,
+    "user.prompt": 1,
+    "user.meta": 1,
+    "tool.call": 24,
+    "tool.result": 24
+   },
+   "excluded": {
+    "attachment.deferred_tools_delta": 1,
+    "attachment.environment": 1,
+    "attachment.model": 1,
+    "attachment.auto_mode_rules": 1,
+    "attachment.skill_listing": 1,
+    "attachment.instructions": 1,
+    "attachment.session_context": 1,
+    "attachment.date": 1,
+    "attachment.credential_org": 1,
+    "attachment.remote_session_change": 1,
+    "attachment.prompt_snapshot": 2,
+    "record.api-request-shape": 2,
+    "record.api-request-blob": 8,
+    "record.api-request": 14,
+    "assistant.thinking": 10,
+    "attachment.agent_listing_delta": 1,
+    "attachment.mcp_instructions_delta": 1,
+    "attachment.auto_mode": 1,
+    "attachment.deferred_tools_record": 1
+   },
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "agent:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:afd40fc6f2f02deea": {
+   "kind": "agent",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 63,
+   "first_ts": "2026-12-18T01:01:16Z",
+   "last_ts": "2026-12-18T02:55:06Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/agents/afd40fc6f2f02deea/part-0001.md"
+   ],
+   "by_kind": {
+    "user.queued": 5,
+    "user.prompt": 1,
+    "user.meta": 1,
+    "tool.call": 28,
+    "tool.result": 28
+   },
+   "excluded": {
+    "attachment.deferred_tools_delta": 1,
+    "attachment.environment": 1,
+    "attachment.model": 1,
+    "attachment.auto_mode_rules": 1,
+    "attachment.skill_listing": 1,
+    "attachment.instructions": 1,
+    "attachment.session_context": 1,
+    "attachment.date": 1,
+    "attachment.credential_org": 1,
+    "attachment.remote_session_change": 1,
+    "attachment.prompt_snapshot": 2,
+    "record.api-request-shape": 2,
+    "record.api-request-blob": 8,
+    "record.api-request": 21,
+    "assistant.thinking": 13,
+    "attachment.agent_listing_delta": 1,
+    "attachment.mcp_instructions_delta": 1,
+    "attachment.auto_mode": 1,
+    "attachment.deferred_tools_record": 3
+   },
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "task:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:b1zwcz645": {
+   "kind": "task",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 1,
+   "first_ts": "2026-12-18T03:56:59Z",
+   "last_ts": "2026-12-18T03:56:59Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/tasks/b1zwcz645/part-0001.md"
+   ],
+   "by_kind": {
+    "task.output": 1
+   },
+   "excluded": {},
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "task:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:b2g3igvt5": {
+   "kind": "task",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 1,
+   "first_ts": "2026-12-18T08:38:05Z",
+   "last_ts": "2026-12-18T08:38:05Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/tasks/b2g3igvt5/part-0001.md"
+   ],
+   "by_kind": {
+    "task.output": 1
+   },
+   "excluded": {},
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "task:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:b3w41ga8g": {
+   "kind": "task",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 0,
+   "first_ts": null,
+   "last_ts": null,
+   "files": null,
+   "by_kind": null,
+   "excluded": {},
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "task:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:b776hx2fb": {
+   "kind": "task",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 1,
+   "first_ts": "2026-12-18T01:31:34Z",
+   "last_ts": "2026-12-18T01:31:34Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/tasks/b776hx2fb/part-0001.md"
+   ],
+   "by_kind": {
+    "task.output": 1
+   },
+   "excluded": {},
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "task:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:b7dre7cdt": {
+   "kind": "task",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 1,
+   "first_ts": "2026-12-18T01:28:58Z",
+   "last_ts": "2026-12-18T01:28:58Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/tasks/b7dre7cdt/part-0001.md"
+   ],
+   "by_kind": {
+    "task.output": 1
+   },
+   "excluded": {},
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "task:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:b8w7f8ubo": {
+   "kind": "task",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 1,
+   "first_ts": "2026-12-18T02:46:51Z",
+   "last_ts": "2026-12-18T02:46:51Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/tasks/b8w7f8ubo/part-0001.md"
+   ],
+   "by_kind": {
+    "task.output": 1
+   },
+   "excluded": {},
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "task:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:bb1w3tgm7": {
+   "kind": "task",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 1,
+   "first_ts": "2026-12-18T03:45:21Z",
+   "last_ts": "2026-12-18T03:45:21Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/tasks/bb1w3tgm7/part-0001.md"
+   ],
+   "by_kind": {
+    "task.output": 1
+   },
+   "excluded": {},
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "task:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:bcou1aikf": {
+   "kind": "task",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 1,
+   "first_ts": "2026-12-18T01:33:43Z",
+   "last_ts": "2026-12-18T01:33:43Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/tasks/bcou1aikf/part-0001.md"
+   ],
+   "by_kind": {
+    "task.output": 1
+   },
+   "excluded": {},
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "task:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:bf26g19cj": {
+   "kind": "task",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 1,
+   "first_ts": "2026-12-18T08:03:11Z",
+   "last_ts": "2026-12-18T08:03:11Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/tasks/bf26g19cj/part-0001.md"
+   ],
+   "by_kind": {
+    "task.output": 1
+   },
+   "excluded": {},
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "task:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:bftyltj71": {
+   "kind": "task",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 1,
+   "first_ts": "2026-12-18T02:46:36Z",
+   "last_ts": "2026-12-18T02:46:36Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/tasks/bftyltj71/part-0001.md"
+   ],
+   "by_kind": {
+    "task.output": 1
+   },
+   "excluded": {},
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "task:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:bk487blm7": {
+   "kind": "task",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 1,
+   "first_ts": "2026-12-18T01:17:07Z",
+   "last_ts": "2026-12-18T01:17:07Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/tasks/bk487blm7/part-0001.md"
+   ],
+   "by_kind": {
+    "task.output": 1
+   },
+   "excluded": {},
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "task:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:bpyhplgzi": {
+   "kind": "task",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 1,
+   "first_ts": "2026-12-18T01:44:25Z",
+   "last_ts": "2026-12-18T01:44:25Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/tasks/bpyhplgzi/part-0001.md"
+   ],
+   "by_kind": {
+    "task.output": 1
+   },
+   "excluded": {},
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "task:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:brpqjzkyn": {
+   "kind": "task",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 1,
+   "first_ts": "2026-12-18T08:07:23Z",
+   "last_ts": "2026-12-18T08:07:23Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/tasks/brpqjzkyn/part-0001.md"
+   ],
+   "by_kind": {
+    "task.output": 1
+   },
+   "excluded": {},
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "task:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:buux027lw": {
+   "kind": "task",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 1,
+   "first_ts": "2026-12-18T02:46:29Z",
+   "last_ts": "2026-12-18T02:46:29Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/tasks/buux027lw/part-0001.md"
+   ],
+   "by_kind": {
+    "task.output": 1
+   },
+   "excluded": {},
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "task:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:bw9agh1vd": {
+   "kind": "task",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 1,
+   "first_ts": "2026-12-18T03:12:49Z",
+   "last_ts": "2026-12-18T03:12:49Z",
+   "files": [
+    "sessions/20261218-f20b6c5f/tasks/bw9agh1vd/part-0001.md"
+   ],
+   "by_kind": {
+    "task.output": 1
+   },
+   "excluded": {},
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  },
+  "task:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:bz30nswrw": {
+   "kind": "task",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 0,
+   "first_ts": null,
+   "last_ts": null,
+   "files": null,
+   "by_kind": null,
+   "excluded": {},
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
+  }
+ },
+ "redactions": {
+  "path": 1052,
+  "term": 99,
+  "email": 10,
+  "secret-like": 4,
+  "url-param": 2,
+  "private-filename": 2,
+  "pem": 1,
+  "password": 7,
+  "uri-password": 9,
+  "auth-header": 1
+ },
+ "guards": {
+  "private": 234,
+  "forbidden": 635
+ },
+ "recent_batches": []
+}
