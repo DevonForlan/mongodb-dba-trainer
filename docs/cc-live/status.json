@@ -1,14 +1,14 @@
 {
- "generated_at": "2026-12-18T08:40:01Z",
+ "generated_at": "2026-12-18T08:41:04Z",
  "version": "1.0.0",
  "last_batch": {
-  "at": "2026-12-18T08:40:01Z",
+  "at": "2026-12-18T08:41:04Z",
   "reason": "timer",
-  "new_events": 10,
-  "lag_p50_s": 30.9,
-  "lag_max_s": 138.5
+  "new_events": 6,
+  "lag_p50_s": 46.1,
+  "lag_max_s": 54.7
  },
- "total_events": 2292,
+ "total_events": 2298,
  "streams": {
   "main:e8eb941e-63fa-451a-8ea7-18d991f9a778": {
    "kind": "main",
@@ -105,18 +105,18 @@
   "main:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411": {
    "kind": "main",
    "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
-   "events": 607,
+   "events": 613,
    "first_ts": "2026-12-18T01:01:16Z",
-   "last_ts": "2026-12-18T08:39:58Z",
+   "last_ts": "2026-12-18T08:41:03Z",
    "files": [
     "sessions/20261218-f20b6c5f/main/part-0001.md",
     "sessions/20261218-f20b6c5f/main/part-0002.md"
    ],
    "by_kind": {
     "user.prompt": 6,
-    "assistant.text": 81,
-    "tool.call": 225,
-    "tool.result": 225,
+    "assistant.text": 82,
+    "tool.call": 228,
+    "tool.result": 227,
     "agent.handback": 12,
     "task.notification": 21,
     "system.stop_hook_summary": 14,
@@ -128,11 +128,11 @@
     "session.compact_summary": 1
    },
    "excluded": {
-    "record.mode": 123,
-    "record.permission-mode": 123,
-    "record.session-owner": 123,
-    "record.atis-latch": 123,
-    "record.api-request-route": 125,
+    "record.mode": 124,
+    "record.permission-mode": 124,
+    "record.session-owner": 124,
+    "record.atis-latch": 124,
+    "record.api-request-route": 126,
     "record.file-history-snapshot": 12,
     "attachment.auto_mode_rules": 2,
     "attachment.environment": 18,
@@ -148,17 +148,17 @@
     "attachment.credential_org": 2,
     "attachment.remote_session_change": 2,
     "attachment.prompt_snapshot": 4,
-    "record.last-prompt": 122,
+    "record.last-prompt": 123,
     "record.api-request-shape": 5,
     "record.api-request-blob": 120,
-    "record.api-request": 223,
-    "record.ai-title": 121,
-    "record.call-started": 191,
+    "record.api-request": 225,
+    "record.ai-title": 122,
+    "record.call-started": 194,
     "record.tools-used": 16,
-    "assistant.thinking": 247,
+    "assistant.thinking": 250,
     "record.queue-operation": 68,
     "attachment.deferred_tools_record": 8,
-    "record.file-history-delta": 18,
+    "record.file-history-delta": 19,
     "attachment.edited_text_file": 8,
     "attachment.critical_system_reminder": 5,
     "attachment.compact_file_reference": 8,
@@ -1067,12 +1067,25 @@
    "dupes_skipped": null,
    "bad_lines": null,
    "rescans": null
+  },
+  "task:f20b6c5f-2dfd-4469-a4bb-bd55b3a39411:bt7slordj": {
+   "kind": "task",
+   "session": "f20b6c5f-2dfd-4469-a4bb-bd55b3a39411",
+   "events": 0,
+   "first_ts": null,
+   "last_ts": null,
+   "files": null,
+   "by_kind": null,
+   "excluded": {},
+   "dupes_skipped": null,
+   "bad_lines": null,
+   "rescans": null
   }
  },
  "redactions": {
-  "path": 1067,
-  "term": 99,
-  "email": 10,
+  "path": 1072,
+  "term": 104,
+  "email": 11,
   "secret-like": 4,
   "url-param": 2,
   "private-filename": 2,
@@ -1082,7 +1095,7 @@
   "auth-header": 1
  },
  "guards": {
-  "private": 240,
+  "private": 243,
   "forbidden": 637
  },
  "recent_batches": [
@@ -1100,6 +1113,15 @@
    "new_events": 7,
    "lag_p50_s": 29.2,
    "lag_max_s": 46.0,
+   "committed": true,
+   "push": "pushed"
+  },
+  {
+   "at": "2026-12-18T08:40:01Z",
+   "reason": "timer",
+   "new_events": 10,
+   "lag_p50_s": 30.9,
+   "lag_max_s": 138.5,
    "committed": true,
    "push": "pushed"
   }
